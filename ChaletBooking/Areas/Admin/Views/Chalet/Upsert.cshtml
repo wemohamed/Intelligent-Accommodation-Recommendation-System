@@ -1,0 +1,517 @@
+﻿@model Chalet
+
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = @Localizer["Chalet"];
+}
+
+<div class="card shadow border-0 my-4">
+    <div class="card-header bg-secondary bg-gradient ml-0 py-3">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="text-white py-2">
+                    @(Model.Id != 0 ? Localizer["Update"] : Localizer["Create"]) @Localizer["Chalet"]
+                </h2>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-4">
+        <form method="post" enctype="multipart/form-data">
+            <input asp-for="Id" hidden />
+            <input asp-for="MainImageUrl" hidden />
+            <input asp-for="VideoUrl" hidden />
+
+            <div class="row">
+                <div class="col-12 col-lg-8">
+
+                    <!-- Basic Information Section -->
+                    <div class="mb-5">
+                        <h5 class="text-muted mb-3 border-bottom pb-2">@Localizer["Basic Information"]</h5>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Name" class="form-control border-0 shadow" />
+                            <label asp-for="Name" class="ms-2">@Localizer["Name"]</label>
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="NameAr" class="form-control border-0 shadow" />
+                            <label asp-for="NameAr" class="ms-2">@Localizer["Name in Arabic"]</label>
+                            <span asp-validation-for="NameAr" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Area" class="form-control border-0 shadow" />
+                            <label asp-for="Area" class="ms-2">@Localizer["Area"]</label>
+                            <span asp-validation-for="Area" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Descriptions Section -->
+                    <div class="mb-5">
+                        <h5 class="text-muted mb-3 border-bottom pb-2">@Localizer["Descriptions"]</h5>
+
+                        <div class="mb-3">
+                            <label asp-for="ShortDescription" class="form-label text-muted">@Localizer["Short Description"]</label>
+                            <textarea asp-for="ShortDescription" class="form-control border-0 shadow" rows="2"></textarea>
+                            <span asp-validation-for="ShortDescription" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="ShortDescriptionAr" class="form-label text-muted">@Localizer["Short Arabic Description"]</label>
+                            <textarea asp-for="ShortDescriptionAr" class="form-control border-0 shadow" rows="2"></textarea>
+                            <span asp-validation-for="ShortDescriptionAr" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="DetailedDescription" class="form-label text-muted">@Localizer["Detailed Description"]</label>
+                            <textarea asp-for="DetailedDescription" class="form-control border-0 shadow" rows="4"></textarea>
+                            <span asp-validation-for="DetailedDescription" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="DetailedDescriptionAr" class="form-label text-muted">@Localizer["Detailed Arabic Description"]</label>
+                            <textarea asp-for="DetailedDescriptionAr" class="form-control border-0 shadow" rows="4"></textarea>
+                            <span asp-validation-for="DetailedDescriptionAr" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Pricing Section -->
+                    <div class="mb-5">
+                        <h5 class="text-muted mb-3 border-bottom pb-2">@Localizer["Pricing"]</h5>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input asp-for="WeekdayPrice" type="number" step="0.01" class="form-control border-0 shadow" />
+                                    <label asp-for="WeekdayPrice" class="ms-2">@Localizer["WeekdayPrice"]</label>
+                                    <span asp-validation-for="WeekdayPrice" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input asp-for="WeekendPrice" type="number" step="0.01" class="form-control border-0 shadow" />
+                                    <label asp-for="WeekendPrice" class="ms-2">@Localizer["WeekendPrice"]</label>
+                                    <span asp-validation-for="WeekendPrice" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="SecurityDepositAmount" type="number" step="0.01" class="form-control border-0 shadow" />
+                            <label asp-for="SecurityDepositAmount" class="ms-2">@Localizer["SecurityDepositAmount"]</label>
+                            <span asp-validation-for="SecurityDepositAmount" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Capacity & Policies Section -->
+                    <div class="mb-5">
+                        <h5 class="text-muted mb-3 border-bottom pb-2">@Localizer["Capacity & Policies"]</h5>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input asp-for="NumberOfGuests" class="form-control border-0 shadow" />
+                                    <label asp-for="NumberOfGuests" class="ms-2">@Localizer["Number of Guests Allowed"]</label>
+                                    <span asp-validation-for="NumberOfGuests" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check form-switch d-flex align-items-center h-100">
+                                    <div>
+                                        <input class="form-check-input me-2" type="checkbox" asp-for="AllowsChildren" role="switch" />
+                                        <label class="form-check-label" asp-for="AllowsChildren">@Localizer["Children Allowed"]</label>
+                                        <span asp-validation-for="AllowsChildren" class="text-danger d-block"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input asp-for="Capacity" class="form-control border-0 shadow" />
+                                    <label asp-for="Capacity" class="ms-2">@Localizer["Capacity"]</label>
+                                    <span asp-validation-for="Capacity" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input asp-for="CapacityAr" class="form-control border-0 shadow" />
+                                    <label asp-for="CapacityAr" class="ms-2">@Localizer["CapacityAr"]</label>
+                                    <span asp-validation-for="CapacityAr" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Check-in/Check-out Section -->
+                    <div class="mb-5">
+                        <h5 class="text-muted mb-3 border-bottom pb-2">@Localizer["Check-in & Check-out"]</h5>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input asp-for="CheckInTime" type="time" class="form-control border-0 shadow" />
+                                    <label asp-for="CheckInTime" class="ms-2">@Localizer["Check-In Time"]</label>
+                                    <span asp-validation-for="CheckInTime" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input asp-for="CheckOutTime" type="time" class="form-control border-0 shadow" />
+                                    <label asp-for="CheckOutTime" class="ms-2">@Localizer["Check-Out Time"]</label>
+                                    <span asp-validation-for="CheckOutTime" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="GateSimNumber" class="form-control border-0 shadow" />
+                            <label asp-for="GateSimNumber" class="ms-2">@Localizer["Gate Sim Number"]</label>
+                            <span asp-validation-for="GateSimNumber" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Booking Modes Section -->
+                    <div class="mb-5">
+                        <h5 class="text-muted mb-3 border-bottom pb-2">
+                            <i class="bi bi-calendar2-week me-2" style="color:var(--admin-primary);"></i>@Localizer["Booking Modes"]
+                        </h5>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" asp-for="SupportsFullDay" role="switch" id="supportsFullDay" />
+                                    <label class="form-check-label fw-semibold" asp-for="SupportsFullDay">@Localizer["Full Day Bookings"]</label>
+                                    <div class="form-text">@Localizer["Multi-day overnight stays"]</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" asp-for="SupportsEveningSlot" role="switch" id="supportsEveningSlot" />
+                                    <label class="form-check-label fw-semibold" asp-for="SupportsEveningSlot">@Localizer["Evening Slot Bookings"]</label>
+                                    <div class="form-text">@Localizer["Single-day evening sessions, no overnight"]</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Evening Slot Settings (shown when enabled) -->
+                        <div id="eveningSlotSettings" style="display:none;">
+                            <div class="p-3 rounded-3 border border-1 mb-3" style="background:#f8f9ff;">
+                                <h6 class="text-muted mb-3">@Localizer["Evening Slot Hours"]</h6>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-floating mb-3">
+                                            <input asp-for="EveningSlotStart" type="time" class="form-control border-0 shadow-sm" />
+                                            <label asp-for="EveningSlotStart" class="ms-2">@Localizer["Slot Start"]</label>
+                                            <span asp-validation-for="EveningSlotStart" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-floating mb-3">
+                                            <input asp-for="EveningSlotEnd" type="time" class="form-control border-0 shadow-sm" />
+                                            <label asp-for="EveningSlotEnd" class="ms-2">@Localizer["Slot End"]</label>
+                                            <span asp-validation-for="EveningSlotEnd" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-floating mb-3">
+                                            <input asp-for="BufferMinutes" type="number" min="0" max="480" class="form-control border-0 shadow-sm" />
+                                            <label asp-for="BufferMinutes" class="ms-2">@Localizer["Cleaning Buffer (min)"]</label>
+                                            <span asp-validation-for="BufferMinutes" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <h6 class="text-muted mb-3 mt-2">@Localizer["Evening Slot Pricing"]</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-floating mb-3">
+                                            <input asp-for="EveningSlotWeekdayPrice" type="number" step="0.001" class="form-control border-0 shadow-sm" />
+                                            <label asp-for="EveningSlotWeekdayPrice" class="ms-2">@Localizer["Weekday Price"]</label>
+                                            <span asp-validation-for="EveningSlotWeekdayPrice" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-floating mb-3">
+                                            <input asp-for="EveningSlotWeekendPrice" type="number" step="0.001" class="form-control border-0 shadow-sm" />
+                                            <label asp-for="EveningSlotWeekendPrice" class="ms-2">@Localizer["Weekend Price"]</label>
+                                            <span asp-validation-for="EveningSlotWeekendPrice" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-floating mb-3">
+                                    <input asp-for="EveningSlotSecurityDeposit" type="number" step="0.001" class="form-control border-0 shadow-sm" placeholder="0" />
+                                    <label asp-for="EveningSlotSecurityDeposit" class="ms-2">@Localizer["Evening Security Deposit (blank = same as Full Day)"]</label>
+                                    <span asp-validation-for="EveningSlotSecurityDeposit" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-check form-switch mt-2">
+                                    <input class="form-check-input" type="checkbox" asp-for="IcalExportBlocksFullDay" role="switch" />
+                                    <label class="form-check-label" asp-for="IcalExportBlocksFullDay">@Localizer["iCal: export as full-day block (recommended if listed on Booking.com / Airbnb)"]</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @{
+                        var allMainAmenities = (List<ChaletBooking.Core.Entities.MainAmenity>)ViewBag.AllMainAmenities;
+                        var selectedMainIds = (HashSet<int>)ViewBag.SelectedMainAmenityIds;
+                        var allAmenities = (List<ChaletBooking.Core.Entities.Amenity>)ViewBag.AllAmenities;
+                        var selectedAmenityIds = (HashSet<int>)ViewBag.SelectedAmenityIds;
+                        var isAr = System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("ar");
+                    }
+
+                    <!-- Main Amenities Section -->
+                    <div class="mb-5">
+                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                            <h5 class="text-muted mb-0">@Localizer["Main Amenities"]</h5>
+                            <a asp-area="Admin" asp-controller="MainAmenity" asp-action="Index" target="_blank"
+                               class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-gear me-1"></i>@Localizer["Manage Library"]
+                            </a>
+                        </div>
+                        <p class="text-muted small mb-3">@Localizer["Select the main amenities for this chalet"]</p>
+                        @if (allMainAmenities.Any())
+                        {
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach (var ma in allMainAmenities)
+                                {
+                                    var maChecked = selectedMainIds.Contains(ma.Id);
+                                    var maLabel = isAr ? ma.NameAr : ma.Name;
+                                    <label class="amenity-chip @(maChecked ? "amenity-chip--active" : "")" for="mainAmenity_@ma.Id">
+                                        <input type="checkbox" name="selectedMainAmenityIds" value="@ma.Id"
+                                               id="mainAmenity_@ma.Id" @(maChecked ? "checked" : "") />
+                                        @if (!string.IsNullOrEmpty(ma.IconClass))
+                                        {
+                                            <i class="@ma.IconClass amenity-chip__icon"></i>
+                                        }
+                                        <span>@maLabel</span>
+                                        <i class="bi bi-check-circle-fill amenity-chip__check"></i>
+                                    </label>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="text-muted small fst-italic">@Localizer["No main amenities in library yet. Use 'Manage Library' to add some."]</p>
+                        }
+                    </div>
+
+                    <!-- Amenities Section -->
+                    <div class="mb-5">
+                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                            <h5 class="text-muted mb-0">@Localizer["Amenities"]</h5>
+                            <a asp-area="Admin" asp-controller="Amenity" asp-action="Index" target="_blank"
+                               class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-gear me-1"></i>@Localizer["Manage Library"]
+                            </a>
+                        </div>
+                        <p class="text-muted small mb-3">@Localizer["Select the amenities for this chalet"]</p>
+                        @if (allAmenities.Any())
+                        {
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach (var amenity in allAmenities)
+                                {
+                                    var aChecked = selectedAmenityIds.Contains(amenity.Id);
+                                    var aLabel = isAr ? amenity.NameAr : amenity.Name;
+                                    <label class="amenity-chip @(aChecked ? "amenity-chip--active" : "")" for="amenity_@amenity.Id">
+                                        <input type="checkbox" name="selectedAmenityIds" value="@amenity.Id"
+                                               id="amenity_@amenity.Id" @(aChecked ? "checked" : "") />
+                                        <i class="bi bi-check2 amenity-chip__icon"></i>
+                                        <span>@aLabel</span>
+                                        <i class="bi bi-check-circle-fill amenity-chip__check"></i>
+                                    </label>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="text-muted small fst-italic">@Localizer["No amenities in library yet. Use 'Manage Library' to add some."]</p>
+                        }
+                    </div>
+
+                    <!-- Media Upload Section -->
+                    <div class="mb-5">
+                        <h5 class="text-muted mb-3 border-bottom pb-2">@Localizer["Media"]</h5>
+
+                        <div class="mb-3">
+                            <label asp-for="MainImageUrl" class="form-label text-muted">@Localizer["MainImage"]</label>
+                            <input type="file" name="mainImage" class="form-control border-0 shadow" accept="image/*" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="AdditionalImageUrls" class="form-label text-muted">@Localizer["AdditionalImages"]</label>
+                            <input type="file" name="additionalImages" multiple class="form-control border-0 shadow" accept="image/*" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="VideoUrl" class="form-label text-muted">@Localizer["Video"]</label>
+                            <input type="file" name="video" class="form-control border-0 shadow" accept="video/*" />
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="pt-3 border-top">
+                        <div class="d-flex gap-2">
+                            @if (Model.Id != 0)
+                            {
+                                <button type="submit" class="btn btn-primary px-4">@Localizer["Update"]</button>
+                            }
+                            else
+                            {
+                                <button type="submit" class="btn btn-primary px-4">@Localizer["Create"]</button>
+                            }
+                            <a asp-controller="Chalet" asp-action="Index" class="btn btn-outline-secondary px-4">@Localizer["Back To List"]</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Image Preview Sidebar -->
+                <div class="col-12 col-lg-4">
+                    <div class="sticky-top" style="top: calc(var(--admin-topbar-height, 64px) + 1rem); max-height: 90vh; overflow-y: auto;">
+                        <h6 class="text-muted mb-3">@Localizer["Preview"]</h6>
+
+                        @if (!string.IsNullOrEmpty(Model.MainImageUrl))
+                        {
+                            <div class="mb-4">
+                                <img src="@Model.MainImageUrl" class="img-fluid rounded border shadow-sm" alt="chalet-main-image" />
+                                <small class="text-muted d-block mt-1 fw-bold">@Localizer["Main Image"]</small>
+                            </div>
+                        }
+
+                        @if (Model.AdditionalImageUrls != null && Model.AdditionalImageUrls.Any())
+                        {
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <small class="text-muted fw-bold">@Localizer["Additional Images"] (@Model.AdditionalImageUrls.Count())</small>
+                                    @if (Model.AdditionalImageUrls.Count() > 6)
+                                    {
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#additionalImagesCollapse" aria-expanded="false">
+                                            <small>@Localizer["Toggle View"]</small>
+                                        </button>
+                                    }
+                                </div>
+
+                                @if (Model.AdditionalImageUrls.Count() <= 6)
+                                {
+                                    <!-- Show all images if 6 or fewer -->
+                                    <div class="row g-2">
+                                        @foreach (var imageUrl in Model.AdditionalImageUrls)
+                                        {
+                                            <div class="col-6">
+                                                <img src="@imageUrl" class="img-fluid rounded border shadow-sm" alt="chalet-additional-image"
+                                                     style="height: 80px; width: 100%; object-fit: cover; cursor: pointer;"
+                                                     data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="@imageUrl" />
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <!-- Show first 4 images, then collapsible grid for the rest -->
+                                    <div class="row g-2 mb-2">
+                                        @foreach (var imageUrl in Model.AdditionalImageUrls.Take(4))
+                                        {
+                                            <div class="col-6">
+                                                <img src="@imageUrl" class="img-fluid rounded border shadow-sm" alt="chalet-additional-image"
+                                                     style="height: 60px; width: 100%; object-fit: cover; cursor: pointer;"
+                                                     data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="@imageUrl" />
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <div class="collapse" id="additionalImagesCollapse">
+                                        <div class="row g-1">
+                                            @foreach (var imageUrl in Model.AdditionalImageUrls.Skip(4))
+                                            {
+                                                <div class="col-4">
+                                                    <img src="@imageUrl" class="img-fluid rounded border shadow-sm" alt="chalet-additional-image"
+                                                         style="height: 50px; width: 100%; object-fit: cover; cursor: pointer;"
+                                                         data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="@imageUrl" />
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+
+                        @if (string.IsNullOrEmpty(Model.MainImageUrl) && (Model.AdditionalImageUrls == null || !Model.AdditionalImageUrls.Any()))
+                        {
+                            <div class="text-center py-5">
+                                <i class="fas fa-image fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">@Localizer["No images uploaded yet"]</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Image Modal for Full View -->
+<div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imageModalLabel">@Localizer["Image Preview"]</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="modalImage" src="" class="img-fluid rounded" alt="Full size image" />
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Amenity chip toggle
+            document.querySelectorAll('.amenity-chip input[type="checkbox"]').forEach(function (cb) {
+                cb.addEventListener('change', function () {
+                    this.closest('.amenity-chip').classList.toggle('amenity-chip--active', this.checked);
+                });
+            });
+
+            // Evening slot toggle
+            const eveningCheckbox = document.getElementById('supportsEveningSlot');
+            const eveningSettings = document.getElementById('eveningSlotSettings');
+
+            function toggleEveningSettings() {
+                eveningSettings.style.display = eveningCheckbox.checked ? 'block' : 'none';
+            }
+
+            eveningCheckbox.addEventListener('change', toggleEveningSettings);
+            toggleEveningSettings(); // init on page load
+
+            // Prevent form submission with no mode selected
+            document.querySelector('form').addEventListener('submit', function (e) {
+                const fullDay = document.getElementById('supportsFullDay').checked;
+                const evening = document.getElementById('supportsEveningSlot').checked;
+                if (!fullDay && !evening) {
+                    e.preventDefault();
+                    alert('@Localizer["At least one booking mode must be enabled."]');
+                }
+            });
+
+            // Handle image modal
+            const imageModal = document.getElementById('imageModal');
+            if (imageModal) {
+                const modalImage = document.getElementById('modalImage');
+                imageModal.addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget;
+                    const imageSrc = button.getAttribute('data-bs-image');
+                    modalImage.src = imageSrc;
+                });
+            }
+        });
+    </script>
+}

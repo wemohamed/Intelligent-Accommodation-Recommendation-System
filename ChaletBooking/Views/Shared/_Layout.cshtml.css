@@ -1,0 +1,979 @@
+/* ===================================================================
+   _LAYOUT.CSHTML.CSS — Luxury Navbar + Footer Styles
+   =================================================================== */
+
+/* ── Luxury Header ────────────────────────────────────────────────── */
+.luxury-header {
+    background: #fff;
+    padding: 0.9rem 0;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1000;
+    transition: background 0.45s ease, box-shadow 0.45s ease, padding 0.3s ease;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+}
+
+.luxury-header .navbar-brand {
+    font-family: 'Playfair Display', 'Amiri', serif;
+    font-size: 1.4rem;
+    color: var(--color-navy) !important;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    transition: color 0.3s ease;
+}
+
+.luxury-header .nav-link {
+    font-family: 'Montserrat', sans-serif;
+    color: var(--color-navy) !important;
+    font-weight: 500;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    padding: 0.5rem 1rem !important;
+    transition: color 0.3s ease;
+    position: relative;
+}
+
+/* Underline on nav links - hover/active only */
+.luxury-header .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    inset-inline-start: 1rem;
+    width: 0;
+    height: 1px;
+    background: var(--color-brown);
+    transition: width 0.3s ease;
+    opacity: 0;
+}
+
+.luxury-header .nav-link:hover::after,
+.luxury-header .nav-link.active::after {
+    width: calc(100% - 2rem);
+    opacity: 1;
+    height: 2px;
+}
+
+
+
+
+
+/* Hide Bootstrap's default dropdown caret — hover opens via CSS */
+.luxury-header .dropdown-toggle::after {
+    display: none;
+}
+
+.luxury-header .nav-link:hover {
+    color: var(--color-brown) !important;
+}
+
+/* ── Transparent State (homepage only) ────────────────────────────── */
+.luxury-header.nav-transparent {
+    background: transparent;
+    box-shadow: none;
+}
+
+.luxury-header.nav-transparent .navbar-brand {
+    color: #fff !important;
+}
+
+.luxury-header.nav-transparent .nav-link {
+    color: rgba(255,255,255,0.9) !important;
+}
+
+.luxury-header.nav-transparent .nav-link:hover {
+    color: #fff !important;
+}
+
+.luxury-header.nav-transparent .nav-link::after {
+    background: rgba(255,255,255,0.8);
+}
+
+.luxury-header.nav-transparent .lang-toggle-btn {
+    color: rgba(255,255,255,0.85);
+    border-color: rgba(255,255,255,0.4);
+}
+
+.luxury-header.nav-transparent .btn-nav-book {
+    color: var(--color-brown-light); /* lighter on dark hero background */
+}
+
+.luxury-header.nav-transparent .mobile-nav-toggle {
+    color: #fff;
+}
+
+/* ── Scrolled State (added by home.js) ────────────────────────────── */
+.luxury-header.nav-transparent.scrolled {
+    background: rgba(255,255,255,0.97);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+}
+
+.luxury-header.nav-transparent.scrolled .navbar-brand {
+    color: var(--color-navy) !important;
+}
+
+.luxury-header.nav-transparent.scrolled .nav-link {
+    color: var(--color-navy) !important;
+}
+
+.luxury-header.nav-transparent.scrolled .nav-link::after {
+    background: var(--color-brown);
+}
+
+.luxury-header.nav-transparent.scrolled .lang-toggle-btn {
+    color: var(--color-navy);
+    border-color: rgba(0,0,0,0.22);
+}
+
+.luxury-header.nav-transparent.scrolled .btn-nav-book {
+    color: var(--color-brown);
+}
+
+
+.luxury-header.nav-transparent.scrolled .mobile-nav-toggle {
+    color: var(--color-navy);
+}
+
+/* ── Language Toggle Button ───────────────────────────────────────── */
+.lang-toggle-btn {
+    background: none;
+    border: 1px solid rgba(0,0,0,0.22);
+    border-radius: 20px;
+    padding: 0.3rem 0.9rem;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--color-navy);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    line-height: 1.4;
+}
+
+.lang-toggle-btn:hover {
+    background: var(--color-brown);
+    border-color: var(--color-brown);
+    color: #fff;
+}
+
+/* ── Book Now Nav Link ────────────────────────────────────────────── */
+.btn-nav-book {
+    position: relative;
+    background: none;
+    border: none;
+    color: var(--color-brown);
+    padding: 0.2rem 0;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    display: inline-block;
+    transition: color 0.25s ease;
+}
+
+.btn-nav-book::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 1.5px;
+    background: currentColor;
+    transition: width 0.3s ease;
+}
+
+.btn-nav-book:hover {
+    color: #5a3819;
+    text-decoration: none;
+}
+
+.btn-nav-book:hover::after {
+    width: 100%;
+}
+
+
+
+
+/* ── Dropdown ─────────────────────────────────────────────────────── */
+.luxury-header .dropdown-menu {
+    border: 1px solid rgba(0,0,0,0.05);
+    box-shadow: 0 15px 45px rgba(0,0,0,0.12);
+    border-radius: 8px;
+    padding: 0.75rem 0;
+    min-width: 220px;
+    margin-top: 12px;
+    opacity: 0;
+    visibility: hidden;
+    display: block;
+    transform: translateY(10px);
+    transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+    background: #fff;
+    text-align: left;
+}
+
+[dir="rtl"] .luxury-header .dropdown-menu {
+    text-align: right;
+    direction: rtl;
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+}
+
+
+.luxury-header .nav-item.dropdown:hover .dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+
+
+.luxury-header .dropdown-item {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--color-navy);
+    padding: 0.7rem 1.6rem;
+    transition: all 0.25s ease;
+    letter-spacing: 0.03em;
+    background: transparent;
+    position: relative;
+}
+
+.luxury-header .dropdown-item:hover {
+    background: rgba(var(--color-brown-rgb), 0.04);
+    color: var(--color-brown);
+    padding-inline-start: 1.85rem;
+}
+
+[dir="rtl"] .luxury-header .dropdown-item:hover {
+    padding-inline-start: 0.7rem;
+    padding-inline-end: 1.85rem;
+}
+
+
+
+@media (min-width: 992px) {
+    /* Manual display:block not needed due to opacity/visibility transition */
+}
+
+
+/* ── Mobile Hamburger ─────────────────────────────────────────────── */
+.mobile-nav-toggle {
+    background: none;
+    border: none;
+    font-size: 1.6rem;
+    cursor: pointer;
+    padding: 0.2rem 0.4rem;
+    color: var(--color-navy);
+    transition: color 0.3s ease;
+    display: flex;
+    align-items: center;
+    line-height: 1;
+}
+
+/* ── Responsive Brand ─────────────────────────────────────────────── */
+@media (max-width: 576px) {
+    .luxury-header {
+        padding: 0.6rem 0;
+    }
+
+    .luxury-header .container {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        flex-wrap: nowrap !important;
+    }
+
+    .luxury-header .navbar-brand {
+        font-size: 1.1rem;
+        max-width: 60%;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-shrink: 0;
+    }
+
+    .luxury-header .navbar-brand img {
+        height: 34px !important;
+        width: auto;
+    }
+}
+
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   FULLSCREEN MOBILE NAV
+   ═══════════════════════════════════════════════════════════════════ */
+.fullscreen-nav {
+    position: fixed;
+    inset: 0;
+    background-color: var(--color-navy);
+    background-image:
+        radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+        linear-gradient(145deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.05) 50%, rgba(0, 0, 0, 0.3) 100%);
+    background-size: 20px 20px, 100% 100%;
+    transform: translateY(-100%);
+    transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 5.5rem 2.5rem 2rem;
+    overflow-y: auto;
+}
+
+.fullscreen-nav.active {
+    transform: translateY(0);
+}
+
+/* ── Header bar (brand + close) ───────────────────────────────────── */
+.fn-header {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.75rem;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+
+.fn-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+    color: #fff;
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    opacity: 0.88;
+    transition: opacity 0.3s ease;
+}
+
+.fn-brand:hover {
+    opacity: 1;
+    color: #fff;
+}
+
+.fn-brand img {
+    height: 32px;
+    width: auto;
+}
+
+/* ── Close button ─────────────────────────────────────────────────── */
+.fullscreen-nav-close {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.45);
+    font-size: 1.7rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: color 0.25s ease, transform 0.35s ease;
+}
+
+.fullscreen-nav-close:hover {
+    color: #fff;
+    transform: rotate(90deg);
+}
+
+/* ── Nav links ────────────────────────────────────────────────────── */
+.fullscreen-nav-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.fullscreen-nav-links > a,
+.fullscreen-nav-group > .fullscreen-nav-group-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 5vw, 2.2rem);
+    color: rgba(255,255,255,0.72);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    transition: color 0.3s ease, padding-inline-start 0.3s ease;
+    gap: 0;
+}
+
+/* Arabic: slightly smaller to keep links on one line */
+[lang="ar"] .fullscreen-nav-links > a,
+[lang="ar"] .fullscreen-nav-group > .fullscreen-nav-group-title {
+    font-size: clamp(1.1rem, 4vw, 1.75rem);
+}
+
+.fullscreen-nav-links > a:hover {
+    color: #fff;
+    padding-inline-start: 0.4rem;
+}
+
+/* ── Number badge before each link ───────────────────────────────── */
+.fn-num {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--color-brown);
+    letter-spacing: 0.08em;
+    margin-inline-end: 1rem;
+    flex-shrink: 0;
+    opacity: 0.9;
+    align-self: center;
+    line-height: 1;
+}
+
+/* ── Our Chalets group title ──────────────────────────────────────── */
+.fullscreen-nav-group-title {
+    cursor: pointer;
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.fullscreen-nav-group-title:hover {
+    color: #fff;
+}
+
+.fullscreen-nav-group-title .fn-num {
+    margin-inline-end: 1rem;
+}
+
+.fullscreen-nav-group-title .fn-arrow {
+    font-size: 0.9rem;
+    transition: transform 0.35s ease;
+    color: rgba(255,255,255,0.35);
+    margin-inline-start: auto;
+}
+
+/* ── Sub-links (chalet list) ──────────────────────────────────────── */
+.fullscreen-nav-sub {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.45s ease;
+    border-inline-start: 2px solid rgba(255,255,255,0.08);
+    margin-inline-start: 1.15rem;
+    margin-bottom: 0;
+}
+
+.fullscreen-nav-sub.open {
+    max-height: 400px;
+    margin-bottom: 0.25rem;
+}
+
+.fullscreen-nav-sub a {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.88rem;
+    color: rgba(255,255,255,0.48);
+    text-decoration: none;
+    padding: 0.55rem 0 0.55rem 1.1rem;
+    transition: color 0.25s ease, padding-inline-start 0.25s ease;
+    letter-spacing: 0.03em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.fullscreen-nav-sub a:hover {
+    color: rgba(255,255,255,0.9);
+    padding-inline-start: 1.4rem;
+}
+
+.fn-sub-arrow {
+    font-size: 0.65rem;
+    color: var(--color-brown);
+    opacity: 0.7;
+    flex-shrink: 0;
+    transition: opacity 0.25s ease;
+}
+
+.fullscreen-nav-sub a:hover .fn-sub-arrow {
+    opacity: 1;
+}
+
+[dir="rtl"] .fullscreen-nav-sub a {
+    padding-inline-start: 0;
+    padding-inline-end: 1.1rem;
+}
+
+[dir="rtl"] .fullscreen-nav-sub a:hover {
+    padding-inline-start: 0;
+    padding-inline-end: 1.4rem;
+}
+
+[dir="rtl"] .fn-sub-arrow {
+    transform: scaleX(-1);
+}
+
+/* ── Book Now CTA ─────────────────────────────────────────────────── */
+.fn-book-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    align-self: flex-start;
+    margin-top: 2rem;
+    background: none;
+    color: var(--color-brown-light);
+    padding: 0;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: color 0.25s ease, gap 0.25s ease;
+}
+
+.fn-book-cta:hover {
+    color: #fff;
+    gap: 1rem;
+    text-decoration: none;
+}
+
+.fn-cta-arrow {
+    transition: transform 0.3s ease;
+}
+
+.fn-book-cta:hover .fn-cta-arrow {
+    transform: translateX(3px);
+}
+
+[dir="rtl"] .fn-cta-arrow {
+    transform: scaleX(-1);
+}
+
+[dir="rtl"] .fn-book-cta:hover .fn-cta-arrow {
+    transform: scaleX(-1) translateX(3px);
+}
+
+/* ── Footer contacts ──────────────────────────────────────────────── */
+.fullscreen-nav-footer {
+    padding-top: 1.25rem;
+    display: flex;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.fullscreen-nav-footer a {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.38);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: color 0.3s ease;
+    letter-spacing: 0.02em;
+}
+
+.fullscreen-nav-footer a i {
+    color: var(--color-brown);
+    opacity: 0.7;
+    font-size: 0.8rem;
+}
+
+.fullscreen-nav-footer a:hover {
+    color: rgba(255,255,255,0.78);
+}
+
+/* ── Easter egg: Pikachu runner ─────────────────────────────────── */
+:root { --pika-dist: 280px; }
+
+.pika-runway {
+    position: relative;
+    height: 44px;
+    overflow: hidden;
+    margin-top: auto;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.pika-walker {
+    position: absolute;
+    bottom: 2px;
+    left: 0;
+    animation: pika-walk 4.5s linear infinite;
+}
+
+.pika-sprite {
+    width: 40px;
+    height: 40px;
+    background: url('/images/pikachu-run.gif') no-repeat center / contain;
+    animation: pika-flip 4.5s step-start infinite;
+    image-rendering: pixelated;
+}
+
+@keyframes pika-walk {
+    0%   { transform: translateX(0); }
+    45%  { transform: translateX(var(--pika-dist)); }
+    55%  { transform: translateX(var(--pika-dist)); }
+    100% { transform: translateX(0); }
+}
+
+@keyframes pika-flip {
+    0%   { transform: scaleX(1);  }
+    45%  { transform: scaleX(1);  }
+    46%  { transform: scaleX(-1); }
+    99%  { transform: scaleX(-1); }
+    100% { transform: scaleX(1);  }
+}
+
+/* ── Staggered entrance animation ────────────────────────────────── */
+.fullscreen-nav-links > *,
+.fn-book-cta,
+.fullscreen-nav-footer {
+    opacity: 0;
+}
+
+.fullscreen-nav.active .fullscreen-nav-links > *,
+.fullscreen-nav.active .fn-book-cta,
+.fullscreen-nav.active .fullscreen-nav-footer {
+    animation: fnFadeIn 0.5s ease forwards;
+}
+
+.fullscreen-nav.active .fullscreen-nav-links > *:nth-child(1) { animation-delay: 0.1s; }
+.fullscreen-nav.active .fullscreen-nav-links > *:nth-child(2) { animation-delay: 0.17s; }
+.fullscreen-nav.active .fullscreen-nav-links > *:nth-child(3) { animation-delay: 0.24s; }
+.fullscreen-nav.active .fullscreen-nav-links > *:nth-child(4) { animation-delay: 0.31s; }
+.fullscreen-nav.active .fn-book-cta                           { animation-delay: 0.38s; }
+.fullscreen-nav.active .fullscreen-nav-footer                 { animation-delay: 0.44s; }
+
+@keyframes fnFadeIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   DARK LUXURY FOOTER
+   ═══════════════════════════════════════════════════════════════════ */
+.luxury-footer {
+    background: var(--color-navy);
+    color: rgba(255,255,255,0.72);
+    padding: clamp(3.5rem, 6vw, 5.5rem) 0 0 0;
+    position: relative;
+    margin-top: -2px; /* Close any thin gaps */
+    box-shadow: none;
+    clear: both;
+}
+
+
+.footer-brand-logo {
+    height: 40px;
+    opacity: 1;
+}
+
+
+.footer-brand-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    color: #fff;
+    display: block;
+    margin-top: 0.5rem;
+    margin-bottom: 0.2rem;
+}
+
+.footer-tagline {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.68rem;
+    color: rgba(255,255,255,0.38);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 1.25rem;
+}
+
+.footer-description {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.86rem;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.85;
+    margin-bottom: 1.5rem;
+}
+
+.footer-title {
+    font-family: 'Playfair Display', serif;
+    color: #fff;
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    position: relative;
+}
+
+.footer-title::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    inset-inline-start: 0;
+    width: 28px;
+    height: 2px;
+    background: var(--color-brown);
+}
+
+.footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.footer-links li {
+    margin-bottom: 0.6rem;
+}
+
+.footer-links a {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.86rem;
+    color: rgba(255,255,255,0.58);
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+.footer-links a:hover {
+    color: #fff;
+    padding-inline-start: 8px;
+}
+
+.footer-links a::before {
+    content: '\F285'; /* bi-chevron-right */
+    font-family: 'bootstrap-icons';
+    font-size: 0.65rem;
+    margin-inline-end: 0.5rem;
+    opacity: 0.5;
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+[dir="rtl"] .footer-links a::before {
+    content: '\F284'; /* bi-chevron-left */
+}
+
+.footer-links a:hover::before {
+    opacity: 1;
+    color: var(--color-brown-light);
+    transform: translateX(3px);
+}
+
+[dir="rtl"] .footer-links a:hover::before {
+    transform: translateX(-3px);
+}
+
+
+/* Social icons */
+.footer-social {
+    display: flex;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.social-icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.65);
+    font-size: 0.92rem;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.social-icon-btn:hover {
+    background: var(--color-brown);
+    border-color: var(--color-brown);
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+/* Contact items */
+.footer-contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+}
+
+.footer-contact-item i {
+    color: var(--color-brown);
+    font-size: 0.92rem;
+    margin-top: 0.12rem;
+    flex-shrink: 0;
+}
+
+.footer-contact-item a,
+.footer-contact-item span {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.86rem;
+    color: rgba(255,255,255,0.58);
+    transition: color 0.3s ease, padding 0.3s ease;
+    text-decoration: none;
+    transition: color 0.3s ease;
+    line-height: 1.5;
+}
+
+.footer-contact-item a:hover {
+    color: #fff;
+    padding-inline-start: 4px;
+}
+
+
+.btn-footer-message {
+    display: inline-block;
+    margin-top: 0.5rem;
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 20px;
+    padding: 0.45rem 1.3rem;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.btn-footer-message:hover {
+    background: var(--color-brown);
+    border-color: var(--color-brown);
+    color: #fff !important;
+}
+
+
+/* Payment logos */
+.footer-payment-logos {
+    opacity: 0.85;
+    max-height: 32px;
+    width: auto;
+    display: block;
+    margin-top: 1.25rem;
+}
+
+
+/* Footer divider */
+.footer-divider {
+    border: none;
+    border-top: 1px solid rgba(255,255,255,0.09);
+    margin: 2.5rem 0 0;
+}
+
+/* Footer bottom bar */
+.footer-bottom {
+    background: rgba(0,0,0,0.22);
+    color: rgba(255,255,255,0.4);
+    padding: 1.25rem 0;
+    margin-top: 0;
+}
+
+.footer-bottom-text {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.78rem;
+}
+
+.footer-bottom a {
+    color: rgba(255,255,255,0.4);
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+.footer-bottom a:hover {
+    color: #fff;
+    transform: translateY(-1px);
+    text-shadow: 0 0 8px rgba(255,255,255,0.2);
+}
+
+
+/* ── RTL: Mobile Toggle Group ─────────────────────────────────────── */
+/* ms-auto = margin-left:auto in Bootstrap LTR CSS, so it always pushes right.
+   In Arabic the brand sits on the right (RTL), so the toggle group must be left. */
+[dir="rtl"] .luxury-header .d-lg-none {
+    margin-left: 0 !important;
+    margin-right: auto !important;
+}
+
+/* ── RTL: Desktop lang+book group sits on the LEFT ────────────────── */
+/* In RTL flex the lang/book div ends up at flex-end which is LEFT — correct.
+   Ensure it doesn't drift back right due to Bootstrap physical-property ms-auto. */
+[dir="rtl"] #navbarNav .d-flex.align-items-center.gap-3 {
+    margin-right: auto;
+    margin-left: 0;
+}
+
+/* ── RTL Footer Adjustments ───────────────────────────────────────── */
+[dir="rtl"] .footer-title::after {
+    left: auto;
+    right: 0;
+}
+
+[dir="rtl"] .footer-links a:hover {
+    padding-left: 0;
+    padding-right: 4px;
+}
+
+/* RTL footer-bottom: Bootstrap grid reverses column order in RTL, but
+   text-md-start/end are physical (left/right) in the LTR Bootstrap build,
+   so both blocks drift toward the center. Fix by flipping their alignment. */
+@media (min-width: 768px) {
+    [dir="rtl"] .footer-bottom-text > .col-md-6:first-child {
+        text-align: right !important;
+    }
+    [dir="rtl"] .footer-bottom-text > .col-md-6:last-child {
+        text-align: left !important;
+    }
+}
+
+/* ── Footer heading link (when Chalet Directory is enabled) ─────────── */
+.footer-title-link {
+    color: inherit;
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+}
+
+.footer-title-link:hover {
+    opacity: 0.75;
+    color: inherit;
+}
+
+/* ── Arabic dropdown items: Amiri renders taller than Montserrat ─────── */
+[lang="ar"] .luxury-header .dropdown-item {
+    font-size: 0.76rem;
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
+}
+
+/* ── Mobile nav: clickable group label (when directory enabled) ──────── */
+.fn-group-nav-link {
+    color: inherit;
+    text-decoration: none;
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+
+.fn-group-nav-link:hover {
+    color: #fff;
+}
+

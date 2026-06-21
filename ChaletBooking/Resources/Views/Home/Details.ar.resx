@@ -1,0 +1,285 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Book Now" xml:space="preserve">
+    <value>إحجز الآن</value>
+  </data>
+  <data name="Book via Phone" xml:space="preserve">
+    <value>إحجز عبر الهاتف</value>
+  </data>
+  <data name="more" xml:space="preserve">
+    <value>عرض المزيد</value>
+  </data>
+  <data name="About this chalet" xml:space="preserve">
+    <value>تفاصيل الشاليه</value>
+  </data>
+  <data name="Amenities" xml:space="preserve">
+    <value>الخدمات</value>
+  </data>
+  <data name="Show more amenities" xml:space="preserve">
+    <value>عرض المزيد من الخدمات</value>
+  </data>
+  <data name="Gallery" xml:space="preserve">
+    <value>عرض الصور</value>
+  </data>
+  <data name="or call us at" xml:space="preserve">
+    <value>أو إتصل بنا على الرقم</value>
+  </data>
+  <data name="Luxurious Stay" xml:space="preserve">
+    <value>إقامة فاخرة</value>
+  </data>
+  <data name="Instant Booking Available" xml:space="preserve">
+    <value>حجز سريع </value>
+  </data>
+  <data name="per night in weekends" xml:space="preserve">
+    <value>سعر الليلة في الويك اند</value>
+  </data>
+  <data name="per night during weekdays" xml:space="preserve">
+    <value>سعر الليلة في الأيام العادية</value>
+  </data>
+  <data name="Show less" xml:space="preserve">
+    <value>عرض أقل</value>
+  </data>
+  <data name="OMR" xml:space="preserve">
+    <value>ر. ع</value>
+  </data>
+  <data name="Barka, Oman" xml:space="preserve">
+    <value>بركاء, عمان</value>
+  </data>
+  <data name="Book Your Stay Now" xml:space="preserve">
+    <value>إحجز إقامتك الآن </value>
+  </data>
+  <data name="Book Your Stay" xml:space="preserve">
+    <value>إحجز إقامتك الآن </value>
+  </data>
+  <data name="Check Availability" xml:space="preserve">
+    <value>عرض الأوقات المتاحة</value>
+  </data>
+  <data name="24/7 Guest Support" xml:space="preserve">
+    <value>خدمات متواصل على مدار الساعة</value>
+  </data>
+  <data name="Pending" xml:space="preserve">
+    <value>غير متاح</value>
+  </data>
+  <data name="Booked" xml:space="preserve">
+    <value>محجوز</value>
+  </data>
+  <data name="Available" xml:space="preserve">
+    <value>متاح</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>اليوم</value>
+  </data>
+  <data name="Chalet Availability" xml:space="preserve">
+    <value>حالة الشاليه</value>
+  </data>
+  <data name="Calendar" xml:space="preserve">
+    <value>تقويم</value>
+  </data>
+  <data name="List" xml:space="preserve">
+    <value>قائمة</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>الحالة </value>
+  </data>
+  <data name="Error Loading Calendar" xml:space="preserve">
+    <value>خطأ أثناء تحميل بيانات التقويم</value>
+  </data>
+  <data name="Failed to load availability data. Please try again later." xml:space="preserve">
+    <value>حدث خطأ أثناء تحميل بيانات التقويم. الرجاء المحاولة مرة أخرى</value>
+  </data>
+  <data name="Includes Breakfast" xml:space="preserve">
+    <value>الحجز شامل الإفطار</value>
+  </data>
+  <data name="Breakfast Included" xml:space="preserve">
+    <value>الحجز شامل الإفطار</value>
+  </data>
+  <data name="Base prices may change during peak seasons or special events" xml:space="preserve">
+    <value>قد تتغير الأسعار الأساسية خلال مواسم الذروة أو المناسبات الخاصة</value>
+  </data>
+  <data name="Pricing" xml:space="preserve">
+    <value>الأسعار تبدأ من:</value>
+  </data>
+  <data name="per day" xml:space="preserve">
+    <value>في اليوم</value>
+  </data>
+  <data name="Weekends:" xml:space="preserve">
+    <value>نهاية الأسبوع</value>
+  </data>
+  <data name="Weekdays:" xml:space="preserve">
+    <value>الأيام العادية</value>
+  </data>
+  <data name="Plan Your Visit" xml:space="preserve">
+    <value>خطط لزيارتك</value>
+  </data>
+  <data name="Guest Reviews" xml:space="preserve">
+    <value>تقييمات النزلاء</value>
+  </data>
+  <data name="Based on" xml:space="preserve">
+    <value>بناءً على</value>
+  </data>
+  <data name="Write a Review" xml:space="preserve">
+    <value>اكتب تقييماً</value>
+  </data>
+  <data name="Submit Review" xml:space="preserve">
+    <value>إرسال التقييم</value>
+  </data>
+  <data name="Your Rating" xml:space="preserve">
+    <value>تقييمك</value>
+  </data>
+  <data name="Your Experience" xml:space="preserve">
+    <value>شارك تجربتك...</value>
+  </data>
+  <data name="Your Name" xml:space="preserve">
+    <value>اسمك</value>
+  </data>
+  <data name="Load More Reviews" xml:space="preserve">
+    <value>تحميل المزيد من التقييمات</value>
+  </data>
+  <data name="No reviews yet. Be the first to review this chalet!" xml:space="preserve">
+    <value>لا توجد تقييمات بعد. كن أول من يقيّم هذا الشاليه!</value>
+  </data>
+  <data name="Thank you! Your review has been submitted for approval." xml:space="preserve">
+    <value>شكراً! تم إرسال تقييمك وهو قيد المراجعة.</value>
+  </data>
+  <data name="An error occurred. Please try again." xml:space="preserve">
+    <value>حدث خطأ. يرجى المحاولة مرة أخرى.</value>
+  </data>
+  <data name="Too many submissions. Please try again later." xml:space="preserve">
+    <value>عدد كبير من الإرسال. يرجى المحاولة لاحقاً.</value>
+  </data>
+  <data name="Please log in to leave a review." xml:space="preserve">
+    <value>يرجى تسجيل الدخول لكتابة تقييم.</value>
+  </data>
+  <data name="Positive" xml:space="preserve">
+    <value>إيجابي</value>
+  </data>
+  <data name="Neutral" xml:space="preserve">
+    <value>محايد</value>
+  </data>
+  <data name="Negative" xml:space="preserve">
+    <value>سلبي</value>
+  </data>
+  <data name="Response from Management" xml:space="preserve">
+    <value>رد الإدارة</value>
+  </data>
+</root>

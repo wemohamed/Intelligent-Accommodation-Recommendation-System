@@ -1,0 +1,88 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+  <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+  <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+  <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+  <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Loading..." xml_space="preserve">
+    <value>جاري التحميل...</value>
+  </data>
+  <data name="View and search past meal expense payments" xml_space="preserve">
+    <value>عرض والبحث في مدفوعات نفقات الوجبات السابقة</value>
+  </data>
+  <data name="All Chalets" xml_space="preserve">
+    <value>جميع الشاليهات</value>
+  </data>
+  <data name="Start Date" xml_space="preserve">
+    <value>تاريخ البدء</value>
+  </data>
+  <data name="Close" xml_space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="Payment Method" xml_space="preserve">
+    <value>طريقة الدفع</value>
+  </data>
+  <data name="Created Date" xml_space="preserve">
+    <value>تاريخ الإنشاء</value>
+  </data>
+  <data name="Chalet" xml_space="preserve">
+    <value>شاليه</value>
+  </data>
+  <data name="Receipt" xml_space="preserve">
+    <value>إيصال</value>
+  </data>
+  <data name="No payment history found" xml_space="preserve">
+    <value>لم يتم العثور على سجل دفع</value>
+  </data>
+  <data name="Source" xml_space="preserve">
+    <value>المصدر</value>
+  </data>
+  <data name="Loading payment history..." xml_space="preserve">
+    <value>جاري تحميل سجل الدفع...</value>
+  </data>
+  <data name="End Date" xml_space="preserve">
+    <value>تاريخ الانتهاء</value>
+  </data>
+  <data name="Actions" xml_space="preserve">
+    <value>إجراءات</value>
+  </data>
+  <data name="Payment Date" xml_space="preserve">
+    <value>تاريخ الدفع</value>
+  </data>
+  <data name="Try adjusting your filter criteria" xml_space="preserve">
+    <value>حاول تعديل معايير التصفية</value>
+  </data>
+  <data name="Payment History" xml_space="preserve">
+    <value>سجل الدفع</value>
+  </data>
+  <data name="Back to Tracking" xml_space="preserve">
+    <value>العودة للتتبع</value>
+  </data>
+  <data name="Search" xml_space="preserve">
+    <value>بحث</value>
+  </data>
+  <data name="Payment Amount" xml_space="preserve">
+    <value>مبلغ الدفع</value>
+  </data>
+  <data name="Meal Payment History" xml_space="preserve">
+    <value>سجل دفع الوجبات</value>
+  </data>
+  <data name="Receipt Image" xml_space="preserve">
+    <value>صورة الإيصال</value>
+  </data>
+  <data name="Payment Details" xml_space="preserve">
+    <value>تفاصيل الدفع</value>
+  </data>
+  <data name="Added By" xml_space="preserve">
+    <value>أضيف بواسطة</value>
+  </data>
+  
+</root>

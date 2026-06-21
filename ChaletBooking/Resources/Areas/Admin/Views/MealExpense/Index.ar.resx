@@ -1,0 +1,108 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+  <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+  <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+  <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+  <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Date" xml_space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="Loading data..." xml_space="preserve">
+    <value>جاري تحميل البيانات...</value>
+  </data>
+  <data name="Loading..." xml_space="preserve">
+    <value>جاري التحميل...</value>
+  </data>
+  <data name="Unique Items" xml_space="preserve">
+    <value>عناصر فريدة</value>
+  </data>
+  <data name="All Chalets" xml_space="preserve">
+    <value>جميع الشاليهات</value>
+  </data>
+  <data name="Start Date" xml_space="preserve">
+    <value>تاريخ البدء</value>
+  </data>
+  <data name="Total Expense" xml_space="preserve">
+    <value>إجمالي النفقات</value>
+  </data>
+  <data name="Unpaid Amount" xml_space="preserve">
+    <value>المبلغ غير المدفوع</value>
+  </data>
+  <data name="Item Name" xml_space="preserve">
+    <value>اسم العنصر</value>
+  </data>
+  <data name="Chalet" xml_space="preserve">
+    <value>شاليه</value>
+  </data>
+  <data name="Payment Status" xml_space="preserve">
+    <value>حالة الدفع</value>
+  </data>
+  <data name="Track and process outstanding meal and add-on expenses" xml_space="preserve">
+    <value>تتبع ومعالجة نفقات الوجبات والإضافات المعلقة</value>
+  </data>
+  <data name="Paid Amount" xml_space="preserve">
+    <value>المبلغ المدفوع</value>
+  </data>
+  <data name="Category" xml_space="preserve">
+    <value>الفئة</value>
+  </data>
+  <data name="Qty" xml_space="preserve">
+    <value>الكمية</value>
+  </data>
+  <data name="Source" xml_space="preserve">
+    <value>المصدر</value>
+  </data>
+  <data name="Clear Selection" xml_space="preserve">
+    <value>مسح الاختيار</value>
+  </data>
+  <data name="End Date" xml_space="preserve">
+    <value>تاريخ الانتهاء</value>
+  </data>
+  <data name="Expense/Unit" xml_space="preserve">
+    <value>التكلفة/الوحدة</value>
+  </data>
+  <data name="Actions" xml_space="preserve">
+    <value>إجراءات</value>
+  </data>
+  <data name="Process Selected Payment" xml_space="preserve">
+    <value>معالجة الدفع المختار</value>
+  </data>
+  <data name="Select All Visible" xml_space="preserve">
+    <value>اختيار الكل الظاهر</value>
+  </data>
+  <data name="Guest Name" xml_space="preserve">
+    <value>اسم الضيف</value>
+  </data>
+  <data name="Status" xml_space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Payment History" xml_space="preserve">
+    <value>سجل الدفع</value>
+  </data>
+  <data name="Meal Type" xml_space="preserve">
+    <value>نوع الوجبة</value>
+  </data>
+  <data name="Search" xml_space="preserve">
+    <value>بحث</value>
+  </data>
+  <data name="Meal Expense Tracking" xml_space="preserve">
+    <value>تتبع نفقات الوجبات</value>
+  </data>
+  <data name="Export" xml:space="preserve">
+    <value>تصدير</value>
+  </data>
+  <data name="Export PDF" xml:space="preserve">
+    <value>تصدير PDF</value>
+  </data>
+  <data name="Export Excel" xml:space="preserve">
+    <value>تصدير Excel</value>
+  </data>
+</root>

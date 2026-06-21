@@ -1,0 +1,511 @@
+@model SecurityDepositRefundVM
+@using ChaletBooking.Core.Utilities
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+@using System.Globalization
+
+@{
+    ViewData["Title"] = Localizer["Security Deposit Refunds"];
+}
+
+<div class="container-fluid pt-4 px-4">
+    <div class="bg-light rounded h-100 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0">@Localizer["Pending Security Deposit Refunds"]</h2>
+            <a asp-action="History" class="btn btn-outline-primary">
+                <i class="fa fa-history"></i> @Localizer["View History"]
+            </a>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <!-- Show loading state initially -->
+        <div id="loadingIndicator" class="text-center my-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">@Localizer["Loading"]</span>
+            </div>
+            <p class="mt-2">@Localizer["Loading refunds data"]...</p>
+        </div>
+
+        <div class="table-responsive" id="tableContainer" style="display: none;">
+            <table id="tblPendingRefunds" class="table table-hover table-striped">
+                <thead>
+                    <tr>
+                        <th>@Localizer["ID"]</th>
+                        <th>@Localizer["Chalet"]</th>
+                        <th>@Localizer["Guest"]</th>
+                        <th>@Localizer["Phone"]</th>
+                        <th>@Localizer["Check-In"]</th>
+                        <th>@Localizer["Check-Out"]</th>
+                        <th>@Localizer["Amount"]</th>
+                        <th>@Localizer["Actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Refund Modal -->
+<!-- Enhanced Refund Modal with Dynamic Amount -->
+<div class="modal fade" id="refundModal" tabindex="-1" aria-labelledby="refundModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <form id="refundForm" method="post" asp-action="UpdateRefundStatus" enctype="multipart/form-data">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title" id="refundModalLabel">
+                        <i class="fa fa-money-bill-wave me-2"></i>@Localizer["Process Security Deposit"]
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="depositId" name="depositId" />
+
+                    <!-- Amount Display Section -->
+                    <div class="text-center mb-4 p-3 bg-light rounded">
+                        <label class="form-label text-muted mb-1">@Localizer["Original Deposit Amount"]</label>
+                        <h3 class="text-primary fw-bold mb-0" id="depositAmount"></h3>
+                    </div>
+
+                    <!-- Payment Details Card -->
+                    <div class="card border-light mb-4">
+                        <div class="card-body p-3">
+                            <h6 class="card-title fw-bold mb-3">
+                                <i class="fa fa-info-circle me-2"></i>@Localizer["Payment Details"]
+                            </h6>
+                            <div id="bankDetailsSection">
+                                <div class="mb-2">
+                                    <strong><i class="fa fa-phone-alt me-2 text-muted"></i>@Localizer["Phone"]:</strong>
+                                    <span id="guestPhone" class="ms-2"></span>
+                                </div>
+                                <div id="bankInfoPresent" style="display:none;">
+                                    <div class="mb-2">
+                                        <strong><i class="fa fa-university me-2 text-muted"></i>@Localizer["Bank"]:</strong>
+                                        <span id="bankName" class="ms-2"></span>
+                                    </div>
+                                    <div class="mb-2">
+                                        <strong><i class="fa fa-credit-card me-2 text-muted"></i>@Localizer["Account"]:</strong>
+                                        <span id="accountNumber" class="ms-2"></span>
+                                    </div>
+                                </div>
+                                <div id="noBankInfo" class="alert alert-warning py-2 mt-2" style="display:none;">
+                                    <small><i class="fa fa-exclamation-circle me-1"></i> @Localizer["Bank details not provided. Refund will be processed to original payment method."]</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Selection -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            <i class="fa fa-tasks me-2"></i>@Localizer["Select Action"]
+                        </label>
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="form-check form-check-card p-3 border rounded h-100">
+                                    <input class="form-check-input" type="radio" name="status" id="statusRefunded"
+                                           value="@((int)RefundStatus.Refunded)" checked onchange="toggleRefundAmount()">
+                                    <label class="form-check-label w-100" for="statusRefunded">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fa fa-check-circle fa-2x text-success me-3"></i>
+                                            <div>
+                                                <strong class="d-block">@Localizer["Refund"]</strong>
+                                                <small class="text-muted">@Localizer["Return deposit to guest"]</small>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check form-check-card p-3 border rounded h-100">
+                                    <input class="form-check-input" type="radio" name="status" id="statusWithheld"
+                                           value="@((int)RefundStatus.Withheld)" onchange="toggleRefundAmount()">
+                                    <label class="form-check-label w-100" for="statusWithheld">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fa fa-times-circle fa-2x text-danger me-3"></i>
+                                            <div>
+                                                <strong class="d-block">@Localizer["Withhold"]</strong>
+                                                <small class="text-muted">@Localizer["Keep deposit (damages)"]</small>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Custom Refund Amount (Visible only when Refund is selected) -->
+                    <div id="refundAmountSection" class="mb-4">
+                        <div class="card border-info">
+                            <div class="card-body">
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" id="useCustomAmount" onchange="toggleCustomAmount()">
+                                    <label class="form-check-label fw-bold" for="useCustomAmount">
+                                        @Localizer["Use Custom Refund Amount (Partial Refund)"]
+                                    </label>
+                                </div>
+                                <div id="customAmountInput" style="display: none;">
+                                    <label for="customRefundAmount" class="form-label">
+                                        @Localizer["Refund Amount (OMR)"]
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="number" id="customRefundAmount" name="customRefundAmount"
+                                               class="form-control" step="0.001" min="0.001" max="20.000"
+                                               placeholder="@Localizer["Enter amount"]">
+                                        <span class="input-group-text">OMR</span>
+                                    </div>
+                                    <small class="form-text text-muted">
+                                        @Localizer["Maximum"]: <span id="maxRefundAmount"></span> OMR
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Receipt Upload -->
+                    <div class="mb-3">
+                        <label for="receiptFile" class="form-label fw-bold">
+                            <i class="fa fa-file-upload me-2"></i>@Localizer["Upload Receipt"]
+                            <span class="text-muted fw-normal">(@Localizer["Optional"])</span>
+                        </label>
+                        <input type="file" id="receiptFile" name="receiptFile" class="form-control"
+                               accept="image/*,application/pdf" />
+                        <small class="form-text text-muted">@Localizer["Accepted formats: Images, PDF (Max 5MB)"]</small>
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="mb-3">
+                        <label for="notes" class="form-label fw-bold">
+                            <i class="fa fa-sticky-note me-2"></i>@Localizer["Notes"]
+                            <span class="text-muted fw-normal">(@Localizer["Optional"])</span>
+                        </label>
+                        <textarea id="notes" name="notes" class="form-control" rows="3"
+                                  placeholder="@Localizer["Add any relevant notes about this refund or withholding"]"></textarea>
+                    </div>
+
+                    <!-- Warning for Withheld -->
+                    <div id="withholdWarning" class="alert alert-warning" style="display: none;">
+                        <i class="fa fa-exclamation-triangle me-2"></i>
+                        <strong>@Localizer["Warning"]:</strong> @Localizer["Withholding the deposit means no refund will be processed. This action is typically used when there are damages or violations."]
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fa fa-times me-1"></i>@Localizer["Cancel"]
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        <i class="fa fa-save me-1"></i><span id="submitBtnText">@Localizer["Process Refund"]</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-check-card {
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+        .form-check-card:hover {
+            background-color: #f8f9fa;
+            border-color: #0d6efd !important;
+        }
+
+        .form-check-card input:checked ~ label {
+            color: #0d6efd;
+        }
+
+    .form-check-input:checked {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        let currentDepositAmount = 0;
+        // Set timeout to abort if request takes too long
+        const TIMEOUT_MS = 15000; // 15 seconds
+
+        $(document).ready(function () {
+            let dataTableInstance = null;
+
+            // Initialize the table with performance options
+            initializeDataTable();
+
+            function initializeDataTable() {
+                // Destroy existing instance if it exists
+                if (dataTableInstance) {
+                    dataTableInstance.destroy();
+                    dataTableInstance = null;
+                }
+
+                // Create new instance with optimized settings
+                dataTableInstance = $('#tblPendingRefunds').DataTable({
+                    "processing": true,
+                    "serverSide": true,
+                    "searching": true, // Allow searching
+                    "ajax": {
+                        "url": "/Admin/SecurityDepositRefund/GetPendingRefunds",
+                        "type": "POST",
+                        "timeout": TIMEOUT_MS,
+                        "dataSrc": function(json) {
+                            // Hide loading indicator and show table when data loads
+                            $("#loadingIndicator").hide();
+                            $("#tableContainer").show();
+                            return json.data;
+                        },
+                        "error": function(xhr, error, thrown) {
+                            // Handle timeout or other errors
+                            $("#loadingIndicator").hide();
+                            $("#tableContainer").show().html(
+                                '<div class="alert alert-danger">@Localizer["Error loading data. Please try refreshing the page."]</div>'
+                            );
+                            console.error("DataTable error:", error, thrown);
+                        }
+                    },
+                    "columns": [
+                        { "data": "bookingId", "width": "8%" },
+                        { "data": "chaletName", "width": "16%" },
+                        { "data": "guestName", "width": "16%" },
+                        { "data": "phone", "width": "13%" },
+                        {
+                            "data": "checkInDate",
+                            "width": "11%",
+                            "render": function(data) {
+                                return formatDate(data);
+                            }
+                        },
+                        {
+                            "data": "checkOutDate",
+                            "width": "11%",
+                            "render": function(data) {
+                                return formatDate(data);
+                            }
+                        },
+                        {
+                            "data": "securityDepositAmount",
+                            "width": "10%",
+                            "render": function(data) {
+                                return parseFloat(data).toFixed(2) + " OMR";
+                            }
+                        },
+                        {
+                            "data": "bookingId",
+                            "render": function (data, type, row) {
+                                return `
+                                    <button type="button" class="btn btn-sm btn-primary"
+                                            onclick="showRefundModal(${data}, '${escapeHtml(row.chaletName)}', ${row.securityDepositAmount})">
+                                        <i class="fa fa-money-bill"></i>
+                                    </button>
+                                `;
+                            },
+                            "width": "8%",
+                            "orderable": false,
+                            "searchable": false
+                        }
+                    ],
+                    "language": {
+                        "emptyTable": "@Localizer["No pending refunds found"]",
+                        "zeroRecords": "@Localizer["No matching records found"]",
+                        "loadingRecords": "@Localizer["Loading..."]",
+                        "processing": '<div class="spinner-border spinner-border-sm text-primary" role="status"></div> @Localizer["Processing..."]'
+                    },
+                    "pagingType": "simple_numbers", // Simpler pagination UI
+                    "pageLength": 10,
+                    "lengthMenu": [[10, 25, 50], [10, 25, 50]],
+                    "order": [[5, "desc"]], // Sort by check-out date by default
+                    "stateSave": true, // Save user's state
+                    "stateDuration": 60 * 60 * 24, // State lasts 1 day
+                    "deferRender": true, // Only render visible rows
+                    "scrollCollapse": true, // Improve render performance
+                    "dom": '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"row"<"col-sm-12"tr>><"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>'
+                });
+            }
+        });
+
+        // Format date from YYYY-MM-DD to DD/MM/YYYY
+        function formatDate(dateString) {
+            if (!dateString) return "";
+
+            try {
+                const parts = dateString.split('-');
+                if (parts.length === 3) {
+                    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+                }
+                return dateString;
+            } catch (e) {
+                return dateString;
+            }
+        }
+
+        // Escape HTML to prevent XSS when inserting values into HTML
+        function escapeHtml(unsafe) {
+            return unsafe
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function showRefundModal(bookingId, chaletName, amount) {
+            currentDepositAmount = parseFloat(amount);
+
+            // Store the booking ID in the hidden field
+            $('#depositId').val(bookingId);
+
+            // Display the amount
+            $('#depositAmount').text(currentDepositAmount.toFixed(3) + " OMR");
+            $('#maxRefundAmount').text(currentDepositAmount.toFixed(3));
+
+            // Reset form
+            $('#statusRefunded').prop('checked', true);
+            $('#useCustomAmount').prop('checked', false);
+            $('#customRefundAmount').val('');
+            $('#customAmountInput').hide();
+            $('#refundAmountSection').show();
+            $('#withholdWarning').hide();
+            $('#notes').val('');
+            $('#receiptFile').val('');
+            updateSubmitButton();
+
+            // Fetch refund details including bank information
+            $.ajax({
+                url: `/Admin/SecurityDepositRefund/GetRefundDetails/${bookingId}`,
+                type: "GET",
+                success: function(data) {
+                    // Populate phone number
+                    $('#guestPhone').text(data.guestPhone || 'N/A');
+
+                    // Check if bank details are available
+                    if (data.bankName && data.bankAccountNumber) {
+                        $('#bankName').text(data.bankName);
+                        $('#accountNumber').text(data.bankAccountNumber);
+                        $('#bankInfoPresent').show();
+                        $('#noBankInfo').hide();
+                    } else {
+                        $('#bankInfoPresent').hide();
+                        $('#noBankInfo').show();
+                    }
+
+                    // Set notes if available
+                    if (data.notes) {
+                        $('#notes').val(data.notes);
+                    }
+                },
+                error: function() {
+                    console.error("Failed to fetch refund details");
+                    $('#guestPhone').text('@Localizer["Unable to fetch"]');
+                    $('#bankInfoPresent').hide();
+                    $('#noBankInfo').show();
+                }
+            });
+
+            // Show the modal
+            const refundModal = new bootstrap.Modal(document.getElementById('refundModal'));
+            refundModal.show();
+        }
+
+        function toggleRefundAmount() {
+            const isRefund = $('#statusRefunded').is(':checked');
+
+            if (isRefund) {
+                $('#refundAmountSection').slideDown();
+                $('#withholdWarning').slideUp();
+            } else {
+                $('#refundAmountSection').slideUp();
+                $('#withholdWarning').slideDown();
+                $('#useCustomAmount').prop('checked', false);
+                $('#customAmountInput').hide();
+            }
+
+            updateSubmitButton();
+        }
+
+        function toggleCustomAmount() {
+            const isCustom = $('#useCustomAmount').is(':checked');
+
+            if (isCustom) {
+                $('#customAmountInput').slideDown();
+                $('#customRefundAmount').attr('max', currentDepositAmount.toFixed(3));
+                $('#customRefundAmount').focus();
+            } else {
+                $('#customAmountInput').slideUp();
+                $('#customRefundAmount').val('');
+            }
+        }
+
+        function updateSubmitButton() {
+            const isRefund = $('#statusRefunded').is(':checked');
+            const btnText = isRefund ? '@Localizer["Process Refund"]' : '@Localizer["Mark as Withheld"]';
+            const btnClass = isRefund ? 'btn-primary' : 'btn-danger';
+
+            $('#submitBtnText').text(btnText);
+            $('#submitBtn').removeClass('btn-primary btn-danger').addClass(btnClass);
+        }
+
+        // Form validation before submit
+        $('#refundForm').on('submit', function(e) {
+            const isRefund = $('#statusRefunded').is(':checked');
+            const useCustom = $('#useCustomAmount').is(':checked');
+
+            if (isRefund && useCustom) {
+                const customAmount = parseFloat($('#customRefundAmount').val());
+
+                if (isNaN(customAmount) || customAmount <= 0) {
+                    e.preventDefault();
+                    alert('@Localizer["Please enter a valid refund amount"]');
+                    return false;
+                }
+
+                if (customAmount > currentDepositAmount) {
+                    e.preventDefault();
+                    alert('@Localizer["Refund amount cannot exceed the deposit amount"]');
+                    return false;
+                }
+            }
+
+            // Confirm action
+            const action = isRefund ? '@Localizer["refund"]' : '@Localizer["withhold"]';
+            const amount = useCustom ? $('#customRefundAmount').val() : currentDepositAmount.toFixed(3);
+            const confirmMsg = isRefund
+                ? `@Localizer["Are you sure you want to refund"] ${amount} OMR @Localizer["to the guest's payment method"]?`
+                : `@Localizer["Are you sure you want to withhold the security deposit of"] ${currentDepositAmount.toFixed(3)} OMR?`;
+
+            if (!confirm(confirmMsg)) {
+                e.preventDefault();
+                return false;
+            }
+
+            // Disable submit button to prevent double submission
+            $('#submitBtn').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>@Localizer["Processing"]...');
+        });
+
+        // File size validation
+        $('#receiptFile').on('change', function() {
+            const file = this.files[0];
+            if (file && file.size > 5 * 1024 * 1024) { // 5MB
+                alert('@Localizer["File size must be less than 5MB"]');
+                $(this).val('');
+            }
+        });
+    </script>
+}

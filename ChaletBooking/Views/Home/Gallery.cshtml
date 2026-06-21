@@ -1,0 +1,51 @@
+﻿@model IEnumerable<Chalet>
+@using System.Globalization
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+@{
+    ViewData["Title"] = @Localizer["Gallery"];
+    var currentCulture = CultureInfo.CurrentCulture.Name;
+    var toggleCulture = currentCulture == "ar" ? "en" : "ar";
+    var toggleLabel = currentCulture == "ar" ? "English" : "العربية";
+}
+<div class="container">
+    <div class="chg-container mt-3 pb-0">
+        <h1 class="chg-main-title mt-2">@Localizer["Our Luxury Chalets"]</h1>
+        @foreach (var chalet in Model)
+        {
+            <section class="chg-section" id="chalet-@chalet.Id">
+                <h2 class="chg-section-title @(currentCulture.StartsWith("ar") ? "text-center" : "")"
+                    style="@(currentCulture.StartsWith("ar") ? "font-weight:900; line-height:1.8;" : "")">
+                    @(currentCulture.StartsWith("ar") ? chalet.NameAr : chalet.Name)
+                </h2>
+                <div class="chg-section-content">
+                    <div class="chg-video-wrapper">
+                        <video controls class="chg-video">
+                            <source src="@chalet.VideoUrl" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>
+                    <div class="chg-images" id="gallery-@chalet.Id">
+                        <a href="@chalet.MainImageUrl" data-pswp-width="1200" data-pswp-height="800">
+                            <img src="@chalet.MainImageUrl" alt="Main view of @chalet.Name" class="chg-image chg-image--main" loading="lazy">
+                        </a>
+                        @if (chalet.AdditionalImageUrls != null)
+                        {
+                            foreach (var imageUrl in chalet.AdditionalImageUrls)
+                            {
+                                <a href="@imageUrl" data-pswp-width="1200" data-pswp-height="800">
+                                    <img src="@imageUrl" alt="View of @chalet.Name" class="chg-image" loading="lazy">
+                                </a>
+                            }
+                        }
+                    </div>
+                    <button type="button" class="chg-toggle-button"
+                            data-gallery="gallery-@chalet.Id"
+                            data-show-more="@Localizer["Show More"]"
+                            data-show-less="@Localizer["Show Less"]">
+                        @Localizer["Show More"]
+                    </button>
+                </div>
+            </section>
+        }
+    </div>
+</div>

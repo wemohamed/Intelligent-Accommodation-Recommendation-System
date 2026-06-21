@@ -1,0 +1,108 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+  <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+  <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+  <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+  <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Date" xml_space="preserve">
+  <value>Date</value>
+  </data>
+  <data name="Loading data..." xml_space="preserve">
+  <value>Loading data...</value>
+  </data>
+  <data name="Loading..." xml_space="preserve">
+  <value>Loading...</value>
+  </data>
+  <data name="Unique Items" xml_space="preserve">
+  <value>Unique Items</value>
+  </data>
+  <data name="All Chalets" xml_space="preserve">
+  <value>All Chalets</value>
+  </data>
+  <data name="Start Date" xml_space="preserve">
+  <value>Start Date</value>
+  </data>
+  <data name="Total Expense" xml_space="preserve">
+  <value>Total Expense</value>
+  </data>
+  <data name="Unpaid Amount" xml_space="preserve">
+  <value>Unpaid Amount</value>
+  </data>
+  <data name="Item Name" xml_space="preserve">
+  <value>Item Name</value>
+  </data>
+  <data name="Chalet" xml_space="preserve">
+  <value>Chalet</value>
+  </data>
+  <data name="Payment Status" xml_space="preserve">
+  <value>Payment Status</value>
+  </data>
+  <data name="Track and process outstanding meal and add-on expenses" xml_space="preserve">
+  <value>Track and process outstanding meal and add-on expenses</value>
+  </data>
+  <data name="Paid Amount" xml_space="preserve">
+  <value>Paid Amount</value>
+  </data>
+  <data name="Category" xml_space="preserve">
+  <value>Category</value>
+  </data>
+  <data name="Qty" xml_space="preserve">
+  <value>Qty</value>
+  </data>
+  <data name="Source" xml_space="preserve">
+  <value>Source</value>
+  </data>
+  <data name="Clear Selection" xml_space="preserve">
+  <value>Clear Selection</value>
+  </data>
+  <data name="End Date" xml_space="preserve">
+  <value>End Date</value>
+  </data>
+  <data name="Expense/Unit" xml_space="preserve">
+  <value>Expense/Unit</value>
+  </data>
+  <data name="Actions" xml_space="preserve">
+  <value>Actions</value>
+  </data>
+  <data name="Process Selected Payment" xml_space="preserve">
+  <value>Process Selected Payment</value>
+  </data>
+  <data name="Select All Visible" xml_space="preserve">
+  <value>Select All Visible</value>
+  </data>
+  <data name="Guest Name" xml_space="preserve">
+  <value>Guest Name</value>
+  </data>
+  <data name="Status" xml_space="preserve">
+  <value>Status</value>
+  </data>
+  <data name="Payment History" xml_space="preserve">
+  <value>Payment History</value>
+  </data>
+  <data name="Meal Type" xml_space="preserve">
+  <value>Meal Type</value>
+  </data>
+  <data name="Search" xml_space="preserve">
+  <value>Search</value>
+  </data>
+  <data name="Meal Expense Tracking" xml_space="preserve">
+  <value>Meal Expense Tracking</value>
+  </data>
+  <data name="Export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="Export PDF" xml:space="preserve">
+    <value>Export PDF</value>
+  </data>
+  <data name="Export Excel" xml:space="preserve">
+    <value>Export Excel</value>
+  </data>
+</root>

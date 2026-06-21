@@ -1,0 +1,686 @@
+@model DetailsViewVM
+@using System.Globalization
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+@inject ChaletBooking.Web.Services.Interface.ISiteConfigurationService SiteConfigService
+
+@{
+    var currentCulture = CultureInfo.CurrentCulture.Name.ToLower();
+    var calendarLocale = currentCulture.StartsWith("ar") ? "ar" : "en";
+    var isArabic = CultureInfo.CurrentCulture.Name.ToLower().StartsWith("ar");
+    ViewData["Title"] = isArabic ? Model.Chalet.NameAr : Model.Chalet.Name;
+    var siteConfig = await SiteConfigService.GetConfigurationAsync();
+    var locationName = currentCulture.StartsWith("ar") ? siteConfig.LocationNameAr : siteConfig.LocationName;
+}
+
+<link rel="stylesheet" href="~/css/DetailsCalendar.css"/>
+
+<div class="container mt-3" dir="@(System.Threading.Thread.CurrentThread.CurrentCulture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
+    <!-- Booking Action Bar - Always visible on mobile -->
+    <a asp-area="" asp-controller="Booking" asp-action="CreateBooking" asp-route-chaletId="@Model.Chalet.Id" class="btn btn-book-now floating-booking-btn">
+        @Localizer["Book Now"]
+    </a>
+
+    <!-- Chalet Header -->
+    <div class="chalet-header mb-0">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                @if (currentCulture.StartsWith("ar"))
+                {
+                    <h1 class="chalet-title">
+                        @Model.Chalet.NameAr
+                        <small class="fs-6 text-muted">(@Model.Chalet.CapacityAr)</small>
+                    </h1>
+                }
+                else
+                {
+                    <h1 class="chalet-title">
+                        @Model.Chalet.Name
+                        <small class="fs-6 text-muted">(@Model.Chalet.Capacity)</small>
+                    </h1>
+                }
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="location align-items-center">
+                        <i class="bi bi-geo-alt-fill me-2"></i>
+                        <a href="@siteConfig.GoogleMapsUrl" class="text-decoration-none">@(locationName ?? "")</a>
+                    </div>
+                    <div class="booking-cta align-items-center" id="book-now-booking-cta">
+                        <i class="far fa-calendar-alt me-2"></i>
+                        <a asp-area="" asp-controller="Booking" asp-action="CreateBooking" asp-route-chaletId="@Model.Chalet.Id" class="text-decoration-none">@Localizer["Book Your Stay Now"]</a>
+                    </div>
+                    <div class="booking-cta align-items-center">
+                        <i class="bi bi-telephone-fill me-2"></i>
+                        <a href="tel:@Model.ContactInfo.Phone" class="text-decoration-none">@Localizer["Book via Phone"]</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 d-none d-lg-block text-end">
+                <a asp-area="" asp-controller="Booking" asp-action="CreateBooking" asp-route-chaletId="@Model.Chalet.Id" class="btn btn-home btn-lg">
+                    @Localizer["Book Your Stay"]
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Gallery -->
+    <div class="chalet-gallery mb-3">
+        <div class="gallery-grid">
+            <div class="gallery-main">
+                @*<img src="@Model.Chalet.MainImageUrl" alt="Main Chalet View">*@
+                <video class="hero-video" autoplay muted loop playsinline>
+                    <source src="@Model.Chalet.VideoUrl" type="video/mp4">
+                    <!-- Fallback image if video fails to load -->
+                    <img src="@siteConfig.HeroFallbackImageUrl" alt="Luxury Chalet Experience">
+                </video>
+            </div>
+            <div class="gallery-thumbs">
+                @for (int i = 0; i < Math.Min(4, Model.Chalet.AdditionalImageUrls.Count); i++)
+                {
+                    <div class="gallery-thumb">
+                        <img src="@Model.Chalet.AdditionalImageUrls[i]" alt="Chalet View" loading="lazy">
+                        @if (i == 3 && Model.Chalet.AdditionalImageUrls.Count > 4)
+                        {
+                            <div class="gallery-thumb-overlay" data-bs-toggle="modal" data-bs-target="#galleryModal">
+                                <span>+@(Model.Chalet.AdditionalImageUrls.Count - 4) @Localizer["more"]</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left Column - Details -->
+        <div class="col-lg-8">
+            <div class="quick-facts mb-4">
+                <div class="facts-grid">
+                    @foreach (var mainAmenity in Model.MainAmenities)
+                    {
+                        <div class="fact-card">
+                            <i class="@mainAmenity.IconClass"></i>
+                            @if (currentCulture.StartsWith("ar"))
+                            {
+                                <span>@mainAmenity.NameAr</span>
+                            }
+                            else
+                            {
+                                <span>@mainAmenity.Name</span>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Mobile Pricing Section -->
+            <div class="d-lg-none my-3 p-3 border rounded bg-light">
+                <h4 class="fw-bold">@Localizer["Pricing"]</h4>
+
+                <h5>
+                    <strong>@Localizer["Weekdays:"]</strong>
+                    @Model.Chalet.WeekdayPrice.ToString("00") @Localizer["OMR"] / @Localizer["per day"]
+                </h5>
+                <h6>
+                    <strong>@Localizer["Weekends:"]</strong>
+                    @Model.Chalet.WeekendPrice.ToString("00") @Localizer["OMR"] / @Localizer["per day"]
+                </h6>
+
+                <a asp-area="" asp-controller="Booking" asp-action="CreateBooking" asp-route-chaletId="@Model.Chalet.Id"
+                   class="btn btn-home w-100">
+                    @Localizer["Book Now"]
+                </a>
+            </div>
+
+
+            <!-- Description -->
+            <div class="chalet-description mb-4">
+                <h2 class="section-title">@Localizer["About this chalet"]</h2>
+                @if (currentCulture.StartsWith("ar"))
+                {
+                    <p class="lead">@Model.Chalet.DetailedDescriptionAr</p>
+                }
+                else
+                {
+                    <p class="lead">@Model.Chalet.DetailedDescription</p>
+                }
+            </div>
+
+            <!-- Amenities -->
+            <div class="amenities mb-4">
+                <h2 class="section-title">@Localizer["Amenities"]</h2>
+                <div class="amenities-expandable">
+                    <div class="amenities-grid">
+                        @foreach (var amenity in Model.Amenities.Take(6))
+                        {
+                            <div class="amenity-item">
+                                <i class="bi bi-check-circle-fill"></i>
+                                @if (currentCulture.StartsWith("ar"))
+                                {
+                                    <span>@amenity.NameAr</span>
+                                }
+                                else
+                                {
+                                    <span>@amenity.Name</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                    @if (Model.Amenities.Count() > 6)
+                    {
+                        <div class="amenities-collapse collapse" id="moreAmenities">
+                            <div class="amenities-grid">
+                                @foreach (var amenity in Model.Amenities.Skip(6))
+                                {
+                                    <div class="amenity-item mt-3">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        @if (currentCulture.StartsWith("ar"))
+                                        {
+                                            <span>@amenity.NameAr</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@amenity.Name</span>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <button class="btn btn-link amenities-toggle" data-bs-toggle="collapse" data-bs-target="#moreAmenities">
+                            <span class="show-more">@Localizer["Show more amenities"]</span>
+                            <span class="show-less">@Localizer["Show less"]</span>
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <!-- Availability Calendar -->
+            <div class="availability-section mb-4">
+                <div class="cal-card">
+                    <div class="cal-card__header">
+                        <div>
+                            <span class="cal-eyebrow">@Localizer["Plan Your Visit"]</span>
+                            <h2 class="section-title cal-title">@Localizer["Check Availability"]</h2>
+                        </div>
+                        <div class="cal-legend">
+                            <span class="cal-legend__item">
+                                <span class="cal-dot cal-dot--available"></span>@Localizer["Available"]
+                            </span>
+                            <span class="cal-legend__item">
+                                <span class="cal-dot cal-dot--booked"></span>@Localizer["Booked"]
+                            </span>
+                            <span class="cal-legend__item">
+                                <span class="cal-dot cal-dot--pending"></span>@Localizer["Pending"]
+                            </span>
+                        </div>
+                    </div>
+                    <div class="cal-body">
+                        <div id="calendar" data-chalet-id="@Model.Chalet.Id" data-locale="@calendarLocale"></div>
+                    </div>
+                </div>
+            </div>
+
+            @if (siteConfig.IsReviewsEnabled)
+            {
+                <div class="reviews-section mb-4" id="reviewsSection"
+                     data-chalet-id="@Model.Chalet.Id"
+                     data-labels-based-on="@Localizer["Based on"]"
+                     data-labels-no-reviews="@Localizer["No reviews yet. Be the first to review this chalet!"]"
+                     data-labels-submitted="@Localizer["Thank you! Your review has been submitted for approval."]"
+                     data-labels-error="@Localizer["An error occurred. Please try again."]"
+                     data-labels-rate-limit="@Localizer["Too many submissions. Please try again later."]"
+                     data-labels-positive="@Localizer["Positive"]"
+                     data-labels-neutral="@Localizer["Neutral"]"
+                     data-labels-negative="@Localizer["Negative"]"
+                     data-labels-admin-reply="@Localizer["Response from Management"]"
+                     data-show-sentiment="@siteConfig.IsSentimentAnalysisEnabled.ToString().ToLower()">
+
+                    <h2 class="section-title">@Localizer["Guest Reviews"]</h2>
+
+                    <div id="reviewSummaryCard" style="display:none;"></div>
+                    <div id="reviewsList"></div>
+                    <div id="loadMoreWrap" style="display:none;" class="mt-2 mb-3">
+                        <button id="loadMoreBtn" class="btn btn-outline-secondary btn-sm">
+                            @Localizer["Load More Reviews"]
+                        </button>
+                    </div>
+
+                    <div class="gr-form">
+                        <p class="gr-form-title">@Localizer["Write a Review"]</p>
+                        <input type="text" id="guestNameInput" class="form-control mb-2"
+                               maxlength="100" placeholder="@Localizer["Your Name"]" />
+                        <div class="gr-star-picker" id="starPicker">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                <i class="bi bi-star gr-star-pick" data-value="@i"></i>
+                            }
+                        </div>
+                        <input type="hidden" id="selectedRating" value="0" />
+                        <textarea id="reviewTextInput" class="form-control mb-2" rows="3"
+                                  maxlength="2000" placeholder="@Localizer["Your Experience"]"></textarea>
+                        <button id="submitReviewBtn" class="gr-submit-btn">
+                            @Localizer["Submit Review"]
+                        </button>
+                        <div id="reviewFormMsg" class="gr-msg"></div>
+                    </div>
+                </div>
+                <script src="~/js/ChaletReviews.js"></script>
+            }
+        </div>
+
+        <!-- Right Column - Booking -->
+        <div class="col-lg-4 d-none d-lg-block booking-sidebar-col">
+            <div class="booking-card">
+                <div class="price-header mb-0">
+                    <div>
+                        @if (currentCulture.StartsWith("ar"))
+                        {
+                            <h3>نُزُل @Model.Chalet.NameAr</h3>
+                        }
+                        else
+                        {
+                            <h3>@Model.Chalet.Name</h3>
+                        }
+                    </div>
+                    <div class="weekday-price">
+                        <h3>
+                            @Model.Chalet.WeekdayPrice.ToString("00") @Localizer["OMR"]
+                        </h3>
+                        <span>@Localizer["per night during weekdays"]
+                            <i class="fas fa-exclamation-circle ms-1"
+                               data-bs-toggle="tooltip"
+                               data-bs-placement="bottom"
+                               title="@Localizer["Base prices may change during peak seasons or special events"]"
+                               tabindex="0"
+                               role="button"
+                               aria-label="@Localizer["Price information"]">
+                            </i>
+                        </span>
+                    </div>
+                    <div class="weekend-price mt-3">
+                        <h4>
+                            @Model.Chalet.WeekendPrice.ToString("00") @Localizer["OMR"]
+                        </h4>
+                        <span>@Localizer["per night in weekends"]
+                            <i class="fas fa-exclamation-circle ms-1"
+                               data-bs-toggle="tooltip"
+                               data-bs-placement="bottom"
+                               title="@Localizer["Base prices may change during peak seasons or special events"]"
+                               tabindex="0"
+                               role="button"
+                               aria-label="@Localizer["Price information"]">
+                            </i>
+                        </span>
+                    </div>
+                </div>
+                <div class="booking-form">
+                    <div class="booking-features">
+                        <div class="feature-item">
+                            <i class="bi bi-shield-check"></i>
+                            <span>@Localizer["Instant Booking Available"]</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="bi bi-clock-history"></i>
+                            <span>@Localizer["24/7 Guest Support"]</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-bed me-2"></i>
+                            <span>@Localizer["Luxurious Stay"]</span>
+                        </div>
+                    </div>
+                    <a asp-area="" asp-controller="Booking" asp-action="CreateBooking" asp-route-chaletId="@Model.Chalet.Id" class="btn btn-home w-100">
+                        @Localizer["Book Your Stay"]
+                    </a>
+                    <div class="booking-contact mt-3 text-center">
+                        <small>@Localizer["or call us at"]</small>
+                        <div class="phone-number">
+                            <i class="bi bi-telephone"></i>
+                            <a class="text-decoration-none text-dark" dir="ltr" href="tel:@Model.ContactInfo.Phone">@Model.ContactInfo.Phone</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+                var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                    return new bootstrap.Tooltip(tooltipTriggerEl);
+                });
+            });
+        </script>
+    </div>
+</div>
+
+<!-- Gallery Modal -->
+<div class="modal fade" id="galleryModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">@Localizer["Gallery"]</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="gallery-modal-grid">
+                    @foreach (var imageUrl in Model.Chalet.AdditionalImageUrls)
+                    {
+                        <div class="gallery-modal-item">
+                            <img src="@imageUrl" alt="Chalet View">
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+        document.addEventListener('DOMContentLoaded', function () {
+        // Helper function to format a date as yyyy-mm-dd
+        function formatDateYYYYMMDD(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // Helper to check if a date is between two dates (inclusive)
+        function isDateInRange(date, startDate, endDate) {
+            const d = new Date(date);
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+
+            d.setHours(0, 0, 0, 0);
+            start.setHours(0, 0, 0, 0);
+            end.setHours(0, 0, 0, 0);
+
+            return d >= start && d < end;
+        }
+
+        // Helper function to determine if an event is in the past
+        const isPastEvent = (eventStart) => {
+            const now = new Date();
+            now.setHours(0, 0, 0, 0);
+            const eventDate = new Date(eventStart);
+            eventDate.setHours(0, 0, 0, 0);
+            return eventDate < now;
+        };
+
+        const calendarEl = document.getElementById('calendar');
+        const chaletId = calendarEl.getAttribute('data-chalet-id');
+        const locale = calendarEl.getAttribute('data-locale') || 'en';
+
+        // Get localized labels
+        const localizedLabels = {
+            available: '@Localizer["Available"]',
+            booked: '@Localizer["Booked"]',
+            pending: '@Localizer["Pending"]',
+            today: '@Localizer["Today"]',
+            month: '@Localizer["Calendar"]',
+            chaletAvailability: '@Localizer["Chalet Availability"]',
+            date: '@Localizer["Date"]',
+            status: '@Localizer["Status"]',
+            bookNow: '@Localizer["Book Now"]',
+            errorLoadingCalendar: '@Localizer["Error Loading Calendar"]',
+            failedToLoadAvailability: '@Localizer["Failed to load availability data. Please try again later."]'
+        };
+
+        // Status configuration
+        const statusConfig = {
+            available: {
+                color: '#10B981',
+                textColor: '#FFFFFF',
+                label: localizedLabels.available
+            },
+            booked: {
+                color: '#EF4444',
+                textColor: '#FFFFFF',
+                label: localizedLabels.booked
+            },
+            pending: {
+                color: '#F59E0B',
+                textColor: '#FFFFFF',
+                label: localizedLabels.pending
+            }
+        };
+
+        // Store all events for processing multi-day bookings
+        let allEvents = [];
+
+        // Initialize FullCalendar with custom rendering
+        const calendar = new FullCalendar.Calendar(calendarEl, {
+            locale: locale,
+            direction: locale === 'ar' ? 'rtl' : 'ltr',
+            timeZone: 'Asia/Muscat',
+            initialView: 'dayGridMonth',
+            displayEventTime: false,
+            themeSystem: 'standard',
+            height: 'auto',
+            handleWindowResize: true,
+            headerToolbar: {
+                left: 'prev',
+                center: 'title',
+                right: 'today,next'
+            },
+            views: {
+                dayGridMonth: {
+                    titleFormat: { year: 'numeric', month: 'long' },
+                    dayMaxEventRows: 0, // Hide traditional event display
+                    fixedWeekCount: false,
+                    dayHeaderFormat: {
+                        weekday: window.innerWidth < 768 ? 'narrow' : 'short'
+                    }
+                }
+            },
+            windowResize: function() {
+                const isNarrow = window.innerWidth < 768;
+                calendar.setOption('dayHeaderFormat', {
+                    weekday: isNarrow ? 'narrow' : 'short'
+                });
+            },
+            buttonText: {
+                today: localizedLabels.today,
+                month: localizedLabels.month
+            },
+            validRange: function (nowDate) {
+                return { start: nowDate };
+            },
+            events: function(fetchInfo, successCallback, failureCallback) {
+                // Fetch events from the server
+                fetch(`/Booking/GetChaletCalendar?chaletId=${chaletId}&start=${formatDateYYYYMMDD(fetchInfo.start)}&end=${formatDateYYYYMMDD(fetchInfo.end)}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        allEvents = data; // Store all events
+                        successCallback(data);
+
+                        // Process cells after events are loaded
+                        setTimeout(processAllCells, 100);
+                    })
+                    .catch(error => {
+                        console.error('Failed to fetch events:', error);
+                        failureCallback(error);
+                        Swal.fire({
+                            icon: 'error',
+                            title: localizedLabels.errorLoadingCalendar,
+                            text: localizedLabels.failedToLoadAvailability,
+                            confirmButtonColor: '#3085d6'
+                        });
+                    });
+            },
+            dayCellDidMount: function(arg) {
+                // This will run for each day cell when it's created
+                const dateNum = arg.date.getDate();
+                const dateStr = formatDateYYYYMMDD(arg.date);
+                const cell = arg.el;
+                const isPast = isPastEvent(arg.date);
+
+                // Add a custom date number element
+                const dateElement = document.createElement('div');
+                dateElement.className = 'calendar-date-number';
+                dateElement.textContent = dateNum;
+
+                // Replace the default content with our custom element
+                const dayNumberEl = cell.querySelector('.fc-daygrid-day-number');
+                if (dayNumberEl) {
+                    dayNumberEl.style.display = 'none';
+                    // Clear existing content and append our new element in the middle
+                    const dayCell = cell.querySelector('.fc-daygrid-day-frame');
+                    if (dayCell) {
+                        // Create a container for proper centering
+                        const centerContainer = document.createElement('div');
+                        centerContainer.className = 'date-center-container';
+                        centerContainer.appendChild(dateElement);
+                        dayCell.appendChild(centerContainer);
+                    }
+                }
+
+                // Store the date-string as a data attribute for later use
+                cell.setAttribute('data-date-str', dateStr);
+
+                // Mark past dates and handle clicks differently
+                if (isPast) {
+                    cell.classList.add('past-date');
+                    // Past dates are not clickable
+                } else {
+                    // Add click event to the cell only if it's not a past date
+                    cell.addEventListener('click', function() {
+                        handleDateClick(arg.date);
+                    });
+                }
+            },
+            eventDidMount: function(info) {
+                // Hide the original event element
+                info.el.style.display = 'none';
+            },
+            // Disable the more link
+            moreLinkClick: function() {
+                return false; // This prevents the "more" popover from showing
+            },
+            firstDay: 0,
+            nowIndicator: true,
+            navLinks: false,
+            moreLinkContent: function() {
+                return ''; // Empty content for the more link
+            }
+        });
+
+        calendar.render();
+
+        function processAllCells() {
+            // Loop through all visible date cells
+            const dateCells = document.querySelectorAll('.fc-daygrid-day');
+
+            dateCells.forEach(cell => {
+                const dateStr = cell.getAttribute('data-date-str');
+                if (!dateStr) return;
+
+                const cellDate = new Date(dateStr);
+                let isBooked = false;
+                let matchingEvent = null;
+                const isPast = isPastEvent(cellDate);
+
+                // Check if this date is within any booking range
+                for (const event of allEvents) {
+                    const eventStart = new Date(event.start);
+                    const eventEnd = new Date(event.end);
+
+                    if (isDateInRange(cellDate, eventStart, eventEnd)) {
+                        const status = event.title.toLowerCase();
+                        if (status !== 'available' && status !== 'متاح') {
+                            isBooked = true;
+                            matchingEvent = event;
+                            break;
+                        }
+                    }
+                }
+
+                // Style the cell based on availability
+                const dateNumber = cell.querySelector('.calendar-date-number');
+
+                if (isPast) {
+                    // Past date styling
+                    cell.classList.add('past-date-cell');
+
+                    if (dateNumber) {
+                        dateNumber.classList.add('past-date');
+                    }
+                } else if (isBooked && matchingEvent) {
+                    // Booked cell styling
+                    cell.classList.add('calendar-booked-day');
+
+                    if (dateNumber) {
+                        dateNumber.classList.add('booked-date');
+
+                        // Add a strike-through line if not already present
+                        if (!dateNumber.querySelector('.strike-through')) {
+                            const strikeLine = document.createElement('div');
+                            strikeLine.className = 'strike-through';
+                            dateNumber.appendChild(strikeLine);
+                        }
+                    }
+                } else {
+                    // Available cell styling
+                    cell.classList.add('calendar-available-day');
+
+                    if (dateNumber) {
+                        dateNumber.classList.add('available-date');
+                    }
+                }
+            });
+
+            // Hide all "more" links
+            const moreLinks = document.querySelectorAll('.fc-daygrid-more-link');
+            moreLinks.forEach(link => {
+                link.style.display = 'none';
+            });
+        }
+
+        function handleDateClick(date) {
+            const dateStr = formatDateYYYYMMDD(date);
+            let status = localizedLabels.available;
+            let isAvailable = true;
+            let eventEnd = null;
+
+            // Find if there's an event for this date
+            for (const event of allEvents) {
+                const eventStart = new Date(event.start);
+                const eventEndDate = new Date(event.end);
+
+                if (isDateInRange(date, eventStart, eventEndDate)) {
+                    status = event.title;
+                    isAvailable = (status.toLowerCase() === 'available' || status.toLowerCase() === 'متاح');
+                    eventEnd = eventEndDate;
+                    break;
+                }
+            }
+
+            const isPast = isPastEvent(date);
+
+            // Only show modal for non-past dates
+            if (!isPast) {
+                Swal.fire({
+                    title: localizedLabels.chaletAvailability,
+                    html: `
+                        <div class="event-modal-content">
+                            <p><strong>${localizedLabels.date}:</strong> ${dateStr}${eventEnd ? ' - ' + formatDateYYYYMMDD(eventEnd) : ''}</p>
+                            <p><strong>${localizedLabels.status}:</strong> ${status}</p>
+                        </div>
+                        <div class="event-actions">
+                            ${isAvailable
+                            ? `<a href="/Booking/CreateBooking?chaletId=${chaletId}&checkIn=${dateStr}${(eventEnd ? '&checkOut=' + formatDateYYYYMMDD(eventEnd) : '')}" class="btn btn-book-now">${localizedLabels.bookNow}</a>`
+                            : ''}
+                        </div>
+                    `,
+                    showCloseButton: true,
+                    showConfirmButton: false,
+                    width: '600px'
+                });
+            }
+        }
+
+        // Add listener for calendar view changes to refresh cell styling
+        calendar.on('viewDidMount', function() {
+            setTimeout(processAllCells, 100);
+        });
+    });
+</script>
+

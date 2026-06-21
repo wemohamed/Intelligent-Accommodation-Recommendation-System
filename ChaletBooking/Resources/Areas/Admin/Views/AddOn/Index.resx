@@ -1,0 +1,79 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+  <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+  <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+  <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+  <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Add-Ons" xml_space="preserve">
+  <value>Add-Ons</value>
+  </data>
+  <data name="Yes, delete it!" xml_space="preserve">
+  <value>Yes, delete it!</value>
+  </data>
+  <data name="Inactive" xml_space="preserve">
+  <value>Inactive</value>
+  </data>
+  <data name="All" xml_space="preserve">
+  <value>All</value>
+  </data>
+  <data name="Add-Ons Management" xml_space="preserve">
+  <value>Add-Ons Management</value>
+  </data>
+  <data name="Cost" xml_space="preserve">
+  <value>Cost</value>
+  </data>
+  <data name="Active" xml_space="preserve">
+  <value>Active</value>
+  </data>
+  <data name="Chalet" xml_space="preserve">
+  <value>Chalet</value>
+  </data>
+  <data name="Price" xml_space="preserve">
+  <value>Price</value>
+  </data>
+  <data name="OMR" xml_space="preserve">
+  <value>OMR</value>
+  </data>
+  <data name="Source" xml_space="preserve">
+  <value>Source</value>
+  </data>
+  <data name="Image" xml_space="preserve">
+  <value>Image</value>
+  </data>
+  <data name="Add-On List" xml_space="preserve">
+  <value>Add-On List</value>
+  </data>
+  <data name="Actions" xml_space="preserve">
+  <value>Actions</value>
+  </data>
+  <data name="You will not be able to revert this!" xml_space="preserve">
+  <value>You will not be able to revert this!</value>
+  </data>
+  <data name="Manage products and services available for booking" xml_space="preserve">
+  <value>Manage products and services available for booking</value>
+  </data>
+  <data name="Create New Add-On" xml_space="preserve">
+  <value>Create New Add-On</value>
+  </data>
+  <data name="Status" xml_space="preserve">
+  <value>Status</value>
+  </data>
+  <data name="Name" xml_space="preserve">
+  <value>Name</value>
+  </data>
+  <data name="Are you sure?" xml_space="preserve">
+  <value>Are you sure?</value>
+  </data>
+  <data name="Restaurant" xml_space="preserve">
+  <value>Restaurant</value>
+  </data>
+  
+</root>

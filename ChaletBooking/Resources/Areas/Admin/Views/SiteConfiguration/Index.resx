@@ -1,0 +1,393 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="About Section Carousel Images" xml:space="preserve">
+    <value>About Section Carousel Images</value>
+  </data>
+  <data name="Back to Dashboard" xml:space="preserve">
+    <value>Back to Dashboard</value>
+  </data>
+  <data name="Contact Information" xml:space="preserve">
+    <value>Contact Information</value>
+  </data>
+  <data name="Favicon / Icon" xml:space="preserve">
+    <value>Favicon / Icon</value>
+  </data>
+  <data name="Footer" xml:space="preserve">
+    <value>Footer</value>
+  </data>
+  <data name="General Settings" xml:space="preserve">
+    <value>General Settings</value>
+  </data>
+  <data name="Hero Fallback Image" xml:space="preserve">
+    <value>Hero Fallback Image</value>
+  </data>
+  <data name="Hero Section" xml:space="preserve">
+    <value>Hero Section</value>
+  </data>
+  <data name="Hero Section Media" xml:space="preserve">
+    <value>Hero Section Media</value>
+  </data>
+  <data name="Hero Video (MP4)" xml:space="preserve">
+    <value>Hero Video (MP4)</value>
+  </data>
+  <data name="Image 1" xml:space="preserve">
+    <value>Image 1</value>
+  </data>
+  <data name="Image 2" xml:space="preserve">
+    <value>Image 2</value>
+  </data>
+  <data name="Image 3" xml:space="preserve">
+    <value>Image 3</value>
+  </data>
+  <data name="Location &amp; Maps" xml:space="preserve">
+    <value>Location &amp; Maps</value>
+  </data>
+  <data name="Logo" xml:space="preserve">
+    <value>Logo</value>
+  </data>
+  <data name="Misc Branding &amp; Integrations" xml:space="preserve">
+    <value>Misc Branding &amp; Integrations</value>
+  </data>
+  <data name="Payment Logos Image" xml:space="preserve">
+    <value>Payment Logos Image</value>
+  </data>
+  <data name="Site Configuration" xml:space="preserve">
+    <value>Site Configuration</value>
+  </data>
+  <data name="Theme Colors" xml:space="preserve">
+    <value>Theme Colors</value>
+  </data>
+  <data name="Update Configuration" xml:space="preserve">
+    <value>Update Configuration</value>
+  </data>
+  <data name="WhatsApp Message Config" xml:space="preserve">
+    <value>WhatsApp Message Config</value>
+  </data>
+  <data name="Misc Branding &amp; Integrations" xml:space="preserve">
+    <value>Misc Branding &amp; Integrations</value>
+  </data>
+  <data name="Late Checkout Interval (Minutes)" xml:space="preserve">
+    <value>Late Checkout Interval (Minutes)</value>
+  </data>
+  <data name="Location Name (Arabic)" xml:space="preserve">
+    <value>Location Name (Arabic)</value>
+  </data>
+  <data name="Wifi Password" xml:space="preserve">
+    <value>Wifi Password</value>
+  </data>
+  <data name="WhatsApp Number" xml:space="preserve">
+    <value>WhatsApp Number</value>
+  </data>
+  <data name="Website URL" xml:space="preserve">
+    <value>Website URL</value>
+  </data>
+  <data name="Secondary Color" xml:space="preserve">
+    <value>Secondary Color</value>
+  </data>
+  <data name="Hero Description (Arabic)" xml:space="preserve">
+    <value>Hero Description (Arabic)</value>
+  </data>
+  <data name="Footer Description" xml:space="preserve">
+    <value>Footer Description</value>
+  </data>
+  <data name="Location &amp; Maps" xml:space="preserve">
+    <value>Location &amp; Maps</value>
+  </data>
+  <data name="Contact Email" xml:space="preserve">
+    <value>Contact Email</value>
+  </data>
+  <data name="Current" xml:space="preserve">
+    <value>Current</value>
+  </data>
+  <data name="Room Service Phone" xml:space="preserve">
+    <value>Room Service Phone</value>
+  </data>
+  <data name="Google Site Verification" xml:space="preserve">
+    <value>Google Site Verification</value>
+  </data>
+  <data name="Youtube URL" xml:space="preserve">
+    <value>Youtube URL</value>
+  </data>
+  <data name="Hero Title" xml:space="preserve">
+    <value>Hero Title</value>
+  </data>
+  <data name="Footer Description (Arabic)" xml:space="preserve">
+    <value>Footer Description (Arabic)</value>
+  </data>
+  <data name="Paste the iframe src URL from Google Maps embed code" xml:space="preserve">
+    <value>Paste the iframe src URL from Google Maps embed code</value>
+  </data>
+  <data name="Hero Title (Arabic)" xml:space="preserve">
+    <value>Hero Title (Arabic)</value>
+  </data>
+  <data name="Site Name" xml:space="preserve">
+    <value>Site Name</value>
+  </data>
+  <data name="Management Phone" xml:space="preserve">
+    <value>Management Phone</value>
+  </data>
+  <data name="Formspree Endpoint" xml:space="preserve">
+    <value>Formspree Endpoint</value>
+  </data>
+  <data name="Hero Description" xml:space="preserve">
+    <value>Hero Description</value>
+  </data>
+  <data name="Primary Color" xml:space="preserve">
+    <value>Primary Color</value>
+  </data>
+  <data name="WhatsApp Device Token" xml:space="preserve">
+    <value>WhatsApp Device Token</value>
+  </data>
+  <data name="Google Maps Embed URL" xml:space="preserve">
+    <value>Google Maps Embed URL</value>
+  </data>
+  <data name="Location Name" xml:space="preserve">
+    <value>Location Name</value>
+  </data>
+  <data name="Site Name (Arabic)" xml:space="preserve">
+    <value>Site Name (Arabic)</value>
+  </data>
+  <data name="WhatsApp Device ID" xml:space="preserve">
+    <value>WhatsApp Device ID</value>
+  </data>
+  <data name="Contact Phone" xml:space="preserve">
+    <value>Contact Phone</value>
+  </data>
+  <data name="WhatsApp Proxy URL" xml:space="preserve">
+    <value>WhatsApp Proxy URL</value>
+  </data>
+  <data name="Late Checkout Fee" xml:space="preserve">
+    <value>Late Checkout Fee</value>
+  </data>
+  <data name="Google Maps URL" xml:space="preserve">
+    <value>Google Maps URL</value>
+  </data>
+  <data name="Feature Toggles" xml:space="preserve">
+    <value>Feature Toggles</value>
+  </data>
+  <data name="Enable or disable system features. Changes take effect immediately." xml:space="preserve">
+    <value>Enable or disable system features. Changes take effect immediately.</value>
+  </data>
+  <data name="WhatsApp Messages" xml:space="preserve">
+    <value>WhatsApp Messages</value>
+  </data>
+  <data name="Booking confirmations, chef notifications, admin alerts" xml:space="preserve">
+    <value>Booking confirmations, chef notifications, admin alerts</value>
+  </data>
+  <data name="SMS Messages" xml:space="preserve">
+    <value>SMS Messages</value>
+  </data>
+  <data name="Gate access SMS commands via SMSALA" xml:space="preserve">
+    <value>Gate access SMS commands via SMSALA</value>
+  </data>
+  <data name="iCal Export" xml:space="preserve">
+    <value>iCal Export</value>
+  </data>
+  <data name="External platforms (Booking.com, Airbnb) can read calendar feeds" xml:space="preserve">
+    <value>External platforms (Booking.com, Airbnb) can read calendar feeds</value>
+  </data>
+  <data name="iCal Import / Sync" xml:space="preserve">
+    <value>iCal Import / Sync</value>
+  </data>
+  <data name="Automatically import bookings from Booking.com and Airbnb" xml:space="preserve">
+    <value>Automatically import bookings from Booking.com and Airbnb</value>
+  </data>
+  <data name="Chalet Directory Page" xml:space="preserve">
+    <value>Chalet Directory Page</value>
+  </data>
+  <data name="Show View All links and a dedicated directory page for browsing all chalets" xml:space="preserve">
+    <value>Show "View All" links and a dedicated directory page for browsing all chalets</value>
+  </data>
+  <data name="Calendar Chalet Filter" xml:space="preserve">
+    <value>Calendar Chalet Filter</value>
+  </data>
+  <data name="Show chalet selector above calendar for single-chalet availability view" xml:space="preserve">
+    <value>Show chalet selector above calendar for single-chalet availability view</value>
+  </data>
+  <data name="Site name, logo, favicon, brand colors" xml:space="preserve">
+    <value>Site name, logo, favicon, brand colors</value>
+  </data>
+  <data name="Hero &amp; Homepage Media" xml:space="preserve">
+    <value>Hero &amp; Homepage Media</value>
+  </data>
+  <data name="Hero text, video, fallback image, about carousel" xml:space="preserve">
+    <value>Hero text, video, fallback image, about carousel</value>
+  </data>
+  <data name="Contact &amp; Location" xml:space="preserve">
+    <value>Contact &amp; Location</value>
+  </data>
+  <data name="Phone numbers, address, Google Maps, footer" xml:space="preserve">
+    <value>Phone numbers, address, Google Maps, footer</value>
+  </data>
+  <data name="Integrations &amp; APIs" xml:space="preserve">
+    <value>Integrations &amp; APIs</value>
+  </data>
+  <data name="WhatsApp API, Formspree, social links, SEO" xml:space="preserve">
+    <value>WhatsApp API, Formspree, social links, SEO</value>
+  </data>
+  <data name="Operational Settings" xml:space="preserve">
+    <value>Operational Settings</value>
+  </data>
+  <data name="WiFi, late checkout, payment logos" xml:space="preserve">
+    <value>WiFi, late checkout, payment logos</value>
+  </data>
+  <data name="Other Integrations" xml:space="preserve">
+    <value>Other Integrations</value>
+  </data>
+  <data name="Enable or disable system features" xml:space="preserve">
+    <value>Enable or disable system features</value>
+  </data>
+  <data name="Bypass Payment Gateway" xml:space="preserve">
+    <value>Bypass Payment Gateway</value>
+  </data>
+  <data name="Confirm bookings instantly without going through the payment gateway. Use for testing or cash-on-arrival setups." xml:space="preserve">
+    <value>Confirm bookings instantly without going through the payment gateway. Use for testing or cash-on-arrival setups.</value>
+  </data>
+  <data name="Initial Payment (Partial Payment)" xml:space="preserve">
+    <value>Initial Payment (Partial Payment)</value>
+  </data>
+  <data name="Allow guests to pay a portion upfront and the rest on arrival. Only applies to Online Payment and Manual Transfer." xml:space="preserve">
+    <value>Allow guests to pay a portion upfront and the rest on arrival. Only applies to Online Payment and Manual Transfer.</value>
+  </data>
+  <data name="Enable Initial Payment Option" xml:space="preserve">
+    <value>Enable Initial Payment Option</value>
+  </data>
+  <data name="Initial Payment Type" xml:space="preserve">
+    <value>Initial Payment Type</value>
+  </data>
+  <data name="Percentage of Total" xml:space="preserve">
+    <value>Percentage of Total</value>
+  </data>
+  <data name="Fixed Amount (OMR)" xml:space="preserve">
+    <value>Fixed Amount (OMR)</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="e.g. 50 for 50%" xml:space="preserve">
+    <value>e.g. 50 for 50%</value>
+  </data>
+  <data name="e.g. 50 for 50 OMR" xml:space="preserve">
+    <value>e.g. 50 for 50 OMR</value>
+  </data>
+  <data name="Ensure security deposit is always covered" xml:space="preserve">
+    <value>Ensure security deposit is always covered</value>
+  </data>
+  <data name="If enabled, the initial payment will never be less than the security deposit amount" xml:space="preserve">
+    <value>If enabled, the initial payment will never be less than the security deposit amount</value>
+  </data>
+  <data name="Accent Color" xml:space="preserve">
+    <value>Accent Color</value>
+  </data>
+  <data name="Primary: structural backgrounds (navbar, footer). Accent: text &amp; headings on white. Secondary: buttons &amp; icons." xml:space="preserve">
+    <value>Primary: structural backgrounds (navbar, footer). Accent: text &amp; headings on white. Secondary: buttons &amp; icons.</value>
+  </data>
+  <data name="Payment Methods" xml:space="preserve">
+    <value>Payment Methods</value>
+  </data>
+  <data name="Configure available payment options for guests" xml:space="preserve">
+    <value>Configure available payment options for guests</value>
+  </data>
+  <data name="Enable at least one payment method. Guests will see only the enabled options when booking." xml:space="preserve">
+    <value>Enable at least one payment method. Guests will see only the enabled options when booking.</value>
+  </data>
+  <data name="At least one payment method must be enabled." xml:space="preserve">
+    <value>At least one payment method must be enabled.</value>
+  </data>
+  <data name="Online Payment" xml:space="preserve">
+    <value>Online Payment</value>
+  </data>
+  <data name="Credit/debit card via SIPG payment gateway" xml:space="preserve">
+    <value>Credit/debit card via SIPG payment gateway</value>
+  </data>
+  <data name="Cash on Arrival" xml:space="preserve">
+    <value>Cash on Arrival</value>
+  </data>
+  <data name="Guest pays the full amount upon arrival at the chalet" xml:space="preserve">
+    <value>Guest pays the full amount upon arrival at the chalet</value>
+  </data>
+  <data name="Manual Transfer" xml:space="preserve">
+    <value>Manual Transfer</value>
+  </data>
+  <data name="Bank or wallet transfer — guest uploads payment receipt for admin verification" xml:space="preserve">
+    <value>Bank or wallet transfer — guest uploads payment receipt for admin verification</value>
+  </data>
+  <data name="Payment Instructions for Guests" xml:space="preserve">
+    <value>Payment Instructions for Guests</value>
+  </data>
+  <data name="These instructions are shown to guests who choose Manual Transfer. Include bank account details, wallet info, or any payment references." xml:space="preserve">
+    <value>These instructions are shown to guests who choose Manual Transfer. Include bank account details, wallet info, or any payment references.</value>
+  </data>
+  <data name="Instructions (English)" xml:space="preserve">
+    <value>Instructions (English)</value>
+  </data>
+  <data name="Instructions (Arabic)" xml:space="preserve">
+    <value>Instructions (Arabic)</value>
+  </data>
+  <data name="Supports plain text or simple HTML" xml:space="preserve">
+    <value>Supports plain text or simple HTML</value>
+  </data>
+  <data name="Booking Lookup" xml:space="preserve">
+    <value>Booking Lookup</value>
+  </data>
+  <data name="Show the 'Find Your Booking' panel on booking pages so guests can look up their booking by phone number" xml:space="preserve">
+    <value>Show the 'Find Your Booking' panel on booking pages so guests can look up their booking by phone number</value>
+  </data>
+  <data name="Bypass Payment Gateway (Dev/Testing)" xml:space="preserve">
+    <value>Bypass Payment Gateway (Dev/Testing)</value>
+  </data>
+  <data name="Confirm bookings instantly without any payment processing. For development and testing only — overrides all payment methods." xml:space="preserve">
+    <value>Confirm bookings instantly without any payment processing. For development and testing only — overrides all payment methods.</value>
+  </data>
+  <data name="Guest Reviews" xml:space="preserve">
+    <value>Guest Reviews</value>
+  </data>
+  <data name="Enable the guest reviews section on chalet detail pages. Guests can submit reviews that require admin approval before being visible." xml:space="preserve">
+    <value>Enable the guest reviews section on chalet detail pages. Guests can submit reviews that require admin approval before being visible.</value>
+  </data>
+  <data name="Sentiment Analysis" xml:space="preserve">
+    <value>Sentiment Analysis</value>
+  </data>
+  <data name="Show AI-powered sentiment analysis and summary on the reviews section. Requires Guest Reviews to be enabled." xml:space="preserve">
+    <value>Show AI-powered sentiment analysis and summary on the reviews section. Requires Guest Reviews to be enabled.</value>
+  </data>
+</root>

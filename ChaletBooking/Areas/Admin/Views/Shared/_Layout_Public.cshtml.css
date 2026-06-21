@@ -1,0 +1,9 @@
+﻿footer {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    background-color: #f8f9fa; /* optional: a background for visibility */
+    padding: 1rem; /* optional: spacing */
+    text-align: center; /* optional: center text */
+}

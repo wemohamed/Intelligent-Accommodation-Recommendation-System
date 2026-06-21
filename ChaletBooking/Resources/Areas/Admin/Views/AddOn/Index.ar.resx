@@ -1,0 +1,79 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+  <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+  <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+  <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+  <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Add-Ons" xml_space="preserve">
+    <value>الإضافات</value>
+  </data>
+  <data name="Yes, delete it!" xml_space="preserve">
+    <value>نعم، احذفه!</value>
+  </data>
+  <data name="Inactive" xml_space="preserve">
+    <value>غير نشط</value>
+  </data>
+  <data name="All" xml_space="preserve">
+    <value>الكل</value>
+  </data>
+  <data name="Add-Ons Management" xml_space="preserve">
+    <value>إدارة الإضافات</value>
+  </data>
+  <data name="Cost" xml_space="preserve">
+    <value>التكلفة</value>
+  </data>
+  <data name="Active" xml_space="preserve">
+    <value>نشط</value>
+  </data>
+  <data name="Chalet" xml_space="preserve">
+    <value>شاليه</value>
+  </data>
+  <data name="Price" xml_space="preserve">
+    <value>السعر</value>
+  </data>
+  <data name="OMR" xml_space="preserve">
+    <value>ر.ع</value>
+  </data>
+  <data name="Source" xml_space="preserve">
+    <value>المصدر</value>
+  </data>
+  <data name="Image" xml_space="preserve">
+    <value>صورة</value>
+  </data>
+  <data name="Add-On List" xml_space="preserve">
+    <value>قائمة الإضافات</value>
+  </data>
+  <data name="Actions" xml_space="preserve">
+    <value>إجراءات</value>
+  </data>
+  <data name="You will not be able to revert this!" xml_space="preserve">
+    <value>لن تتمكن من التراجع عن هذا!</value>
+  </data>
+  <data name="Manage products and services available for booking" xml_space="preserve">
+    <value>إدارة المنتجات والخدمات المتاحة للحجز</value>
+  </data>
+  <data name="Create New Add-On" xml_space="preserve">
+    <value>إنشاء إضافة جديدة</value>
+  </data>
+  <data name="Status" xml_space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Name" xml_space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Are you sure?" xml_space="preserve">
+    <value>هل أنت متأكد؟</value>
+  </data>
+  <data name="Restaurant" xml_space="preserve">
+    <value>مطعم</value>
+  </data>
+  
+</root>

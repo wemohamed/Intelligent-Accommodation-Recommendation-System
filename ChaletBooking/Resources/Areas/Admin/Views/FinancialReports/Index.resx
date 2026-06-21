@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="6-Month Financial Trends" xml:space="preserve">
+    <value>6-Month Financial Trends</value>
+  </data>
+  <data name="Added By" xml:space="preserve">
+    <value>Added By</value>
+  </data>
+  <data name="All Categories" xml:space="preserve">
+    <value>All Categories</value>
+  </data>
+  <data name="All Chalets" xml:space="preserve">
+    <value>All Chalets</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="Apply Filters" xml:space="preserve">
+    <value>Apply Filters</value>
+  </data>
+  <data name="Avg. Booking" xml:space="preserve">
+    <value>Avg. Booking</value>
+  </data>
+  <data name="Bookings" xml:space="preserve">
+    <value>Bookings</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Chalet" xml:space="preserve">
+    <value>Chalet</value>
+  </data>
+  <data name="Check In" xml:space="preserve">
+    <value>Check In</value>
+  </data>
+  <data name="Check Out" xml:space="preserve">
+    <value>Check Out</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Deposit" xml:space="preserve">
+    <value>Deposit</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Detailed Expense Breakdown" xml:space="preserve">
+    <value>Detailed Expense Breakdown</value>
+  </data>
+  <data name="Detailed Revenue Breakdown" xml:space="preserve">
+    <value>Detailed Revenue Breakdown</value>
+  </data>
+  <data name="Expense Details" xml:space="preserve">
+    <value>Expense Details</value>
+  </data>
+  <data name="Expenses by Category" xml:space="preserve">
+    <value>Expenses by Category</value>
+  </data>
+  <data name="Expenses by Chalet" xml:space="preserve">
+    <value>Expenses by Chalet</value>
+  </data>
+  <data name="Filter by Chalet" xml:space="preserve">
+    <value>Filter by Chalet</value>
+  </data>
+  <data name="Financial Reports" xml:space="preserve">
+    <value>Financial Reports</value>
+  </data>
+  <data name="Financial Reports Dashboard" xml:space="preserve">
+    <value>Financial Reports Dashboard</value>
+  </data>
+  <data name="From Date" xml:space="preserve">
+    <value>From Date</value>
+  </data>
+  <data name="General Expenses" xml:space="preserve">
+    <value>General Expenses</value>
+  </data>
+  <data name="Guest" xml:space="preserve">
+    <value>Guest</value>
+  </data>
+  <data name="ID" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="Items" xml:space="preserve">
+    <value>Items</value>
+  </data>
+  <data name="Loading..." xml:space="preserve">
+    <value>Loading...</value>
+  </data>
+  <data name="Margin" xml:space="preserve">
+    <value>Margin</value>
+  </data>
+  <data name="Net Profit" xml:space="preserve">
+    <value>Net Profit</value>
+  </data>
+  <data name="Net Revenue" xml:space="preserve">
+    <value>Net Revenue</value>
+  </data>
+  <data name="Nights" xml:space="preserve">
+    <value>Nights</value>
+  </data>
+  <data name="Overview" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="Payment" xml:space="preserve">
+    <value>Payment</value>
+  </data>
+  <data name="Per Booking" xml:space="preserve">
+    <value>Per Booking</value>
+  </data>
+  <data name="Reporting Period" xml:space="preserve">
+    <value>Reporting Period</value>
+  </data>
+  <data name="Revenue" xml:space="preserve">
+    <value>Revenue</value>
+  </data>
+  <data name="Revenue Details" xml:space="preserve">
+    <value>Revenue Details</value>
+  </data>
+  <data name="Revenue by Chalet" xml:space="preserve">
+    <value>Revenue by Chalet</value>
+  </data>
+  <data name="Revenue, expenses, and profit analytics" xml:space="preserve">
+    <value>Revenue, expenses, and profit analytics</value>
+  </data>
+  <data name="To Date" xml:space="preserve">
+    <value>To Date</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="Total Expenses" xml:space="preserve">
+    <value>Total Expenses</value>
+  </data>
+  <data name="Total Revenue" xml:space="preserve">
+    <value>Total Revenue</value>
+  </data>
+  <data name="Trends" xml:space="preserve">
+    <value>Trends</value>
+  </data>
+  <data name="items" xml:space="preserve">
+    <value>items</value>
+  </data>
+  <data name="Export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="Export PDF" xml:space="preserve">
+    <value>Export PDF</value>
+  </data>
+  <data name="Export Excel" xml:space="preserve">
+    <value>Export Excel</value>
+  </data>
+  <data name="Filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+</root>

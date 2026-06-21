@@ -1,0 +1,183 @@
+﻿@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+@using System.Globalization
+@model ChaletBooking.Web.ViewModels.DinnerExpenseVM
+@{
+    ViewData["Title"] = @Localizer["Dinner Expenses"];
+    var currentCulture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}
+
+<script>
+    var currentCulture = '@currentCulture';
+</script>
+
+<div class="card shadow border-0 my-4">
+    <div class="card-header bg-secondary bg-gradient ml-0 py-3">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="text-white py-2">@Localizer["Dinner Expenses Management"]</h2>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-4">
+        <div class="row pb-3">
+            <div class="col-md-8">
+                <div class="d-flex flex-column flex-md-row gap-3">
+                    <div class="form-group">
+                        <label for="filterDinnerOption">@Localizer["Dinner Option"]</label>
+                        <select id="filterDinnerOption" class="form-select">
+                            <option value="">@Localizer["All Dinner Options"]</option>
+                            @foreach (var dinnerOption in Model.DinnerOptionList)
+                            {
+                                <option value="@dinnerOption.Value">@dinnerOption.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filterChalet">@Localizer["Chalet"]</label>
+                        <select id="filterChalet" class="form-select">
+                            <option value="">@Localizer["All Chalets"]</option>
+                            @foreach (var chalet in Model.ChaletList)
+                            {
+                                <option value="@chalet.Value">@chalet.Text</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 d-flex align-items-end justify-content-md-end justify-content-center mt-3 mt-md-0">
+                <a asp-area="Admin" asp-action="PaymentTracking" asp-controller="DinnerExpense" class="btn btn-primary">
+                    <i class="bi bi-coin"></i> @Localizer["Dinner Payments Tracking"]
+                </a>
+            </div>
+        </div>
+
+        <!-- Summary Cards Section -->
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3 mb-4">
+            <!-- Total Dinner Expenses -->
+            <div class="col">
+                <div class="card shadow-sm bg-primary text-white h-100">
+                    <div class="card-body d-flex align-items-center p-4">
+                        <div class="me-3">
+                            <i class="bi bi-cash-stack display-5"></i>
+                        </div>
+                        <div class="text-end">
+                            <h4 id="totalDinnerExpenses">0.00</h4>
+                            <small>@Localizer["Total Dinner Expenses"]</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- This Month's Dinner Expenses -->
+            <div class="col">
+                <div class="card shadow-sm bg-success text-white h-100">
+                    <div class="card-body d-flex align-items-center p-4">
+                        <div class="me-3">
+                            <i class="bi bi-calendar-date display-5"></i>
+                        </div>
+                        <div class="text-end">
+                            <h4 id="thisMonthDinnerExpenses">0.00</h4>
+                            <small>@(Localizer["This Month"]) (@(DateTime.Now.ToString("MMMM")))</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin-Only Cards -->
+            @if (User.IsInRole(SD.Role_Administrator))
+            {
+                <!-- Total Menu Price -->
+                <div class="col">
+                    <div class="card shadow-sm bg-info text-white h-100">
+                        <div class="card-body d-flex align-items-center p-4">
+                            <div class="me-3">
+                                <i class="bi bi-tag-fill display-5"></i>
+                            </div>
+                            <div class="text-end">
+                                <h4 id="totalPriceAmount">0.00</h4>
+                                <small>@Localizer["Total Menu Price"]</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total Menu Price This Month -->
+                <div class="col">
+                    <div class="card shadow-sm bg-warning text-white h-100">
+                        <div class="card-body d-flex align-items-center p-4">
+                            <div class="me-3">
+                                <i class="bi bi-currency-dollar display-5"></i>
+                            </div>
+                            <div class="text-end">
+                                <h4 id="thisMonthPrices">0.00</h4>
+                                <small>@(Localizer["Total Menu Price This Month"]) (@(DateTime.Now.ToString("MMMM")))</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Date Range Filter -->
+        <div class="row mb-4">
+            <div class="col-md-6 col-12">
+                <div class="row">
+                    <div class="col-md-4 col-12 mb-2 mb-md-0">
+                        <div class="form-group">
+                            <label for="startDate">@Localizer["From Date"]</label>
+                            <input type="date" id="startDate" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-12 mb-2 mb-md-0">
+                        <div class="form-group">
+                            <label for="endDate">@Localizer["To Date"]</label>
+                            <input type="date" id="endDate" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-12">
+                        <button id="applyDateFilter" class="btn btn-secondary w-100">
+                            <i class="bi bi-funnel"></i> @Localizer["Apply Filter"]
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-12 text-md-end text-center mt-2 mt-md-0">
+                <button class="btn btn-danger w-100 w-md-auto" onclick="window.print()">
+                    <i class="bi bi-printer"></i> @Localizer["Print Page"]
+                </button>
+            </div>
+        </div>
+
+        <!-- DataTable -->
+        <div class="table-responsive">
+            <table id="tblData" class="table table-bordered table-striped w-100">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>@Localizer["Checkout Date"]</th>
+                        <th>@Localizer["Guest"]</th>
+                        <th>@Localizer["Chalet"]</th>
+                        <th>@Localizer["Dinner Option"]</th>
+                        <th>@Localizer["Quantity"]</th>
+                        <th>@Localizer["Total Menu Price"]</th>
+                        <th>@Localizer["Total Cost"]</th>
+                        <th>@Localizer["Payment Status"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th></th>
+                        <th>@Localizer["Total"]:</th>
+                        <th id="tableTotalAmount" colspan="6"></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/js/DinnerExpense.js" defer></script>
+}

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Our Chalets" xml:space="preserve">
+    <value>Our Chalets</value>
+  </data>
+  <data name="Discover Your Perfect Retreat" xml:space="preserve">
+    <value>Discover Your Perfect Retreat</value>
+  </data>
+  <data name="Search chalets..." xml:space="preserve">
+    <value>Search chalets...</value>
+  </data>
+  <data name="Sort By" xml:space="preserve">
+    <value>Sort By</value>
+  </data>
+  <data name="Price: Low to High" xml:space="preserve">
+    <value>Price: Low to High</value>
+  </data>
+  <data name="Price: High to Low" xml:space="preserve">
+    <value>Price: High to Low</value>
+  </data>
+  <data name="Name: A to Z" xml:space="preserve">
+    <value>Name: A to Z</value>
+  </data>
+  <data name="Capacity: Most Guests" xml:space="preserve">
+    <value>Capacity: Most Guests</value>
+  </data>
+  <data name="Newest" xml:space="preserve">
+    <value>Newest</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="OMR" xml:space="preserve">
+    <value>OMR</value>
+  </data>
+  <data name="night" xml:space="preserve">
+    <value>night</value>
+  </data>
+  <data name="View Details" xml:space="preserve">
+    <value>View Details</value>
+  </data>
+  <data name="Book Now" xml:space="preserve">
+    <value>Book Now</value>
+  </data>
+  <data name="No chalets match your search" xml:space="preserve">
+    <value>No chalets match your search</value>
+  </data>
+  <data name="Try different keywords or" xml:space="preserve">
+    <value>Try different keywords or</value>
+  </data>
+  <data name="Clear Search" xml:space="preserve">
+    <value>Clear Search</value>
+  </data>
+  <data name="TopPicks_Label" xml:space="preserve">
+    <value>Algorithm Pick</value>
+  </data>
+  <data name="TopPicks_Title" xml:space="preserve">
+    <value>Top Picks</value>
+  </data>
+  <data name="TopPicks_Subtitle" xml:space="preserve">
+    <value>Highest rated by our guests, powered by Bayesian ranking</value>
+  </data>
+  <data name="Reviews_Count" xml:space="preserve">
+    <value>{0} reviews</value>
+  </data>
+  <data name="NoReviews_Pill" xml:space="preserve">
+    <value>New</value>
+  </data>
+</root>

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Find Booking" xml:space="preserve">
+    <value>ابحث عن حجزك</value>
+  </data>
+  <data name="Find Your Booking" xml:space="preserve">
+    <value>ابحث عن حجزك</value>
+  </data>
+  <data name="Enter your phone number" xml:space="preserve">
+    <value>أدخل رقم هاتفك</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>بحث</value>
+  </data>
+  <data name="No active bookings found." xml:space="preserve">
+    <value>لم يتم العثور على حجوزات نشطة.</value>
+  </data>
+  <data name="Too many attempts. Please try again in a few minutes." xml:space="preserve">
+    <value>محاولات كثيرة. يرجى المحاولة مرة أخرى بعد دقائق.</value>
+  </data>
+  <data name="Pending" xml:space="preserve">
+    <value>قيد الانتظار</value>
+  </data>
+  <data name="Confirmed" xml:space="preserve">
+    <value>مؤكد</value>
+  </data>
+  <data name="Payment Pending" xml:space="preserve">
+    <value>في انتظار الدفع</value>
+  </data>
+  <data name="Payment Processing" xml:space="preserve">
+    <value>جارٍ معالجة الدفع</value>
+  </data>
+  <data name="Awaiting Verification" xml:space="preserve">
+    <value>في انتظار التحقق</value>
+  </data>
+  <data name="Payment Failed" xml:space="preserve">
+    <value>فشل الدفع</value>
+  </data>
+  <data name="Re-upload Receipt" xml:space="preserve">
+    <value>إعادة رفع الإيصال</value>
+  </data>
+  <data name="We couldn&#39;t find an active booking. Try a different phone number." xml:space="preserve">
+    <value>لم نتمكن من العثور على حجز نشط. حاول برقم هاتف مختلف.</value>
+  </data>
+  <data name="Continue where you left off" xml:space="preserve">
+    <value>تابع من حيث توقفت</value>
+  </data>
+  <data name="Check-in" xml:space="preserve">
+    <value>الدخول</value>
+  </data>
+  <data name="Evening" xml:space="preserve">
+    <value>مسائي</value>
+  </data>
+</root>

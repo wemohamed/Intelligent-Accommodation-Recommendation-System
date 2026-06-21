@@ -1,0 +1,499 @@
+﻿@model List<Booking>
+
+@using System.Globalization
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = @Localizer["Today's Bookings"];
+    var today = DateTime.Today;
+    var tomorrow = today.AddDays(1);
+
+    var todaysBookings = Model.Where(b => b.CheckInDate.Date == today).ToList();
+    var tomorrowsBookings = Model.Where(b => b.CheckInDate.Date == tomorrow).ToList();
+
+    var isArabic = CultureInfo.CurrentCulture.TwoLetterISOLanguageName == "ar";
+}
+
+<style>
+    .bookings-container {
+        max-width: 100%;
+        padding: 10px;
+    }
+
+    .bookings-header {
+        background-color: var(--admin-primary);
+        color: white;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 15px;
+        text-align: center;
+        font-size: 18px;
+        font-weight: bold;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .bookings-date-header {
+        background-color: var(--admin-sidebar-bg);
+        color: white;
+        padding: 10px;
+        border-radius: 5px;
+        margin: 15px 0 10px 0;
+        font-weight: bold;
+        text-align: center;
+    }
+
+    .bookings-booking-card {
+        background-color: white;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        border-left: 4px solid var(--admin-primary);
+    }
+
+    .bookings-booking-title {
+        font-weight: bold;
+        font-size: 16px;
+        margin-bottom: 10px;
+        color: var(--admin-primary);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .bookings-booking-detail {
+        display: flex;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+
+    .bookings-booking-label {
+        width: 110px;
+        font-weight: 500;
+        color: #444;
+        flex-shrink: 0;
+    }
+
+    .bookings-booking-value {
+        flex-grow: 1;
+        color: #333;
+    }
+
+        .bookings-booking-value ul {
+            list-style-type: disc;
+            padding-left: 20px;
+            margin: 0;
+        }
+
+        .bookings-booking-value li {
+            margin-bottom: 3px;
+        }
+
+    .bookings-no-bookings {
+        text-align: center;
+        padding: 20px;
+        background-color: white;
+        border-radius: 8px;
+        color: #777;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .bookings-time-badge {
+        display: inline-block;
+        background-color: color-mix(in srgb, var(--admin-primary) 12%, white);
+        color: var(--admin-primary);
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .bookings-count-badge {
+        display: inline-block;
+        background-color: var(--admin-primary);
+        color: white;
+        border-radius: 50%;
+        width: 22px;
+        height: 22px;
+        text-align: center;
+        line-height: 22px;
+        font-size: 12px;
+        margin-left: 8px;
+    }
+
+    .daily-meals-container {
+        margin-top: 10px;
+        padding: 8px;
+        background-color: #f8f9fa;
+        border-radius: 5px;
+        border: 1px solid #dee2e6;
+    }
+
+    .daily-meals-date {
+        font-weight: bold;
+        color: #495057;
+        margin-bottom: 8px;
+        font-size: 13px;
+        border-bottom: 1px solid #dee2e6;
+        padding-bottom: 4px;
+    }
+
+    .meal-item {
+        margin-bottom: 4px;
+        font-size: 13px;
+    }
+
+    .meal-type-breakfast {
+        color: #e67e22;
+        font-weight: 500;
+    }
+
+    .meal-type-dinner {
+        color: #8e44ad;
+        font-weight: 500;
+    }
+
+    .addon-item {
+        color: #16a085;
+        font-weight: 500;
+    }
+
+    hr {
+        border: 0;
+        height: 1px;
+        background: #eee;
+        margin: 10px 0;
+    }
+
+    /* ── RTL overrides ── */
+    [dir="rtl"] .bookings-booking-card {
+        border-left: none;
+        border-right: 4px solid var(--admin-primary);
+    }
+    [dir="rtl"] .bookings-count-badge {
+        margin-left: 0;
+        margin-right: 8px;
+    }
+    [dir="rtl"] .bookings-booking-value ul {
+        padding-left: 0;
+        padding-right: 20px;
+    }
+    [dir="rtl"] .bookings-booking-detail {
+        direction: rtl;
+    }
+
+    @@media (min-width: 768px) {
+        .bookings-container {
+            max-width: 750px;
+            margin: 20px auto;
+        }
+    }
+</style>
+
+@functions {
+    // Helper function to organize meals and add-ons by date
+    private Dictionary<DateTime, List<object>> GetDailyMealsAndAddOns(Booking booking)
+    {
+        var dailyItems = new Dictionary<DateTime, List<object>>();
+
+        // Process meals by date
+        if (booking.BookingMealSelections != null)
+        {
+            foreach (var meal in booking.BookingMealSelections)
+            {
+                var date = meal.Date.Date;
+                if (!dailyItems.ContainsKey(date))
+                    dailyItems[date] = new List<object>();
+
+                if (meal.BreakfastType != null)
+                {
+                    dailyItems[date].Add(new
+                    {
+                        Type = "breakfast",
+                        Name = meal.BreakfastType.Name,
+                        NameAr = meal.BreakfastType.NameAr,
+                        Guests = booking.NumberOfGuests
+                    });
+                }
+
+                if (meal.DinnerType != null)
+                {
+                    dailyItems[date].Add(new
+                    {
+                        Type = "dinner",
+                        Name = meal.DinnerType.Name,
+                        NameAr = meal.DinnerType.NameAr,
+                        Guests = booking.NumberOfGuests
+                    });
+                }
+            }
+        }
+
+        // Process add-ons by date
+        if (booking.BookingAddOnSelections != null)
+        {
+            foreach (var addon in booking.BookingAddOnSelections)
+            {
+                var date = addon.Date.Date;
+                if (!dailyItems.ContainsKey(date))
+                    dailyItems[date] = new List<object>();
+
+                dailyItems[date].Add(new
+                {
+                    Type = "addon",
+                    Name = addon.AddOn.Name,
+                    NameAr = addon.AddOn.NameAr,
+                    Quantity = addon.Quantity,
+                    TotalPrice = addon.TotalPrice
+                });
+            }
+        }
+
+        return dailyItems;
+    }
+}
+
+<div class="bookings-container" dir="@((isArabic? "rtl" : "ltr"))">
+    <div class="bookings-header">
+        @Localizer["Bookings List for"] @today.ToString("dddd, dd MMMM yyyy")
+    </div>
+
+    <div class="bookings-date-header">
+        @Localizer["Today's Bookings"]
+        <span class="bookings-count-badge">@todaysBookings.Count</span>
+    </div>
+
+    @if (todaysBookings.Any())
+    {
+        @foreach (var booking in todaysBookings.OrderBy(b => b.CheckInDate).ThenBy(b => b.Id))
+        {
+            var dailyMealsAndAddOns = GetDailyMealsAndAddOns(booking);
+
+            <div class="bookings-booking-card">
+                <div class="bookings-booking-title">
+                    <span> @Localizer["Booking"] #@booking.Id</span>
+                    <span class="bookings-time-badge">
+                        @booking.Chalet.CheckInTime.ToString("hh:mm tt")
+                    </span>
+                </div>
+
+                <div class="bookings-booking-detail">
+                    <div class="bookings-booking-label"> @Localizer["Guest"]:</div>
+                    <div class="bookings-booking-value">@booking.GuestName</div>
+                </div>
+
+                <div class="bookings-booking-detail">
+                    <div class="bookings-booking-label"> @Localizer["Phone"]:</div>
+                    <div class="bookings-booking-value">
+                        <a href="tel:@booking.GuestPhone">@booking.GuestPhone</a>
+                    </div>
+                </div>
+
+                <div class="bookings-booking-detail">
+                    <div class="bookings-booking-label"> @Localizer["Chalet"]:</div>
+                    <div class="bookings-booking-value">@((isArabic ? booking.Chalet.NameAr : booking.Chalet.Name))</div>
+                </div>
+
+                <div class="bookings-booking-detail">
+                    <div class="bookings-booking-label"> @Localizer["Duration"]:</div>
+                    <div class="bookings-booking-value">
+                        @((booking.CheckOutDate.Date - booking.CheckInDate.Date).TotalDays == 0 ? "1" : (booking.CheckOutDate.Date - booking.CheckInDate.Date).TotalDays.ToString())  @Localizer["day(s)"]
+                        (@booking.CheckInDate.ToString("MMM d") - @booking.CheckOutDate.ToString("MMM d"))
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(booking.AdminNotes))
+                {
+                    <div class="bookings-booking-detail">
+                        <div class="bookings-booking-label">@Localizer["Admin Notes"]:</div>
+                        <div class="bookings-booking-value">
+                            @booking.AdminNotes
+                        </div>
+                    </div>
+                }else{
+                    <div class="bookings-booking-detail">
+                        <div class="bookings-booking-label">@Localizer["Admin Notes"]:</div>
+                        <div class="bookings-booking-value">
+                            N/A
+                        </div>
+                    </div>
+                }
+                    
+                <div class="bookings-booking-detail">
+                    <div class="bookings-booking-label"> @Localizer["Daily Items"]:</div>
+                    <div class="bookings-booking-value">
+                        @if (dailyMealsAndAddOns.Any())
+                        {
+                            foreach (var dailyItem in dailyMealsAndAddOns.OrderBy(d => d.Key))
+                            {
+                                <div class="daily-meals-container">
+                                    <div class="daily-meals-date">
+                                        📅 @dailyItem.Key.ToString("dddd, MMM d")
+                                    </div>
+
+                                    @foreach (var item in dailyItem.Value)
+                                    {
+                                        var itemData = (dynamic)item;
+
+                                        @if (itemData.Type == "breakfast")
+                                        {
+                                            <div class="meal-item">
+                                                <span class="meal-type-breakfast">🍳 @Localizer["Breakfast"]:</span>
+                                                @(isArabic ? itemData.NameAr : itemData.Name) (@itemData.Guests @Localizer["guests"])
+                                            </div>
+                                        }
+                                        else if (itemData.Type == "dinner")
+                                        {
+                                            <div class="meal-item">
+                                                <span class="meal-type-dinner">🍽️ @Localizer["Dinner"]:</span>
+                                                @(isArabic ? itemData.NameAr : itemData.Name) (@itemData.Guests @Localizer["guests"])
+                                            </div>
+                                        }
+                                        else if (itemData.Type == "addon")
+                                        {
+                                            <div class="meal-item">
+                                                <span class="addon-item">➕ @Localizer["Add-On"]:</span>
+                                                @(isArabic ? itemData.NameAr : itemData.Name) (@itemData.Quantity x @itemData.TotalPrice)
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <span>@Localizer["No meals or add-ons selected"]</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="bookings-no-bookings">
+            @Localizer["No bookings for today"].
+        </div>
+    }
+
+    <div class="bookings-date-header">
+        @Localizer["Tomorrow's Bookings"] (@tomorrow.ToString("dd MMMM"))
+        <span class="bookings-count-badge">@tomorrowsBookings.Count</span>
+    </div>
+
+    @if (tomorrowsBookings.Any())
+    {
+        @foreach (var booking in tomorrowsBookings.OrderBy(b => b.CheckInDate).ThenBy(b => b.Id))
+        {
+            var dailyMealsAndAddOns = GetDailyMealsAndAddOns(booking);
+
+            <div class="bookings-booking-card">
+                <div class="bookings-booking-title">
+                    <span> @Localizer["Booking"] #@booking.Id</span>
+                    <span class="bookings-time-badge">
+                        @booking.Chalet.CheckInTime.ToString("hh:mm tt")
+                    </span>
+                </div>
+
+                <div class="bookings-booking-detail">
+                    <div class="bookings-booking-label"> @Localizer["Guest"]:</div>
+                    <div class="bookings-booking-value">@booking.GuestName</div>
+                </div>
+
+                <div class="bookings-booking-detail">
+                    <div class="bookings-booking-label"> @Localizer["Phone"]:</div>
+                    <div class="bookings-booking-value">
+                        <a href="tel:@booking.GuestPhone">@booking.GuestPhone</a>
+                    </div>
+                </div>
+
+                <div class="bookings-booking-detail">
+                    <div class="bookings-booking-label"> @Localizer["Chalet"]:</div>
+                    <div class="bookings-booking-value">@((isArabic ? booking.Chalet.NameAr : booking.Chalet.Name))</div>
+                </div>
+
+                <div class="bookings-booking-detail">
+                    <div class="bookings-booking-label"> @Localizer["Duration"]:</div>
+                    <div class="bookings-booking-value">
+                        @((booking.CheckOutDate.Date - booking.CheckInDate.Date).TotalDays == 0 ? "1" : (booking.CheckOutDate.Date - booking.CheckInDate.Date).TotalDays.ToString())  @Localizer["day(s)"]
+                        (@booking.CheckInDate.ToString("MMM d") - @booking.CheckOutDate.ToString("MMM d"))
+                    </div>
+                </div>
+
+                <!-- Admin Notes -->
+                @if (!string.IsNullOrWhiteSpace(booking.AdminNotes))
+                {
+                    <div class="bookings-booking-detail">
+                        <div class="bookings-booking-label">@Localizer["Admin Notes"]:</div>
+                        <div class="bookings-booking-value">
+                            @booking.AdminNotes
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="bookings-booking-detail">
+                        <div class="bookings-booking-label">@Localizer["Admin Notes"]:</div>
+                        <div class="bookings-booking-value">
+                            N/A
+                        </div>
+                    </div>
+                }
+
+                <div class="bookings-booking-detail">
+                    <div class="bookings-booking-label"> @Localizer["Daily Items"]:</div>
+                    <div class="bookings-booking-value">
+                        @if (dailyMealsAndAddOns.Any())
+                        {
+                            foreach (var dailyItem in dailyMealsAndAddOns.OrderBy(d => d.Key))
+                            {
+                                <div class="daily-meals-container">
+                                    <div class="daily-meals-date">
+                                        📅 @dailyItem.Key.ToString("dddd, MMM d")
+                                    </div>
+
+                                    @foreach (var item in dailyItem.Value)
+                                    {
+                                        var itemData = (dynamic)item;
+
+                                        @if (itemData.Type == "breakfast")
+                                        {
+                                            <div class="meal-item">
+                                                <span class="meal-type-breakfast">🍳 @Localizer["Breakfast"]:</span>
+                                                @(isArabic ? itemData.NameAr : itemData.Name) (@itemData.Guests @Localizer["guests"])
+                                            </div>
+                                        }
+                                        else if (itemData.Type == "dinner")
+                                        {
+                                            <div class="meal-item">
+                                                <span class="meal-type-dinner">🍽️ @Localizer["Dinner"]:</span>
+                                                @(isArabic ? itemData.NameAr : itemData.Name) (@itemData.Guests @Localizer["guests"])
+                                            </div>
+                                        }
+                                        else if (itemData.Type == "addon")
+                                        {
+                                            <div class="meal-item">
+                                                <span class="addon-item">➕ @Localizer["Add-On"]:</span>
+                                                @(isArabic ? itemData.NameAr : itemData.Name) (@itemData.Quantity x @itemData.TotalPrice)
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <span>@Localizer["No meals or add-ons selected"]</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="bookings-no-bookings">
+            @Localizer["No bookings for tomorrow"].
+        </div>
+    }
+</div>

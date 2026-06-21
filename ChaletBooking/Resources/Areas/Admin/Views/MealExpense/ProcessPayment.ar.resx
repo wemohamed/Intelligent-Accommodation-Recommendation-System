@@ -1,0 +1,136 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+  <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+  <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+  <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+  <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Date" xml_space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="Item" xml_space="preserve">
+    <value>عنصر</value>
+  </data>
+  <data name="Cash" xml_space="preserve">
+    <value>نقداً</value>
+  </data>
+  <data name="Add-Ons" xml_space="preserve">
+    <value>الإضافات</value>
+  </data>
+  <data name="Process Meal Payment" xml_space="preserve">
+    <value>معالجة دفع الوجبات</value>
+  </data>
+  <data name="Total" xml_space="preserve">
+    <value>الإجمالي</value>
+  </data>
+  <data name="Payment Information" xml_space="preserve">
+    <value>معلومات الدفع</value>
+  </data>
+  <data name="Meal Expense" xml_space="preserve">
+    <value>نفقة وجبة</value>
+  </data>
+  <data name="Grand Total:" xml_space="preserve">
+    <value>الإجمالي الكلي:</value>
+  </data>
+  <data name="Process Payment" xml_space="preserve">
+    <value>معالجة الدفع</value>
+  </data>
+  <data name="Select Payment Method" xml_space="preserve">
+    <value>اختر طريقة الدفع</value>
+  </data>
+  <data name="Payment Summary" xml_space="preserve">
+    <value>ملخص الدفع</value>
+  </data>
+  <data name="Payment Method" xml_space="preserve">
+    <value>طريقة الدفع</value>
+  </data>
+  <data name="Chalet" xml_space="preserve">
+    <value>شاليه</value>
+  </data>
+  <data name="Receipt Preview" xml_space="preserve">
+    <value>معاينة الإيصال</value>
+  </data>
+  <data name="Category" xml_space="preserve">
+    <value>الفئة</value>
+  </data>
+  <data name="Items" xml_space="preserve">
+    <value>عناصر</value>
+  </data>
+  <data name="Qty" xml_space="preserve">
+    <value>الكمية</value>
+  </data>
+  <data name="Source" xml_space="preserve">
+    <value>المصدر</value>
+  </data>
+  <data name="Add-On Expense" xml_space="preserve">
+    <value>تكلفة الإضافة</value>
+  </data>
+  <data name="Optional. Accepted formats: JPG, PNG, WEBP. Max size: 5MB" xml_space="preserve">
+    <value>اختياري. التنسيقات المقبولة: JPG, PNG, WEBP. الحد الأقصى للحجم: 5 ميجابايت</value>
+  </data>
+  <data name="Cancel" xml_space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="Payment Date" xml_space="preserve">
+    <value>تاريخ الدفع</value>
+  </data>
+  <data name="Amount" xml_space="preserve">
+    <value>المبلغ</value>
+  </data>
+  <data name="Upload a receipt image to see preview" xml_space="preserve">
+    <value>قم بتحميل صورة الإيصال للمعاينة</value>
+  </data>
+  <data name="Unit Price" xml_space="preserve">
+    <value>سعر الوحدة</value>
+  </data>
+  <data name="Check" xml_space="preserve">
+    <value>شيك</value>
+  </data>
+  <data name="Optional notes about this payment..." xml_space="preserve">
+    <value>ملاحظات اختيارية حول هذا الدفع...</value>
+  </data>
+  <data name="Total Payment Amount" xml_space="preserve">
+    <value>إجمالي مبلغ الدفع</value>
+  </data>
+  <data name="Meals" xml_space="preserve">
+    <value>الوجبات</value>
+  </data>
+  <data name="Bank Transfer" xml_space="preserve">
+    <value>تحويل بنكي</value>
+  </data>
+  <data name="Card" xml_space="preserve">
+    <value>بطاقة</value>
+  </data>
+  <data name="Receipt Image" xml_space="preserve">
+    <value>صورة الإيصال</value>
+  </data>
+  <data name="Selected Items for Payment" xml_space="preserve">
+    <value>العناصر المختارة للدفع</value>
+  </data>
+  <data name="Payment Notes" xml_space="preserve">
+    <value>ملاحظات الدفع</value>
+  </data>
+  <data name="Guest" xml_space="preserve">
+    <value>الضيف</value>
+  </data>
+  <data name="Breakfast" xml:space="preserve">
+    <value>فطور</value>
+  </data>
+  <data name="Dinner" xml:space="preserve">
+    <value>عشاء</value>
+  </data>
+  <data name="Add-On" xml:space="preserve">
+    <value>إضافة</value>
+  </data>
+  <data name="Restaurant" xml:space="preserve">
+    <value>مطعم</value>
+  </data>
+
+</root>

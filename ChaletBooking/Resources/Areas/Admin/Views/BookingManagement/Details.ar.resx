@@ -1,0 +1,537 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers &amp; schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Admin" xml:space="preserve">
+    <value>المدير</value>
+  </data>
+  <data name="Applied Coupon" xml:space="preserve">
+    <value>الكوبون المستخدم</value>
+  </data>
+  <data name="Are you sure you want to confirm this booking?" xml:space="preserve">
+    <value>هل أنت متأكد من تأكيد هذا الحجز؟</value>
+  </data>
+  <data name="Are you sure?" xml:space="preserve">
+    <value>هل أنت متأكد؟</value>
+  </data>
+  <data name="Back to List" xml:space="preserve">
+    <value>الرجوع إلى القائمة</value>
+  </data>
+  <data name="Bank Account Number" xml:space="preserve">
+    <value>رقم الحساب البنكي</value>
+  </data>
+  <data name="Bank Name" xml:space="preserve">
+    <value>اسم البنك</value>
+  </data>
+  <data name="Booking Details" xml:space="preserve">
+    <value>تفاصيل الحجز</value>
+  </data>
+  <data name="Booking Details - ID:" xml:space="preserve">
+    <value>تفاصيل الحجز - رقم:</value>
+  </data>
+  <data name="Booking Information" xml:space="preserve">
+    <value>بيانات الحجز</value>
+  </data>
+  <data name="Cancel Booking" xml:space="preserve">
+    <value>إلغاء الحجز</value>
+  </data>
+  <data name="Cancellation Note:" xml:space="preserve">
+    <value>ملاحظة إلغاء الحجز</value>
+  </data>
+  <data name="Chalet" xml:space="preserve">
+    <value>الشاليه</value>
+  </data>
+  <data name="Chalet Price" xml:space="preserve">
+    <value>سعر الشاليه</value>
+  </data>
+  <data name="Check-in Date" xml:space="preserve">
+    <value>تاريخ الدخول</value>
+  </data>
+  <data name="Check-out Date" xml:space="preserve">
+    <value>تاريخ الخروج</value>
+  </data>
+  <data name="Confirm Booking" xml:space="preserve">
+    <value>تأكيد الحجز</value>
+  </data>
+  <data name="Confirm Booking?" xml:space="preserve">
+    <value>تأكيد الحجز؟</value>
+  </data>
+  <data name="Created By" xml:space="preserve">
+    <value>تم الحجز بواسطة </value>
+  </data>
+  <data name="Created On" xml:space="preserve">
+    <value>تم الحجز في</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
+  <data name="Dinner Options" xml:space="preserve">
+    <value>خيارات العشاء</value>
+  </data>
+  <data name="Dinner Price" xml:space="preserve">
+    <value>مبلغ العشاء</value>
+  </data>
+  <data name="Discount" xml:space="preserve">
+    <value>الخصم</value>
+  </data>
+  <data name="Discount on Chalet" xml:space="preserve">
+    <value>الخصم على الشاليه</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>البريد الإلكتروني</value>
+  </data>
+  <data name="Guest -" xml:space="preserve">
+    <value>الضيف -</value>
+  </data>
+  <data name="Guest Information" xml:space="preserve">
+    <value>معلومات الضيف</value>
+  </data>
+  <data name="ID Image" xml:space="preserve">
+    <value>صورة البطاقة الشخصية</value>
+  </data>
+  <data name="ID Number" xml:space="preserve">
+    <value>رقم البطاقة الشخصية</value>
+  </data>
+  <data name="Modify Booking" xml:space="preserve">
+    <value>تعديل الحجز</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>الإسم</value>
+  </data>
+  <data name="No Children" xml:space="preserve">
+    <value>لا يوجد</value>
+  </data>
+  <data name="No dinner options selected." xml:space="preserve">
+    <value>لم يتم إختيار وجبة عشاء</value>
+  </data>
+  <data name="No Email" xml:space="preserve">
+    <value>لم يتم إدخال بريد إلكتروني</value>
+  </data>
+  <data name="No note" xml:space="preserve">
+    <value>لا يوجد ملاحظات</value>
+  </data>
+  <data name="No Updates" xml:space="preserve">
+    <value>لا يوجد تحديث</value>
+  </data>
+  <data name="Not Uploaded" xml:space="preserve">
+    <value>لا يوجد صورة</value>
+  </data>
+  <data name="Number of Children" xml:space="preserve">
+    <value>عدد الأطفال</value>
+  </data>
+  <data name="Number of Guests" xml:space="preserve">
+    <value>عدد الضيوف</value>
+  </data>
+  <data name="OMR" xml:space="preserve">
+    <value>ر.ع</value>
+  </data>
+  <data name="Payment Status" xml:space="preserve">
+    <value>حالة الدفع</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>رقم الهاتف</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>السعر</value>
+  </data>
+  <data name="Price summary:" xml:space="preserve">
+    <value>تفاصيل السعر: </value>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>الكمية</value>
+  </data>
+  <data name="Security Deposit" xml:space="preserve">
+    <value>مبلغ التأمين</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Subtotal:" xml:space="preserve">
+    <value>السعر: </value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>الإجمالي</value>
+  </data>
+  <data name="Total Price:" xml:space="preserve">
+    <value>المبلغ الإجمالي:</value>
+  </data>
+  <data name="Updated On" xml:space="preserve">
+    <value>تم التعديل في </value>
+  </data>
+  <data name="Yes, cancel it!" xml:space="preserve">
+    <value>نعم, إلغاء!</value>
+  </data>
+  <data name="Yes, confirm!" xml:space="preserve">
+    <value>نعم, تأكيد!</value>
+  </data>
+  <data name="You will not be able to revert this!" xml:space="preserve">
+    <value>لن تستطيع القيام بإلغاء هذا القرار!</value>
+  </data>
+  <data name="Add-ons" xml:space="preserve">
+    <value>الإضافات</value>
+  </data>
+  <data name="Admin Notes" xml:space="preserve">
+    <value>ملاحظات المسؤول</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>المبلغ</value>
+  </data>
+  <data name="An error occurred. Please try again." xml:space="preserve">
+    <value>حدث خطأ. يرجى المحاولة مرة أخرى.</value>
+  </data>
+  <data name="Bank Ref No" xml:space="preserve">
+    <value>رقم مرجع البنك</value>
+  </data>
+  <data name="Booking" xml:space="preserve">
+    <value>حجز</value>
+  </data>
+  <data name="Booking Source" xml:space="preserve">
+    <value>مصدر الحجز</value>
+  </data>
+  <data name="Breakfast" xml:space="preserve">
+    <value>إفطار</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="Cancellation Note" xml:space="preserve">
+    <value>ملاحظة الإلغاء</value>
+  </data>
+  <data name="Cancellation reason (optional)" xml:space="preserve">
+    <value>سبب الإلغاء (اختياري)</value>
+  </data>
+  <data name="Cancelling..." xml:space="preserve">
+    <value>جاري الإلغاء...</value>
+  </data>
+  <data name="Card Name" xml:space="preserve">
+    <value>اسم البطاقة</value>
+  </data>
+  <data name="Dinner" xml:space="preserve">
+    <value>عشاء</value>
+  </data>
+  <data name="Guest" xml:space="preserve">
+    <value>الضيف</value>
+  </data>
+  <data name="Guest ID Image" xml:space="preserve">
+    <value>صورة هوية الضيف</value>
+  </data>
+  <data name="Manual Price" xml:space="preserve">
+    <value>سعر يدوي</value>
+  </data>
+  <data name="Meals &amp; Add-ons" xml:space="preserve">
+    <value>الوجبات والإضافات</value>
+  </data>
+  <data name="Meals (Breakfast &amp; Dinner)" xml:space="preserve">
+    <value>الوجبات (إفطار وعشاء)</value>
+  </data>
+  <data name="No meals selected." xml:space="preserve">
+    <value>لم يتم اختيار وجبات.</value>
+  </data>
+  <data name="No payment record found." xml:space="preserve">
+    <value>لم يتم العثور على سجل دفع.</value>
+  </data>
+  <data name="Not found" xml:space="preserve">
+    <value>غير موجود</value>
+  </data>
+  <data name="Not selected" xml:space="preserve">
+    <value>غير مختار</value>
+  </data>
+  <data name="Order ID" xml:space="preserve">
+    <value>رقم الطلب</value>
+  </data>
+  <data name="Payment Information" xml:space="preserve">
+    <value>معلومات الدفع</value>
+  </data>
+  <data name="Payment Method" xml:space="preserve">
+    <value>طريقة الدفع</value>
+  </data>
+  <data name="Price Summary" xml:space="preserve">
+    <value>ملخص السعر</value>
+  </data>
+  <data name="Qty" xml:space="preserve">
+    <value>الكمية</value>
+  </data>
+  <data name="Refund Amount" xml:space="preserve">
+    <value>مبلغ الاسترداد</value>
+  </data>
+  <data name="Refund Date" xml:space="preserve">
+    <value>تاريخ الاسترداد</value>
+  </data>
+  <data name="Refund Details" xml:space="preserve">
+    <value>تفاصيل الاسترداد</value>
+  </data>
+  <data name="Refund Reason" xml:space="preserve">
+    <value>سبب الاسترداد</value>
+  </data>
+  <data name="Refund Reference" xml:space="preserve">
+    <value>مرجع الاسترداد</value>
+  </data>
+  <data name="Refund Status" xml:space="preserve">
+    <value>حالة الاسترداد</value>
+  </data>
+  <data name="Send WhatsApp Confirmation" xml:space="preserve">
+    <value>إرسال تأكيد واتساب</value>
+  </data>
+  <data name="Send WhatsApp Confirmation?" xml:space="preserve">
+    <value>إرسال تأكيد واتساب؟</value>
+  </data>
+  <data name="Sending..." xml:space="preserve">
+    <value>جاري الإرسال...</value>
+  </data>
+  <data name="This will send a confirmation message to the guest" xml:space="preserve">
+    <value>سيتم إرسال رسالة تأكيد للضيف</value>
+  </data>
+  <data name="Total Price" xml:space="preserve">
+    <value>السعر الإجمالي</value>
+  </data>
+  <data name="Tracking ID" xml:space="preserve">
+    <value>معرف التتبع</value>
+  </data>
+  <data name="Transaction Date" xml:space="preserve">
+    <value>تاريخ المعاملة</value>
+  </data>
+  <data name="Yes, send it!" xml:space="preserve">
+    <value>نعم، أرسله!</value>
+  </data>
+  <data name="Meals &amp; Add-ons" xml:space="preserve">
+    <value>[AR] Meals &amp; Add-ons</value>
+  </data>
+  <data name="Meals (Breakfast &amp; Dinner)" xml:space="preserve">
+    <value>[AR] Meals (Breakfast &amp; Dinner)</value>
+  </data>
+  <data name="Booking Type" xml:space="preserve">
+    <value>نوع الحجز</value>
+  </data>
+  <data name="Evening Slot" xml:space="preserve">
+    <value>فترة مسائية</value>
+  </data>
+  <data name="Full Day" xml:space="preserve">
+    <value>يوم كامل</value>
+  </data>
+  <data name="Evening Slot Date" xml:space="preserve">
+    <value>تاريخ الفترة المسائية</value>
+  </data>
+  <data name="Evening Time" xml:space="preserve">
+    <value>وقت الفترة</value>
+  </data>
+  <data name="Cash Payment" xml:space="preserve">
+    <value>الدفع نقداً</value>
+  </data>
+  <data name="Mark as Paid" xml:space="preserve">
+    <value>تأكيد الاستلام</value>
+  </data>
+  <data name="Paid" xml:space="preserve">
+    <value>مدفوع</value>
+  </data>
+  <data name="Payment Receipt" xml:space="preserve">
+    <value>إيصال الدفع</value>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>قبول</value>
+  </data>
+  <data name="Reject" xml:space="preserve">
+    <value>رفض</value>
+  </data>
+  <data name="Verified By" xml:space="preserve">
+    <value>تم التحقق بواسطة</value>
+  </data>
+  <data name="Rejection Reason" xml:space="preserve">
+    <value>سبب الرفض</value>
+  </data>
+  <data name="Receipt" xml:space="preserve">
+    <value>الإيصال</value>
+  </data>
+  <data name="Not yet uploaded" xml:space="preserve">
+    <value>لم يُرفع بعد</value>
+  </data>
+  <data name="Mark as Paid?" xml:space="preserve">
+    <value>تأكيد استلام النقد؟</value>
+  </data>
+  <data name="Confirm that cash payment has been received from the guest." xml:space="preserve">
+    <value>هل تأكد استلام المبلغ نقداً من الضيف؟</value>
+  </data>
+  <data name="Yes, mark as paid!" xml:space="preserve">
+    <value>نعم، تأكيد!</value>
+  </data>
+  <data name="Approve Receipt?" xml:space="preserve">
+    <value>قبول الإيصال؟</value>
+  </data>
+  <data name="This will confirm the booking and notify the guest via WhatsApp." xml:space="preserve">
+    <value>سيؤدي ذلك إلى تأكيد الحجز وإخطار الضيف عبر واتساب.</value>
+  </data>
+  <data name="Yes, approve!" xml:space="preserve">
+    <value>نعم، قبول!</value>
+  </data>
+  <data name="Reject Receipt?" xml:space="preserve">
+    <value>رفض الإيصال؟</value>
+  </data>
+  <data name="The guest will be notified with the rejection reason." xml:space="preserve">
+    <value>سيتم إخطار الضيف بسبب الرفض.</value>
+  </data>
+  <data name="Rejection reason (required)" xml:space="preserve">
+    <value>سبب الرفض (مطلوب)</value>
+  </data>
+  <data name="Please enter a rejection reason" xml:space="preserve">
+    <value>يرجى إدخال سبب الرفض</value>
+  </data>
+  <data name="Yes, reject!" xml:space="preserve">
+    <value>نعم، رفض!</value>
+  </data>
+  <data name="Meals &amp; Add-ons" xml:space="preserve">
+    <value>الوجبات والإضافات</value>
+  </data>
+  <data name="Meals (Breakfast &amp; Dinner)" xml:space="preserve">
+    <value>الوجبات (الفطور والعشاء)</value>
+  </data>
+  <data name="Payment Type" xml:space="preserve">
+    <value>نوع الدفع</value>
+  </data>
+  <data name="Partial Payment" xml:space="preserve">
+    <value>دفعة جزئية</value>
+  </data>
+  <data name="Initial Payment" xml:space="preserve">
+    <value>الدفعة الأولية</value>
+  </data>
+  <data name="Remaining Balance" xml:space="preserve">
+    <value>الرصيد المتبقي</value>
+  </data>
+  <data name="Collected" xml:space="preserve">
+    <value>تم التحصيل</value>
+  </data>
+  <data name="Collect Remaining" xml:space="preserve">
+    <value>تحصيل المتبقي</value>
+  </data>
+  <data name="Mark Remaining as Paid" xml:space="preserve">
+    <value>تسجيل المتبقي كمدفوع</value>
+  </data>
+  <data name="Mark Remaining as Paid?" xml:space="preserve">
+    <value>تسجيل المتبقي كمدفوع؟</value>
+  </data>
+  <data name="Confirm that the remaining balance has been collected from the guest." xml:space="preserve">
+    <value>تأكيد أنه تم تحصيل المبلغ المتبقي من الضيف.</value>
+  </data>
+  <data name="Yes, collected!" xml:space="preserve">
+    <value>نعم، تم التحصيل!</value>
+  </data>
+  <data name="Remaining Collected" xml:space="preserve">
+    <value>تم تحصيل المتبقي</value>
+  </data>
+  <data name="Activity Log" xml:space="preserve">
+    <value>سجل النشاط</value>
+  </data>
+</root>

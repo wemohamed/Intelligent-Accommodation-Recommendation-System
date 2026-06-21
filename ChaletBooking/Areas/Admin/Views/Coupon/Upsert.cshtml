@@ -1,0 +1,155 @@
+﻿@model CouponVM
+@using ChaletBooking.Core.Utilities
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = Model.Coupon?.Id == 0 ? Localizer["Create Coupon"] : Localizer["Edit Coupon"];
+}
+
+<div class="card shadow border-0 my-4">
+    <div class="card-header bg-secondary bg-gradient m-lg-0 py-3">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="text-white py-2">@(Model.Coupon?.Id == 0 ? Localizer["Create Coupon"] : Localizer["Edit Coupon"])</h2>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-4">
+        <form method="post" class="row">
+            @Html.AntiForgeryToken()
+            <input asp-for="Coupon.Id" hidden />
+
+            <div class="col-12">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-floating mb-3">
+                            <input asp-for="Coupon.Code" class="form-control text-uppercase" placeholder="@Localizer["Enter Coupon Code"]" />
+                            <label asp-for="Coupon.Code" class="ms-2">@Localizer["Code"]</label>
+                            <span asp-validation-for="Coupon.Code" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating mb-3">
+                            <select asp-for="Coupon.Type" asp-items="@Model.CouponTypeList" class="form-select">
+                                <option disabled selected>@Localizer["--Select Discount Type--"]</option>
+                            </select>
+                            <label asp-for="Coupon.Type" class="ms-2">@Localizer["Type"]</label>
+                            <span asp-validation-for="Coupon.Type" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-floating mb-3">
+                            <input asp-for="Coupon.Value" type="number" step="0.01" min="0.01" class="form-control" placeholder="@Localizer["Enter Discount Value"]" />
+                            <label asp-for="Coupon.Value" class="ms-2">@Localizer["Value"]</label>
+                            <small class="form-text text-muted ps-2">@Localizer["Enter percentage (e.g., 10) or fixed amount (e.g., 25.50)."]</small>
+                            <span asp-validation-for="Coupon.Value" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating mb-3">
+                            <input asp-for="Coupon.MinAmount" type="number" step="0.01" min="0" class="form-control" placeholder="@Localizer["Enter Minimum Spend"]" />
+                            <label asp-for="Coupon.MinAmount" class="ms-2">@Localizer["Minimum Spend"]</label>
+                            <small class="form-text text-muted ps-2">@Localizer["Minimum order total required to use coupon (0 for no minimum)."]</small>
+                            <span asp-validation-for="Coupon.MinAmount" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-floating mb-3">
+                            <input asp-for="Coupon.ExpiryDate" type="date" class="form-control" />
+                            <label asp-for="Coupon.ExpiryDate" class="ms-2">@Localizer["Redemption Expiry"]</label>
+                            <small class="form-text text-muted ps-2">@Localizer["Last date the coupon can be redeemed."]</small>
+                            <span asp-validation-for="Coupon.ExpiryDate" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating mb-3">
+                            <input asp-for="Coupon.StartDate" type="date" class="form-control" />
+                            <label asp-for="Coupon.StartDate" class="ms-2">@Localizer["Stay Window Start"]</label>
+                            <small class="form-text text-muted ps-2">@Localizer["Earliest check-in date for this coupon."]</small>
+                            <span asp-validation-for="Coupon.StartDate" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating mb-3">
+                            <input asp-for="Coupon.EndDate" type="date" class="form-control" />
+                            <label asp-for="Coupon.EndDate" class="ms-2">@Localizer["Stay Window End"]</label>
+                            <small class="form-text text-muted ps-2">@Localizer["Latest check-in date for this coupon."]</small>
+                            <span asp-validation-for="Coupon.EndDate" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-floating mb-3">
+                            <textarea asp-for="Coupon.Description" class="form-control" style="height: 100px" placeholder="@Localizer["Enter Description"]"></textarea>
+                            <label asp-for="Coupon.Description" class="ms-2">@Localizer["Description"]</label>
+                            <span asp-validation-for="Coupon.Description" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating mb-3">
+                            <input asp-for="Coupon.UsageLimit" type="number" min="1" class="form-control" />
+                            <label asp-for="Coupon.UsageLimit" class="ms-2">@Localizer["Usage Limit"]</label>
+                            <small class="form-text text-muted ps-2">@Localizer["Maximum uses allowed. Leave blank for unlimited."]</small>
+                            <span asp-validation-for="Coupon.UsageLimit" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3 form-check">
+                    <input asp-for="Coupon.IsActive" type="checkbox" class="form-check-input" />
+                    <label asp-for="Coupon.IsActive" class="form-check-label">@Localizer["Is Active"]</label>
+                    <span asp-validation-for="Coupon.IsActive" class="text-danger"></span>
+                </div>
+
+                <div class="row pt-2">
+                    <div class="col-6 col-md-3">
+                        @if (Model.Coupon?.Id != 0)
+                        {
+                            <button type="submit" class="btn btn-primary form-control">@Localizer["Update"]</button>
+                        }
+                        else
+                        {
+                            <button type="submit" class="btn btn-primary form-control">@Localizer["Create"]</button>
+                        }
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <a asp-controller="Coupon" asp-action="Index" class="btn btn-outline-secondary border form-control">
+                            @Localizer["Back to List"]
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        <partial name="_ValidationScriptsPartial" />
+    }
+    <script>
+        document.getElementById('Coupon_Value').addEventListener('input', function () {
+            const typeSelect = document.getElementById('Coupon_Type');
+            const valueInput = this;
+            if (typeSelect.value === '0' && parseFloat(valueInput.value) > 100) {
+                console.warn("Percentage value exceeds 100");
+            } else {
+                 // valueInput.setCustomValidity('');
+            }
+        });
+         document.getElementById('Coupon_Type').addEventListener('change', function() {
+              // document.getElementById('Coupon_Value').setCustomValidity('');
+         });
+    </script>
+}

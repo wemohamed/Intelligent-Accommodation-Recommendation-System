@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Payment Instructions" xml:space="preserve">
+    <value>Payment Instructions</value>
+  </data>
+  <data name="Book" xml:space="preserve">
+    <value>Book</value>
+  </data>
+  <data name="Review" xml:space="preserve">
+    <value>Review</value>
+  </data>
+  <data name="Payment" xml:space="preserve">
+    <value>Payment</value>
+  </data>
+  <data name="Booking Summary" xml:space="preserve">
+    <value>Booking Summary</value>
+  </data>
+  <data name="Booking Reference" xml:space="preserve">
+    <value>Booking Reference</value>
+  </data>
+  <data name="Chalet:" xml:space="preserve">
+    <value>Chalet:</value>
+  </data>
+  <data name="Evening Slot Date:" xml:space="preserve">
+    <value>Evening Slot Date:</value>
+  </data>
+  <data name="Evening Time:" xml:space="preserve">
+    <value>Evening Time:</value>
+  </data>
+  <data name="Check-in Date:" xml:space="preserve">
+    <value>Check-in Date:</value>
+  </data>
+  <data name="Check-out Date:" xml:space="preserve">
+    <value>Check-out Date:</value>
+  </data>
+  <data name="Amount Due:" xml:space="preserve">
+    <value>Amount Due:</value>
+  </data>
+  <data name="OMR" xml:space="preserve">
+    <value>OMR</value>
+  </data>
+  <data name="Payment instructions will be provided here." xml:space="preserve">
+    <value>Payment instructions will be provided here.</value>
+  </data>
+  <data name="Upload Payment Receipt" xml:space="preserve">
+    <value>Upload Payment Receipt</value>
+  </data>
+  <data name="After completing the transfer, upload a screenshot or photo of your payment receipt below. Your booking will be confirmed once our team verifies the payment." xml:space="preserve">
+    <value>After completing the transfer, upload a screenshot or photo of your payment receipt below. Your booking will be confirmed once our team verifies the payment.</value>
+  </data>
+  <data name="Drag &amp; drop your receipt here" xml:space="preserve">
+    <value>Drag &amp; drop your receipt here</value>
+  </data>
+  <data name="or" xml:space="preserve">
+    <value>or</value>
+  </data>
+  <data name="Browse Files" xml:space="preserve">
+    <value>Browse Files</value>
+  </data>
+  <data name="Accepted: JPG, PNG, WebP, PDF — Max 5 MB" xml:space="preserve">
+    <value>Accepted: JPG, PNG, WebP, PDF — Max 5 MB</value>
+  </data>
+  <data name="Change File" xml:space="preserve">
+    <value>Change File</value>
+  </data>
+  <data name="Submit Receipt" xml:space="preserve">
+    <value>Submit Receipt</value>
+  </data>
+  <data name="This link is valid until" xml:space="preserve">
+    <value>This link is valid until</value>
+  </data>
+  <data name="Uploading..." xml:space="preserve">
+    <value>Uploading...</value>
+  </data>
+  <data name="Drag &amp; drop your receipt here" xml:space="preserve">
+    <value>Drag &amp; drop your receipt here</value>
+  </data>
+  <data name="Initial Payment Due:" xml:space="preserve">
+    <value>Initial Payment Due:</value>
+  </data>
+  <data name="Remaining (On Arrival):" xml:space="preserve">
+    <value>Remaining (On Arrival):</value>
+  </data>
+</root>

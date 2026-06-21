@@ -1,0 +1,138 @@
+@model ChaletBooking.Web.ViewModels.ReviewAdminVM
+
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = Localizer["Review Details"].Value;
+    string statusClass = Model.Review.Status switch
+    {
+        ChaletBooking.Core.Utilities.ReviewStatus.Approved => "bg-success",
+        ChaletBooking.Core.Utilities.ReviewStatus.Rejected => "bg-danger",
+        _ => "bg-warning text-dark"
+    };
+    string sentimentClass = Model.Review.SentimentLabel switch
+    {
+        "Positive" => "text-success",
+        "Negative" => "text-danger",
+        _ => "text-secondary"
+    };
+}
+
+<div class="card shadow border-0 my-4">
+    <div class="card-header bg-secondary bg-gradient py-3">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="text-white py-2">@Localizer["Review Details"]</h2>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-4">
+
+        <!-- Meta info -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <p class="mb-1"><strong>@Localizer["Chalet"]:</strong> @Model.Review.Chalet?.Name</p>
+                <p class="mb-1"><strong>@Localizer["Guest"]:</strong> @Model.Review.GuestName</p>
+                @if (!string.IsNullOrEmpty(Model.Review.GuestEmail))
+                {
+                    <p class="mb-1"><strong>@Localizer["Email"]:</strong> @Model.Review.GuestEmail</p>
+                }
+                <p class="mb-1"><strong>@Localizer["Date"]:</strong> @Model.Review.CreatedAt.ToString("MMM dd, yyyy")</p>
+            </div>
+            <div class="col-md-6">
+                <!-- Star Rating -->
+                <div class="mb-2">
+                    <strong>@Localizer["Rating"]:</strong>
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <i class="bi @(i <= Model.Review.Rating ? "bi-star-fill text-warning" : "bi-star text-muted")"></i>
+                    }
+                    <span class="ms-1 text-muted">(@Model.Review.Rating/5)</span>
+                </div>
+                <!-- Status Badge -->
+                <div class="mb-2">
+                    <strong>@Localizer["Status"]:</strong>
+                    <span class="badge @statusClass ms-1">@Model.Review.Status</span>
+                </div>
+                <!-- Sentiment -->
+                @if (Model.Review.SentimentScore.HasValue)
+                {
+                    <div class="mb-2">
+                        <strong>@Localizer["Sentiment"]:</strong>
+                        <span class="@sentimentClass fw-semibold ms-1">
+                            @Model.Review.SentimentLabel
+                        </span>
+                        <div class="progress mt-1" style="height:6px; max-width:200px;">
+                            <div class="progress-bar bg-primary" style="width:@((int)(Model.Review.SentimentScore.Value * 100))%"></div>
+                        </div>
+                        <small class="text-muted">Score: @Model.Review.SentimentScore.Value.ToString("F2")</small>
+                    </div>
+                }
+                else
+                {
+                    <small class="text-muted">@Localizer["Sentiment analysis pending..."]</small>
+                }
+            </div>
+        </div>
+
+        <!-- Review Text -->
+        <div class="mb-4 p-3 bg-light rounded">
+            <strong>@Localizer["Review"]:</strong>
+            <p class="mt-2 mb-0">@Model.Review.ReviewText</p>
+        </div>
+
+        <!-- Existing Reply -->
+        @if (!string.IsNullOrEmpty(Model.Review.AdminReply))
+        {
+            <div class="mb-4 p-3 border-start border-4 border-primary bg-light rounded">
+                <strong>@Localizer["Admin Reply"] (@Model.Review.AdminReplyDate?.ToString("MMM dd, yyyy")):</strong>
+                <p class="mt-2 mb-0">@Model.Review.AdminReply</p>
+            </div>
+        }
+
+        <!-- Reply Form -->
+        @if (Model.Review.Status == ChaletBooking.Core.Utilities.ReviewStatus.Approved)
+        {
+            <form asp-action="Reply" asp-controller="Review" asp-area="Admin" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Review.Id" value="@Model.Review.Id" />
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">@Localizer["Write a Reply"]</label>
+                    <textarea name="ReplyText" class="form-control" rows="4" maxlength="2000"
+                              placeholder="@Localizer["Type your reply..."]">@Model.Review.AdminReply</textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-reply me-1"></i> @Localizer["Submit Reply"]
+                </button>
+            </form>
+        }
+
+        <!-- Approve / Reject Actions -->
+        @if (Model.Review.Status == ChaletBooking.Core.Utilities.ReviewStatus.Pending)
+        {
+            <div class="d-flex gap-2 mt-3">
+                <form asp-action="Approve" asp-controller="Review" asp-area="Admin" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Review.Id" />
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle me-1"></i> @Localizer["Approve"]
+                    </button>
+                </form>
+                <form asp-action="Reject" asp-controller="Review" asp-area="Admin" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Review.Id" />
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-x-circle me-1"></i> @Localizer["Reject"]
+                    </button>
+                </form>
+            </div>
+        }
+
+        <div class="mt-4">
+            <a asp-action="Index" asp-controller="Review" asp-area="Admin" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> @Localizer["Back to Reviews"]
+            </a>
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,388 @@
+@model BookingVM
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+@using System.Globalization
+@using ChaletBooking.Core.Utilities
+
+@{
+    ViewData["Title"] = Localizer["Payment Instructions"].Value;
+    var isArabic = CultureInfo.CurrentCulture.TwoLetterISOLanguageName == "ar";
+    var htmlDir = isArabic ? "rtl" : "ltr";
+    var htmlLang = CultureInfo.CurrentCulture.Name;
+    var booking = Model.Booking;
+    var instructions = ViewBag.ManualPaymentInstructions as string;
+    var isEvening = booking.BookingMode == BookingMode.EveningSlot;
+}
+
+<div class="review-page-wrapper" dir="@htmlDir" lang="@htmlLang">
+    <div class="container">
+
+        <!-- ── Step Progress ── -->
+        <div class="book-progress mb-4">
+            <div class="book-progress-step is-done">
+                <div class="book-progress-dot"><i class="bi bi-check2"></i></div>
+                <span class="book-progress-label">@Localizer["Book"]</span>
+            </div>
+            <div class="book-progress-step is-done">
+                <div class="book-progress-dot"><i class="bi bi-check2"></i></div>
+                <span class="book-progress-label">@Localizer["Review"]</span>
+            </div>
+            <div class="book-progress-step is-active">
+                <div class="book-progress-dot">3</div>
+                <span class="book-progress-label">@Localizer["Payment"]</span>
+            </div>
+        </div>
+
+        @if (TempData["error"] != null)
+        {
+            <div class="alert alert-danger mb-3">
+                <i class="bi bi-exclamation-triangle me-2"></i>@TempData["error"]
+            </div>
+        }
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+
+                <!-- ── 1. Booking Summary ── -->
+                <div class="manual-pay-card mb-3">
+                    <div class="manual-pay-card-header">
+                        <i class="bi bi-receipt me-2"></i>@Localizer["Booking Summary"]
+                    </div>
+                    <div class="manual-pay-card-body">
+                        <div class="manual-pay-row">
+                            <span class="manual-pay-label">@Localizer["Booking Reference"]</span>
+                            <span class="manual-pay-value fw-bold">#@booking.Id</span>
+                        </div>
+                        <div class="manual-pay-row">
+                            <span class="manual-pay-label">@Localizer["Chalet:"]</span>
+                            <span class="manual-pay-value">
+                                @(isArabic && Model.Chalet != null ? Model.Chalet.NameAr : (Model.Chalet?.Name ?? Model.PreselectedChaletName))
+                            </span>
+                        </div>
+                        @if (isEvening)
+                        {
+                            <div class="manual-pay-row">
+                                <span class="manual-pay-label">@Localizer["Evening Slot Date:"]</span>
+                                <span class="manual-pay-value" dir="ltr">
+                                    @booking.CheckInDate.ToString("d/M/yyyy", CultureInfo.InvariantCulture)
+                                </span>
+                            </div>
+                            <div class="manual-pay-row">
+                                <span class="manual-pay-label">@Localizer["Evening Time:"]</span>
+                                <span class="manual-pay-value" dir="ltr">
+                                    @booking.CheckInDate.ToString("hh:mm tt", CultureInfo.InvariantCulture) &ndash; @booking.CheckOutDate.ToString("hh:mm tt", CultureInfo.InvariantCulture)
+                                </span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="manual-pay-row">
+                                <span class="manual-pay-label">@Localizer["Check-in Date:"]</span>
+                                <span class="manual-pay-value" dir="ltr">
+                                    @booking.CheckInDate.ToString("d/M/yyyy", CultureInfo.InvariantCulture)
+                                </span>
+                            </div>
+                            <div class="manual-pay-row">
+                                <span class="manual-pay-label">@Localizer["Check-out Date:"]</span>
+                                <span class="manual-pay-value" dir="ltr">
+                                    @booking.CheckOutDate.ToString("d/M/yyyy", CultureInfo.InvariantCulture)
+                                </span>
+                            </div>
+                        }
+                        @if (booking.IsPartialPayment)
+                        {
+                            <div class="manual-pay-row manual-pay-row-total">
+                                <span class="manual-pay-label fw-bold">@Localizer["Initial Payment Due:"]</span>
+                                <span class="manual-pay-value-total">
+                                    @booking.InitialPaymentAmount.ToString("F3", CultureInfo.InvariantCulture)
+                                    <span class="manual-pay-currency">@Localizer["OMR"]</span>
+                                </span>
+                            </div>
+                            <div class="manual-pay-row">
+                                <span class="manual-pay-label">@Localizer["Remaining (On Arrival):"]</span>
+                                <span class="manual-pay-value" style="color:#d97706;font-weight:600;">
+                                    @booking.RemainingBalance.ToString("F3", CultureInfo.InvariantCulture)
+                                    <span class="manual-pay-currency">@Localizer["OMR"]</span>
+                                </span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="manual-pay-row manual-pay-row-total">
+                                <span class="manual-pay-label fw-bold">@Localizer["Amount Due:"]</span>
+                                <span class="manual-pay-value-total">
+                                    @booking.TotalPrice.ToString("F3", CultureInfo.InvariantCulture)
+                                    <span class="manual-pay-currency">@Localizer["OMR"]</span>
+                                </span>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- ── 2. Payment Instructions ── -->
+                <div class="manual-pay-card mb-3">
+                    <div class="manual-pay-card-header">
+                        <i class="bi bi-bank me-2"></i>@Localizer["Payment Instructions"]
+                    </div>
+                    <div class="manual-pay-card-body manual-pay-instructions-body">
+                        @if (!string.IsNullOrWhiteSpace(instructions))
+                        {
+                            @Html.Raw(instructions)
+                        }
+                        else
+                        {
+                            <p class="text-muted fst-italic">@Localizer["Payment instructions will be provided here."]</p>
+                        }
+                    </div>
+                </div>
+
+                <!-- ── 3. Upload Receipt ── -->
+                <div class="manual-pay-card mb-4">
+                    <div class="manual-pay-card-header">
+                        <i class="bi bi-upload me-2"></i>@Localizer["Upload Payment Receipt"]
+                    </div>
+                    <div class="manual-pay-card-body">
+                        <p class="text-muted small mb-3">
+                            @Localizer["After completing the transfer, upload a screenshot or photo of your payment receipt below. Your booking will be confirmed once our team verifies the payment."]
+                        </p>
+
+                        <form asp-action="SubmitPaymentReceipt" asp-controller="Booking" asp-area=""
+                              method="post" enctype="multipart/form-data" id="receiptUploadForm">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@booking.Id" />
+                            <input type="hidden" name="token" value="@booking.ReviewToken" />
+
+                            <!-- Drop-zone -->
+                            <div class="receipt-drop-zone" id="receiptDropZone">
+                                <div class="receipt-drop-zone-inner" id="dropZoneInner">
+                                    <i class="bi bi-cloud-upload receipt-drop-icon"></i>
+                                    <p class="mb-1 fw-semibold">@Localizer["Drag & drop your receipt here"]</p>
+                                    <p class="text-muted small mb-2">@Localizer["or"]</p>
+                                    <label for="receiptFile" class="btn btn-sm px-3 py-2 fw-semibold" style="background:var(--color-brown);color:#fff;border-radius:30px;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;font-family:'Montserrat',sans-serif;cursor:pointer;">
+                                        @Localizer["Browse Files"]
+                                    </label>
+                                    <input type="file" name="receipt" id="receiptFile"
+                                           accept=".jpg,.jpeg,.png,.webp,.pdf"
+                                           class="d-none" />
+                                    <p class="text-muted small mt-2">@Localizer["Accepted: JPG, PNG, WebP, PDF — Max 5 MB"]</p>
+                                </div>
+                                <!-- Preview (shown after selection) -->
+                                <div class="receipt-preview-wrap d-none" id="receiptPreviewWrap">
+                                    <img id="receiptPreviewImg" src="" alt="Receipt preview" class="receipt-preview-img" />
+                                    <div class="receipt-preview-pdf d-none" id="receiptPreviewPdf">
+                                        <i class="bi bi-file-earmark-pdf" style="font-size:3rem;color:#dc3545;"></i>
+                                        <p class="mt-2 mb-0 fw-semibold" id="pdfFileName"></p>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary mt-2" id="changeFileBtn">
+                                        <i class="bi bi-arrow-repeat me-1"></i>@Localizer["Change File"]
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-lux-filled w-100 d-flex align-items-center justify-content-center gap-2 mt-3"
+                                    id="submitReceiptBtn" disabled>
+                                <i class="bi bi-send"></i> @Localizer["Submit Receipt"]
+                            </button>
+                        </form>
+
+                        <!-- Expiry notice -->
+                        @if (booking.PendingExpiresAt.HasValue)
+                        {
+                            <p class="text-muted small text-center mt-2">
+                                <i class="bi bi-clock me-1"></i>
+                                @Localizer["This link is valid until"]:
+                                <strong dir="ltr">@booking.PendingExpiresAt.Value.ToString("d/M/yyyy HH:mm", CultureInfo.InvariantCulture) UTC</strong>
+                            </p>
+                        }
+                    </div>
+                </div>
+
+            </div><!-- /col -->
+        </div><!-- /row -->
+    </div><!-- /container -->
+</div>
+
+@await Html.PartialAsync("_BookingRecovery")
+
+<style>
+    /* ── Manual Payment Page ── */
+    .manual-pay-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 4px 24px rgba(44,62,80,.08);
+        overflow: hidden;
+        border: 1px solid rgba(232,221,213,.5);
+        transition: box-shadow .2s ease;
+    }
+    .manual-pay-card:hover {
+        box-shadow: 0 6px 32px rgba(44,62,80,.11);
+    }
+    .manual-pay-card-header {
+        padding: 1rem 1.5rem;
+        background: linear-gradient(135deg, var(--color-navy) 0%, var(--color-navy-light) 100%);
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 700;
+        font-size: .78rem;
+        color: rgba(255,255,255,.9);
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+    .manual-pay-card-header i { font-size: 1rem; opacity: .85; }
+    .manual-pay-card-body {
+        padding: 1.35rem 1.5rem;
+    }
+    .manual-pay-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: .6rem 0;
+        border-bottom: 1px solid #f5ede5;
+    }
+    .manual-pay-row:last-child { border-bottom: none; }
+    .manual-pay-label {
+        font-family: 'Montserrat', sans-serif;
+        color: #9ca3af;
+        font-size: .72rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .07em;
+    }
+    .manual-pay-value {
+        font-family: 'Montserrat', sans-serif;
+        font-size: .88rem;
+        font-weight: 600;
+        color: var(--color-navy);
+    }
+    .manual-pay-row-total {
+        padding-top: .9rem;
+        margin-top: .35rem;
+        border-top: 2px solid #e8ddd5 !important;
+        border-bottom: none !important;
+    }
+    .manual-pay-value-total {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--color-brown);
+        line-height: 1;
+    }
+    .manual-pay-currency {
+        font-family: 'Montserrat', sans-serif;
+        font-size: .78rem;
+        font-weight: 600;
+        color: var(--color-brown-light);
+        margin-inline-start: .3rem;
+    }
+    .manual-pay-instructions-body {
+        font-family: 'Montserrat', sans-serif;
+        font-size: .88rem;
+        line-height: 1.9;
+        color: var(--color-navy);
+    }
+    /* Receipt drop zone */
+    .receipt-drop-zone {
+        border: 2px dashed #e8ddd5;
+        border-radius: 14px;
+        padding: 2.25rem 1.25rem;
+        text-align: center;
+        transition: border-color .2s ease, background .2s ease;
+        background: #faf8f5;
+        cursor: pointer;
+    }
+    .receipt-drop-zone.drag-over {
+        border-color: var(--color-brown);
+        background: rgba(107,68,35,.04);
+    }
+    .receipt-drop-icon {
+        font-size: 2.75rem;
+        color: var(--color-brown-light);
+        display: block;
+        margin-bottom: .6rem;
+    }
+    .receipt-drop-zone p { font-family: 'Montserrat', sans-serif; }
+    .receipt-preview-img {
+        max-width: 240px;
+        max-height: 200px;
+        object-fit: contain;
+        border-radius: 10px;
+        border: 1px solid #e8ddd5;
+        box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    }
+    /* Page entrance animation */
+    .manual-pay-card {
+        animation: mpCardIn 0.45s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    .manual-pay-card:nth-child(2) { animation-delay: .08s; }
+    .manual-pay-card:nth-child(3) { animation-delay: .16s; }
+    @@keyframes mpCardIn {
+        from { opacity: 0; transform: translateY(16px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+    @@media (prefers-reduced-motion: reduce) {
+        .manual-pay-card { animation: none !important; }
+    }
+    [dir="rtl"] { font-size: 18px; line-height: 1.8; }
+</style>
+
+<script>
+    const fileInput = document.getElementById('receiptFile');
+    const submitBtn = document.getElementById('submitReceiptBtn');
+    const dropZoneInner = document.getElementById('dropZoneInner');
+    const previewWrap = document.getElementById('receiptPreviewWrap');
+    const previewImg = document.getElementById('receiptPreviewImg');
+    const previewPdf = document.getElementById('receiptPreviewPdf');
+    const pdfFileName = document.getElementById('pdfFileName');
+    const dropZone = document.getElementById('receiptDropZone');
+    const changeFileBtn = document.getElementById('changeFileBtn');
+
+    function handleFile(file) {
+        if (!file) return;
+        const ext = file.name.split('.').pop().toLowerCase();
+        dropZoneInner.classList.add('d-none');
+        previewWrap.classList.remove('d-none');
+        if (ext === 'pdf') {
+            previewImg.classList.add('d-none');
+            previewPdf.classList.remove('d-none');
+            pdfFileName.textContent = file.name;
+        } else {
+            previewPdf.classList.add('d-none');
+            previewImg.classList.remove('d-none');
+            const reader = new FileReader();
+            reader.onload = e => previewImg.src = e.target.result;
+            reader.readAsDataURL(file);
+        }
+        submitBtn.disabled = false;
+    }
+
+    fileInput.addEventListener('change', () => handleFile(fileInput.files[0]));
+
+    changeFileBtn.addEventListener('click', () => {
+        fileInput.value = '';
+        previewWrap.classList.add('d-none');
+        dropZoneInner.classList.remove('d-none');
+        submitBtn.disabled = true;
+    });
+
+    // Drag & drop
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+    dropZone.addEventListener('drop', e => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        const file = e.dataTransfer.files[0];
+        if (file) {
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            fileInput.files = dt.files;
+            handleFile(file);
+        }
+    });
+
+    // Show spinner on submit
+    document.getElementById('receiptUploadForm').addEventListener('submit', function() {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>@Localizer["Uploading..."]';
+    });
+</script>

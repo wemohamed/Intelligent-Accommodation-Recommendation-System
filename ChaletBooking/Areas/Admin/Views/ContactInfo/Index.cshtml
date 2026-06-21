@@ -1,0 +1,54 @@
+@model IEnumerable<ContactInfo>
+
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = Localizer["Contact Information"];
+}
+
+<!-- Page Header -->
+<div class="admin-page-header">
+    <div class="admin-page-header-left">
+        <h2 class="admin-page-title">@Localizer["Contact Information"]</h2>
+        <p class="admin-page-subtitle">@Localizer["Manage official contact details used across the system"]</p>
+    </div>
+</div>
+
+<!-- Table Card -->
+<div class="card border-0">
+    <div class="card-header d-flex align-items-center">
+        <h6>
+            <i class="bi bi-info-circle me-2" style="color:var(--admin-primary);"></i>
+            @Localizer["Contact Details"]
+        </h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>@Localizer["Phone Number"]</th>
+                        <th>@Localizer["Email Address"]</th>
+                        <th>@Localizer["Chef Number"]</th>
+                        <th>@Localizer["Actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><span class="fw-semibold">@item.Phone</span></td>
+                            <td>@item.Email</td>
+                            <td>@item.ChefPhone</td>
+                            <td>
+                                <a asp-action="Update" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

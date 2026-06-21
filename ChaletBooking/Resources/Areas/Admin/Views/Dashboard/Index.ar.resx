@@ -1,0 +1,255 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers &amp; schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Action" xml:space="preserve">
+    <value>تحكم</value>
+  </data>
+  <data name="Actions:" xml:space="preserve">
+    <value>تحكم</value>
+  </data>
+  <data name="Admin Dashboard" xml:space="preserve">
+    <value>لوحة تحكم المدير</value>
+  </data>
+  <data name="Available Chalets" xml:space="preserve">
+    <value>الشاليهات المتاحة</value>
+  </data>
+  <data name="bookings" xml:space="preserve">
+    <value>حجز/حجوزات</value>
+  </data>
+  <data name="Chalet" xml:space="preserve">
+    <value>الشاليه</value>
+  </data>
+  <data name="Chalet Inspection Update" xml:space="preserve">
+    <value>فحص حالة الشاليهات</value>
+  </data>
+  <data name="check-ins this week" xml:space="preserve">
+    <value>تأكيد وصول هذا الأسبوع</value>
+  </data>
+  <data name="Confirmed" xml:space="preserve">
+    <value>مؤكدة</value>
+  </data>
+  <data name="Dates" xml:space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="Expiring Pending Bookings" xml:space="preserve">
+    <value>الحجوزات المعلقة قريبة الإنتهاء</value>
+  </data>
+  <data name="expiring soon" xml:space="preserve">
+    <value>ينتهي قريباً</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>من </value>
+  </data>
+  <data name="Guest" xml:space="preserve">
+    <value>النزيل</value>
+  </data>
+  <data name="ID" xml:space="preserve">
+    <value>رقم الحجز</value>
+  </data>
+  <data name="New Booking" xml:space="preserve">
+    <value>حجز جديد</value>
+  </data>
+  <data name="No chalet performance data available." xml:space="preserve">
+    <value>لا يوجد معلومات متاحة عن أداء الشاليهات.</value>
+  </data>
+  <data name="No pending bookings expiring soon." xml:space="preserve">
+    <value>لا يوجد حجوزات معلقة قريبة الإنتهاء</value>
+  </data>
+  <data name="OMR" xml:space="preserve">
+    <value>ر.ع</value>
+  </data>
+  <data name="Pending Actions" xml:space="preserve">
+    <value>حجوزات معلقة</value>
+  </data>
+  <data name="Print Report" xml:space="preserve">
+    <value>طباعة التقرير</value>
+  </data>
+  <data name="Quick Actions" xml:space="preserve">
+    <value>إختصارات التحكم</value>
+  </data>
+  <data name="Recent Reservations" xml:space="preserve">
+    <value>الحجوزات الأخيرة</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="to" xml:space="preserve">
+    <value>إلى</value>
+  </data>
+  <data name="Today is" xml:space="preserve">
+    <value>اليوم هو</value>
+  </data>
+  <data name="Todays Bookings" xml:space="preserve">
+    <value>الحجوزات الموجودة اليوم</value>
+  </data>
+  <data name="Top Performing Chalets" xml:space="preserve">
+    <value>الشاليهات الأكثر طلباً</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>الإجمالي</value>
+  </data>
+  <data name="Total Bookings" xml:space="preserve">
+    <value>عدد الحجوزات</value>
+  </data>
+  <data name="Total Revenue" xml:space="preserve">
+    <value>مبلغ الدخل</value>
+  </data>
+  <data name="View All Bookings" xml:space="preserve">
+    <value>عرض كامل الحجوزات</value>
+  </data>
+  <data name="View All Reservations" xml:space="preserve">
+    <value>عرض كامل الحجوزات</value>
+  </data>
+  <data name="View Bookings" xml:space="preserve">
+    <value>عرض الحجوزات</value>
+  </data>
+  <data name="View Chalets" xml:space="preserve">
+    <value>عرض الشاليهات</value>
+  </data>
+  <data name="View Details" xml:space="preserve">
+    <value>عرض التفاصيل</value>
+  </data>
+  <data name="Welcome back" xml:space="preserve">
+    <value> ,مرحباً</value>
+  </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>لوحة التحكم</value>
+  </data>
+  <data name="Expiring" xml:space="preserve">
+    <value>تنتهي صلاحيتها</value>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>عرض</value>
+  </data>
+  <data name="View All" xml:space="preserve">
+    <value>عرض الكل</value>
+  </data>
+  <data name="payment receipt(s) awaiting review" xml:space="preserve">
+    <value>إيصال (إيصالات) دفع في انتظار المراجعة</value>
+  </data>
+  <data name="Guests have submitted payment receipts for manual transfer bookings. Please review and approve or reject them." xml:space="preserve">
+    <value>قام الضيوف بإرسال إيصالات دفع لحجوزات التحويل اليدوي. يرجى المراجعة والموافقة أو الرفض.</value>
+  </data>
+  <data name="Review Now" xml:space="preserve">
+    <value>مراجعة الآن</value>
+  </data>
+</root>

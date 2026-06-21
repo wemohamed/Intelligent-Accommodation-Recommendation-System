@@ -1,0 +1,351 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers &amp; schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="-- Choose Chalet --" xml:space="preserve">
+    <value>-- إختار الشاليه --</value>
+  </data>
+  <data name="Account Number" xml:space="preserve">
+    <value>رقم الحساب البنكي</value>
+  </data>
+  <data name="Additional Information" xml:space="preserve">
+    <value>بيانات إضافية</value>
+  </data>
+  <data name="Back to details" xml:space="preserve">
+    <value>عودة إلى التفاصيل</value>
+  </data>
+  <data name="Bank Name" xml:space="preserve">
+    <value>اسم البنك</value>
+  </data>
+  <data name="Book Your Stay" xml:space="preserve">
+    <value>إحجز إقامتك الآن</value>
+  </data>
+  <data name="Chalet Price:" xml:space="preserve">
+    <value>سعر الشاليه:</value>
+  </data>
+  <data name="Check-in Date" xml:space="preserve">
+    <value>تاريخ الدخول</value>
+  </data>
+  <data name="Check-out Date" xml:space="preserve">
+    <value>تاريخ الخروج</value>
+  </data>
+  <data name="Contact Us:" xml:space="preserve">
+    <value>تواصل بنا:</value>
+  </data>
+  <data name="Current ID Image" xml:space="preserve">
+    <value>صورة البطاقة الحالية</value>
+  </data>
+  <data name="Dinner Options" xml:space="preserve">
+    <value>خيارات وجبة العشاء</value>
+  </data>
+  <data name="Dinner Total:" xml:space="preserve">
+    <value>سعر العشاء:</value>
+  </data>
+  <data name="Discount" xml:space="preserve">
+    <value>الخصم</value>
+  </data>
+  <data name="Each plate serves 2 people. Please select the number of plates needed." xml:space="preserve">
+    <value>الصحن الواحد يكفي لشخصين. يرجى إختيار الكمية المطلوبة</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>البريد الإلكتروني</value>
+  </data>
+  <data name="Enter your bank account number" xml:space="preserve">
+    <value>ادخل رقم الحساب البنكي</value>
+  </data>
+  <data name="Enter your bank name" xml:space="preserve">
+    <value>ادخل اسم البنك</value>
+  </data>
+  <data name="Full Name" xml:space="preserve">
+    <value>الإسم الكامل</value>
+  </data>
+  <data name="Guest Information" xml:space="preserve">
+    <value>بيانات الضيوف</value>
+  </data>
+  <data name="I agree to the" xml:space="preserve">
+    <value>أنا موافق على </value>
+  </data>
+  <data name="ID Image Upload" xml:space="preserve">
+    <value>صورة البطاقة الشخصية</value>
+  </data>
+  <data name="ID Number" xml:space="preserve">
+    <value>رقم البطاقة الشخصية</value>
+  </data>
+  <data name="Include Dinner?" xml:space="preserve">
+    <value>إضافة وجبة العشاء؟</value>
+  </data>
+  <data name="Modify Booking" xml:space="preserve">
+    <value>تعديل الحجز</value>
+  </data>
+  <data name="Number of Children" xml:space="preserve">
+    <value>عدد الاطفال</value>
+  </data>
+  <data name="Number of Guests" xml:space="preserve">
+    <value>عدد الضيوف</value>
+  </data>
+  <data name="Only Children Aged 5 and under" xml:space="preserve">
+    <value>الأطفال بعمر الخامسة وأقل</value>
+  </data>
+  <data name="Optional" xml:space="preserve">
+    <value>إختياري</value>
+  </data>
+  <data name="per item" xml:space="preserve">
+    <value>للصنف الواحد</value>
+  </data>
+  <data name="Phone Number - with country code" xml:space="preserve">
+    <value>رقم الهاتف مع مفتاح الدولة</value>
+  </data>
+  <data name="Please re-upload the image, or upload a new image to replace it." xml:space="preserve">
+    <value>يرجى رفع صورة البطاقة الشخصية مرة أخرى, أو قم بتحميل صورة جديدة لإستبدالها</value>
+  </data>
+  <data name="Price Summary" xml:space="preserve">
+    <value>تفاصيل مبلغ الحجز</value>
+  </data>
+  <data name="Security Deposit - Refundable:" xml:space="preserve">
+    <value>مبلغ التأمين - قابل للإسترجاع:</value>
+  </data>
+  <data name="Select Chalet" xml:space="preserve">
+    <value>إختر الشاليه المطلوبة</value>
+  </data>
+  <data name="Selected Chalet:" xml:space="preserve">
+    <value>:اسم الشاليه</value>
+  </data>
+  <data name="Terms and Conditions" xml:space="preserve">
+    <value>الأحكام و الشروط</value>
+  </data>
+  <data name="The Check-in Date field is required." xml:space="preserve">
+    <value>الرجاء إدخال تاريخ الدخول.</value>
+  </data>
+  <data name="The Check-out Date field is required." xml:space="preserve">
+    <value>الرجاء إدخال تاريخ الخروج.</value>
+  </data>
+  <data name="Total Estimated Price:" xml:space="preserve">
+    <value>المبلغ الكامل:</value>
+  </data>
+  <data name="Update Booking" xml:space="preserve">
+    <value>تعديل الحجز</value>
+  </data>
+  <data name="Update Booking &amp; proceed to payment" xml:space="preserve">
+    <value>تعديل الحجز و التوجه الى الدفع</value>
+  </data>
+  <data name="Update Booking &amp; send payment link to guest" xml:space="preserve">
+    <value>تعديل الحجز و إرسال رابط الدفع الى الضيف</value>
+  </data>
+  <data name="Upload a new image to replace the current one." xml:space="preserve">
+    <value>قم بتحميل صورة جديدة لإستبدال الصورة القديمة</value>
+  </data>
+  <data name="Add any internal notes for this booking (optional)" xml:space="preserve">
+    <value>أضف أي ملاحظات داخلية لهذا الحجز (اختياري)</value>
+  </data>
+  <data name="Admin Notes" xml:space="preserve">
+    <value>ملاحظات المسؤول</value>
+  </data>
+  <data name="Admin Pricing Controls" xml:space="preserve">
+    <value>ضوابط التسعير للمسؤول</value>
+  </data>
+  <data name="Chalet After Discount:" xml:space="preserve">
+    <value>الشاليه بعد الخصم:</value>
+  </data>
+  <data name="Include Security Deposit" xml:space="preserve">
+    <value>تضمين مبلغ التأمين</value>
+  </data>
+  <data name="Manually set the total booking price" xml:space="preserve">
+    <value>تحديد سعر الحجز الإجمالي يدوياً</value>
+  </data>
+  <data name="Meals Total:" xml:space="preserve">
+    <value>إجمالي الوجبات:</value>
+  </data>
+  <data name="Override Amount:" xml:space="preserve">
+    <value>مبلغ التجاوز:</value>
+  </data>
+  <data name="Override Calculated Price" xml:space="preserve">
+    <value>تجاوز السعر المحسوب</value>
+  </data>
+  <data name="Override Total Price" xml:space="preserve">
+    <value>تجاوز السعر الإجمالي</value>
+  </data>
+  <data name="Override price excludes security deposit. Security deposit will be added if enabled above." xml:space="preserve">
+    <value>السعر المتجاوز لا يشمل التأمين. سيتم إضافة التأمين إذا تم تفعيله أعلاه.</value>
+  </data>
+  <data name="Security Deposit:" xml:space="preserve">
+    <value>مبلغ التأمين:</value>
+  </data>
+  <data name="Send WhatsApp notifications to guest" xml:space="preserve">
+    <value>إرسال إشعارات واتساب للضيف</value>
+  </data>
+  <data name="Subtotal:" xml:space="preserve">
+    <value>الإجمالي الفرعي:</value>
+  </data>
+  <data name="Total Price:" xml:space="preserve">
+    <value>السعر الإجمالي:</value>
+  </data>
+  <data name="Uncheck to update booking without notifying the guest. Admin and chef will still be notified." xml:space="preserve">
+    <value>قم بإلغاء التحديد لتحديث الحجز دون إخطار الضيف. سيتم إخطار المسؤول والطاهي.</value>
+  </data>
+  <data name="Uncheck to waive the security deposit" xml:space="preserve">
+    <value>قم بإلغاء التحديد للإعفاء من مبلغ التأمين</value>
+  </data>
+  <data name="Update &amp; proceed to payment" xml:space="preserve">
+    <value>تحديث ومتابعة الدفع</value>
+  </data>
+  <data name="Update &amp; send payment link" xml:space="preserve">
+    <value>تحديث وإرسال رابط الدفع</value>
+  </data>
+  <data name="Using overridden price" xml:space="preserve">
+    <value>باستخدام السعر المتجاوز</value>
+  </data>
+  <data name="WAIVED" xml:space="preserve">
+    <value>معفى</value>
+  </data>
+  <data name="Warning:" xml:space="preserve">
+    <value>تحذير:</value>
+  </data>
+  <data name="Update &amp; proceed to payment" xml:space="preserve">
+    <value>[AR] Update &amp; proceed to payment</value>
+  </data>
+  <data name="Update &amp; send payment link" xml:space="preserve">
+    <value>[AR] Update &amp; send payment link</value>
+  </data>
+  <data name="Booking Mode" xml:space="preserve">
+    <value>نوع الحجز</value>
+  </data>
+  <data name="Full Day (Overnight)" xml:space="preserve">
+    <value>يوم كامل (إقامة ليلية)</value>
+  </data>
+  <data name="Evening Slot" xml:space="preserve">
+    <value>فترة مسائية</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="Select a chalet to see slot times" xml:space="preserve">
+    <value>اختر الشاليه لمشاهدة أوقات الفترة</value>
+  </data>
+  <data name="Phone Number" xml:space="preserve">
+    <value>رقم الهاتف</value>
+  </data>
+  <data name="Please enter a valid phone number." xml:space="preserve">
+    <value>يرجى إدخال رقم هاتف صحيح.</value>
+  </data>
+  <data name="Update &amp; proceed to payment" xml:space="preserve">
+    <value>تحديث والمتابعة للدفع</value>
+  </data>
+  <data name="Update &amp; send payment link" xml:space="preserve">
+    <value>تحديث وإرسال رابط الدفع</value>
+  </data>
+</root>

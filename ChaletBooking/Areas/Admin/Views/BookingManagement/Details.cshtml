@@ -1,0 +1,999 @@
+@model BookingDetailsVM
+
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+@using System.Globalization
+@using ChaletBooking.Core.Utilities
+
+@{
+    ViewData["Title"] = @Localizer["Booking Details"];
+    var isArabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var booking = Model.Booking;
+    var isEvening = booking.BookingMode == BookingMode.EveningSlot;
+    var payment = Model.Payment;
+    var mealSelection = Model.MealSelection;
+
+    // Price calculations
+    decimal discountPct = booking.Discount.GetValueOrDefault(0);
+    decimal totalPrice = booking.TotalPrice;
+    decimal securityDeposit = booking.SecurityDepositAmount;
+
+    decimal legacyDinnerTotal = booking.BookingDinnerOptions?
+        .Sum(o => o.DinnerOption.Price * o.PlateCount) ?? 0m;
+
+    decimal newMealTotal = 0m;
+    decimal newAddOnTotal = 0m;
+
+    if (mealSelection != null && mealSelection.DailySelections.Any())
+    {
+        foreach (var daily in mealSelection.DailySelections)
+        {
+            if (daily.SelectedBreakfastId.HasValue)
+            {
+                var breakfast = mealSelection.AvailableBreakfasts?.FirstOrDefault(b => b.Id == daily.SelectedBreakfastId.Value);
+                if (breakfast != null) newMealTotal += breakfast.Price;
+            }
+            if (daily.SelectedDinnerId.HasValue)
+            {
+                var dinner = mealSelection.AvailableDinners?.FirstOrDefault(d => d.Id == daily.SelectedDinnerId.Value);
+                if (dinner != null) newMealTotal += dinner.Price;
+            }
+            if (daily.SelectedAddOns != null)
+                newAddOnTotal += daily.SelectedAddOns.Where(a => a.Quantity > 0).Sum(a => a.Price * a.Quantity);
+        }
+    }
+
+    decimal totalFoodCost = legacyDinnerTotal + newMealTotal + newAddOnTotal;
+    decimal chaletAfterDiscount = totalPrice - securityDeposit - totalFoodCost;
+    decimal chaletPrice;
+    if (discountPct >= 100m)
+        chaletPrice = 0m;
+    else if (discountPct > 0)
+        chaletPrice = chaletAfterDiscount / (1 - (discountPct / 100m));
+    else
+        chaletPrice = chaletAfterDiscount;
+    decimal discountAmount = chaletPrice * (discountPct / 100m);
+
+    string paymentBadgeClass = payment?.PaymentStatus switch
+    {
+        "Success" or "Successful" => "bg-success",
+        "Initiated" or "Pending" => "bg-warning text-dark",
+        null => "bg-secondary",
+        _ => "bg-danger"
+    };
+
+    string bookingBadgeClass = booking.Status.ToString() switch
+    {
+        "Confirmed" => "bg-success",
+        "Pending" => "bg-warning text-dark",
+        "Cancelled" => "bg-danger",
+        "Completed" => "bg-primary",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="card shadow border-0 my-4">
+    <div class="card-header bg-secondary bg-gradient ml-0 py-3">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 px-1">
+            <h2 class="text-white mb-0">@Localizer["Booking"] #@booking.Id</h2>
+            <span class="badge @bookingBadgeClass fs-6 px-3 py-2">@booking.Status</span>
+        </div>
+    </div>
+
+    <div class="card-body p-4">
+        <div class="row g-4">
+
+            <!-- LEFT COLUMN -->
+            <div class="col-lg-8">
+
+                <!-- Booking Information -->
+                <div class="card border-0 mb-3">
+                    <div class="card-header d-flex align-items-center">
+                        <h6 class="mb-0">
+                            <i class="bi bi-calendar-check me-2" style="color:var(--admin-primary);"></i>
+                            @Localizer["Booking Information"]
+                        </h6>
+                    </div>
+                    <div class="card-body px-3 py-0">
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted small">@Localizer["Chalet"]</span>
+                            <span class="fw-medium">@((isArabic ? booking.Chalet.NameAr : booking.Chalet.Name))</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted small">@Localizer["Booking Type"]</span>
+                            <span class="fw-medium">
+                                @if (isEvening)
+                                { <span class="badge bg-primary">@Localizer["Evening Slot"]</span> }
+                                else
+                                { <span class="badge bg-secondary">@Localizer["Full Day"]</span> }
+                            </span>
+                        </div>
+                        @if (isEvening)
+                        {
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted small">@Localizer["Evening Slot Date"]</span>
+                                <span class="fw-medium">@booking.CheckInDate.ToString("MMMM dd, yyyy")</span>
+                            </div>
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted small">@Localizer["Evening Time"]</span>
+                                <span class="fw-medium" dir="ltr">@booking.CheckInDate.ToString("hh:mm tt") &ndash; @booking.CheckOutDate.ToString("hh:mm tt")</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted small">@Localizer["Check-in Date"]</span>
+                                <span class="fw-medium">@booking.CheckInDate.ToString("MMMM dd, yyyy")</span>
+                            </div>
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted small">@Localizer["Check-out Date"]</span>
+                                <span class="fw-medium">@booking.CheckOutDate.ToString("MMMM dd, yyyy")</span>
+                            </div>
+                        }
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted small">@Localizer["Number of Guests"]</span>
+                            <span class="fw-medium">@booking.NumberOfGuests</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted small">@Localizer["Number of Children"]</span>
+                            <span class="fw-medium">@(booking.NumberOfChildren?.ToString() ?? Localizer["No Children"].Value)</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted small">@Localizer["Created By"]</span>
+                            <span class="fw-medium">
+                                @if (booking.IsManual != false) { @Localizer["Admin"] }
+                                else { @($"{Localizer["Guest"].Value} — {booking.GuestName}") }
+                            </span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted small">@Localizer["Booking Source"]</span>
+                            <span class="fw-medium">@booking.BookingSource</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted small">@Localizer["Created On"]</span>
+                            <span class="fw-medium">@booking.CreatedAt.ToString("dddd, MMMM dd, yyyy, hh:mm tt")</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 @(booking.AdminNotes != null || booking.Status.ToString() == "Cancelled" ? "border-bottom" : "")">
+                            <span class="text-muted small">@Localizer["Updated On"]</span>
+                            <span class="fw-medium">@(booking.UpdatedAt?.ToString("dddd, MMMM dd, yyyy, hh:mm tt") ?? Localizer["No Updates"].Value)</span>
+                        </div>
+                        @if (booking.Status.ToString() == "Cancelled")
+                        {
+                            <div class="d-flex justify-content-between py-2 @(booking.AdminNotes != null ? "border-bottom" : "")">
+                                <span class="text-muted small">@Localizer["Cancellation Note"]</span>
+                                <span class="fw-medium text-danger">@(booking.Notes ?? Localizer["No note"].Value)</span>
+                            </div>
+                        }
+                        @if (booking.AdminNotes != null)
+                        {
+                            <div class="d-flex justify-content-between py-2">
+                                <span class="text-muted small">@Localizer["Admin Notes"]</span>
+                                <span class="fw-medium">@booking.AdminNotes</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Guest Information -->
+                <div class="card border-0 mb-3">
+                    <div class="card-header d-flex align-items-center">
+                        <h6 class="mb-0">
+                            <i class="bi bi-person me-2" style="color:var(--admin-primary);"></i>
+                            @Localizer["Guest Information"]
+                        </h6>
+                    </div>
+                    <div class="card-body px-3 py-0">
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted small">@Localizer["Name"]</span>
+                            <span class="fw-medium">@booking.GuestName</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted small">@Localizer["Email"]</span>
+                            <span class="fw-medium">@(booking.GuestEmail ?? Localizer["No Email"].Value)</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted small">@Localizer["Phone"]</span>
+                            <span class="fw-medium">@booking.GuestPhone</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted small">@Localizer["ID Number"]</span>
+                            <span class="fw-medium">@booking.IdNumber</span>
+                        </div>
+                        @if (booking.BankName != null && booking.BankAccountNumber != null)
+                        {
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted small">@Localizer["Bank Name"]</span>
+                                <span class="fw-medium">@booking.BankName</span>
+                            </div>
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted small">@Localizer["Bank Account Number"]</span>
+                                <span class="fw-medium">@booking.BankAccountNumber</span>
+                            </div>
+                        }
+                        <div class="py-2">
+                            <span class="text-muted small d-block mb-2">@Localizer["ID Image"]</span>
+                            @if (!string.IsNullOrEmpty(booking.IdImageUrl))
+                            {
+                                <a href="@booking.IdImageUrl" target="_blank" class="id-image-link">
+                                    <img src="@booking.IdImageUrl" alt="@Localizer["Guest ID Image"]" class="id-image img-thumbnail" />
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">@Localizer["Not Uploaded"]</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Meals & Add-ons -->
+                <div class="card border-0 mb-3">
+                    <div class="card-header d-flex align-items-center">
+                        <h6 class="mb-0">
+                            <i class="bi bi-egg-fried me-2" style="color:var(--admin-primary);"></i>
+                            @Localizer["Meals & Add-ons"]
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        @if (mealSelection != null && mealSelection.UseNewMealSystem && mealSelection.DailySelections.Any())
+                        {
+                            @foreach (var dailySelection in mealSelection.DailySelections.OrderBy(d => d.Date))
+                            {
+                                <div class="card bg-light border-0 mb-3">
+                                    <div class="card-header bg-light py-2 border-bottom">
+                                        <strong class="small">
+                                            <i class="bi bi-calendar-day me-1"></i>
+                                            @dailySelection.Date.ToString("yyyy-MM-dd — dddd")
+                                        </strong>
+                                    </div>
+                                    <div class="card-body py-2">
+                                        <div class="row">
+                                            <div class="col-md-6 mb-2">
+                                                <span class="text-muted small d-block">@Localizer["Breakfast"]</span>
+                                                @if (dailySelection.SelectedBreakfastId.HasValue)
+                                                {
+                                                    var bt = mealSelection.AvailableBreakfasts?.FirstOrDefault(b => b.Id == dailySelection.SelectedBreakfastId.Value);
+                                                    if (bt != null)
+                                                    {
+                                                        <span class="fw-medium">@(isArabic ? bt.NameAr : bt.Name)</span>
+                                                        <span class="badge bg-success ms-1">OMR @bt.Price.ToString("F3", CultureInfo.InvariantCulture)</span>
+                                                    }
+                                                    else { <span class="text-warning small">@Localizer["Not found"]</span> }
+                                                }
+                                                else { <span class="text-muted small">@Localizer["Not selected"]</span> }
+                                            </div>
+                                            <div class="col-md-6 mb-2">
+                                                <span class="text-muted small d-block">@Localizer["Dinner"]</span>
+                                                @if (dailySelection.SelectedDinnerId.HasValue)
+                                                {
+                                                    var dt = mealSelection.AvailableDinners?.FirstOrDefault(d => d.Id == dailySelection.SelectedDinnerId.Value);
+                                                    if (dt != null)
+                                                    {
+                                                        <span class="fw-medium">@(isArabic ? dt.NameAr : dt.Name)</span>
+                                                        <span class="badge bg-success ms-1">OMR @dt.Price.ToString("F3", CultureInfo.InvariantCulture)</span>
+                                                    }
+                                                    else { <span class="text-warning small">@Localizer["Not found"]</span> }
+                                                }
+                                                else { <span class="text-muted small">@Localizer["Not selected"]</span> }
+                                            </div>
+                                        </div>
+                                        @if (dailySelection.SelectedAddOns != null && dailySelection.SelectedAddOns.Any(a => a.Quantity > 0))
+                                        {
+                                            <div class="mt-2">
+                                                <span class="text-muted small">@Localizer["Add-ons"]</span>
+                                                <div class="table-responsive mt-1">
+                                                    <table class="table table-sm mb-0">
+                                                        <thead class="table-light">
+                                                            <tr>
+                                                                <th class="small">@Localizer["Name"]</th>
+                                                                <th class="small">@Localizer["Price"]</th>
+                                                                <th class="small">@Localizer["Qty"]</th>
+                                                                <th class="small">@Localizer["Total"]</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (var addOn in dailySelection.SelectedAddOns.Where(a => a.Quantity > 0))
+                                                            {
+                                                                <tr>
+                                                                    <td class="small">@(isArabic ? addOn.NameAr : addOn.Name)</td>
+                                                                    <td class="small">@addOn.Price.ToString("F3", CultureInfo.InvariantCulture)</td>
+                                                                    <td class="small">@addOn.Quantity</td>
+                                                                    <td class="small fw-medium">@((addOn.Price * addOn.Quantity).ToString("F3", CultureInfo.InvariantCulture))</td>
+                                                                </tr>
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="text-muted small mb-0">@Localizer["No meals selected."]</p>
+                        }
+                    </div>
+                </div>
+
+            </div><!-- /LEFT COLUMN -->
+
+            <!-- RIGHT SIDEBAR -->
+            <div class="col-lg-4">
+              <div style="position:sticky;top:80px;">
+
+                <!-- Price Summary -->
+                <div class="card border-0 mb-3">
+                    <div class="card-header d-flex align-items-center">
+                        <h6 class="mb-0">
+                            <i class="bi bi-receipt me-2" style="color:var(--admin-primary);"></i>
+                            @Localizer["Price Summary"]
+                        </h6>
+                    </div>
+                    <div class="card-body px-3 py-0">
+                        @if (booking.WasOverridden)
+                        {
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted small">@Localizer["Manual Price"]</span>
+                                <span class="fw-medium">OMR @booking.OverriddenBasePrice</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted small">@Localizer["Chalet Price"]</span>
+                                <span class="fw-medium">OMR @chaletPrice.ToString("F3", CultureInfo.InvariantCulture)</span>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(booking.CouponCode))
+                        {
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted small">@Localizer["Applied Coupon"]</span>
+                                <span class="fw-medium text-danger">@booking.CouponCode</span>
+                            </div>
+                        }
+                        @if (discountPct > 0)
+                        {
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted small">@Localizer["Discount"] (@discountPct%)</span>
+                                <span class="fw-medium text-danger">- OMR @discountAmount.ToString("F3", CultureInfo.InvariantCulture)</span>
+                            </div>
+                        }
+                        @if (legacyDinnerTotal > 0)
+                        {
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted small">@Localizer["Dinner"]</span>
+                                <span class="fw-medium">OMR @legacyDinnerTotal.ToString("F3", CultureInfo.InvariantCulture)</span>
+                            </div>
+                        }
+                        @if (newMealTotal > 0)
+                        {
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted small">@Localizer["Meals (Breakfast & Dinner)"]</span>
+                                <span class="fw-medium">OMR @newMealTotal.ToString("F3", CultureInfo.InvariantCulture)</span>
+                            </div>
+                        }
+                        @if (newAddOnTotal > 0)
+                        {
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted small">@Localizer["Add-ons"]</span>
+                                <span class="fw-medium">OMR @newAddOnTotal.ToString("F3", CultureInfo.InvariantCulture)</span>
+                            </div>
+                        }
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted small">@Localizer["Security Deposit"]</span>
+                            <span class="fw-medium">OMR @securityDeposit.ToString("F3", CultureInfo.InvariantCulture)</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-3">
+                            <span class="fw-bold fs-6">@Localizer["Total Price"]</span>
+                            <span class="fw-bold fs-6" style="color:var(--admin-primary);">OMR @totalPrice.ToString("F3", CultureInfo.InvariantCulture)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Information -->
+                <div class="card border-0 mb-3">
+                    <div class="card-header d-flex align-items-center">
+                        <h6 class="mb-0">
+                            <i class="bi bi-credit-card me-2" style="color:var(--admin-primary);"></i>
+                            @Localizer["Payment Information"]
+                        </h6>
+                    </div>
+                    <div class="card-body px-3 py-0">
+                        @{
+                            var pmBadgeClass = booking.PaymentMethod switch {
+                                PaymentMethod.CashOnArrival  => "badge-payment-cash",
+                                PaymentMethod.ManualTransfer => "badge-payment-transfer",
+                                _                            => "badge-payment-online"
+                            };
+                            var pmLabel = booking.PaymentMethod switch {
+                                PaymentMethod.CashOnArrival  => isArabic ? "نقدي عند الوصول" : "Cash on Arrival",
+                                PaymentMethod.ManualTransfer => isArabic ? "تحويل يدوي" : "Manual Transfer",
+                                _                            => isArabic ? "بوابة الدفع الإلكتروني" : "Online Gateway"
+                            };
+                        }
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                            <span class="text-muted small">@Localizer["Payment Method"]</span>
+                            <span class="badge @pmBadgeClass">@pmLabel</span>
+                        </div>
+
+                        @* ── Partial Payment Info ── *@
+                        @if (booking.IsPartialPayment)
+                        {
+                            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                <span class="text-muted small">@Localizer["Payment Type"]</span>
+                                <span class="badge bg-info text-dark">@Localizer["Partial Payment"]</span>
+                            </div>
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted small">@Localizer["Initial Payment"]</span>
+                                <span class="fw-semibold text-success">OMR @booking.InitialPaymentAmount.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                <span class="text-muted small">@Localizer["Remaining Balance"]</span>
+                                @if (booking.RemainingPaymentCollectedAt.HasValue)
+                                {
+                                    <span class="fw-semibold text-success">@Localizer["Collected"]</span>
+                                }
+                                else if (booking.RemainingBalance > 0)
+                                {
+                                    <span class="fw-semibold text-warning">OMR @booking.RemainingBalance.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)</span>
+                                }
+                                else
+                                {
+                                    <span class="fw-semibold text-success">@Localizer["Collected"]</span>
+                                }
+                            </div>
+                            @if (booking.RemainingBalance > 0 && !booking.RemainingPaymentCollectedAt.HasValue
+                                 && (booking.Status == BookingStatus.Confirmed || booking.Status == BookingStatus.Completed))
+                            {
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span class="text-muted small">@Localizer["Collect Remaining"]</span>
+                                    <button type="button" class="btn btn-sm btn-warning d-flex align-items-center gap-1"
+                                            onclick="markRemainingPaymentReceived(@booking.Id)">
+                                        <i class="bi bi-cash-coin"></i> @Localizer["Mark Remaining as Paid"]
+                                    </button>
+                                </div>
+                            }
+                            @if (booking.RemainingPaymentCollectedAt.HasValue)
+                            {
+                                <div class="d-flex justify-content-between py-2 border-bottom">
+                                    <span class="text-muted small">@Localizer["Remaining Collected"]</span>
+                                    <span class="text-muted small text-end">
+                                        @booking.RemainingPaymentCollectedBy<br />
+                                        @booking.RemainingPaymentCollectedAt.Value.ToString("MMM dd, yyyy HH:mm")
+                                    </span>
+                                </div>
+                            }
+                        }
+
+                        @* ── Cash on Arrival ── *@
+                        @if (booking.PaymentMethod == PaymentMethod.CashOnArrival)
+                        {
+                            @if (booking.TotalPaid == 0)
+                            {
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span class="text-muted small">@Localizer["Cash Payment"]</span>
+                                    <button type="button" class="btn btn-sm btn-success d-flex align-items-center gap-1"
+                                            onclick="markCashPaymentReceived(@booking.Id)">
+                                        <i class="bi bi-cash-stack"></i> @Localizer["Mark as Paid"]
+                                    </button>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span class="text-muted small">@Localizer["Cash Payment"]</span>
+                                    <span class="badge bg-success d-flex align-items-center gap-1">
+                                        <i class="bi bi-check-circle"></i>
+                                        @Localizer["Paid"]
+                                        @if (booking.PaymentDate != default(DateTime))
+                                        {
+                                            <text>&nbsp;&mdash; @booking.PaymentDate.ToString("MMM dd, yyyy")</text>
+                                        }
+                                    </span>
+                                </div>
+                            }
+                        }
+
+                        @* ── Manual Transfer: Receipt + Approve / Reject ── *@
+                        @if (booking.PaymentMethod == PaymentMethod.ManualTransfer)
+                        {
+                            @if (!string.IsNullOrEmpty(booking.PaymentReceiptUrl))
+                            {
+                                <div class="py-2 border-bottom">
+                                    <p class="text-muted small fw-semibold mb-2">@Localizer["Payment Receipt"]</p>
+                                    <a href="@booking.PaymentReceiptUrl" target="_blank" class="d-inline-block">
+                                        <img src="@booking.PaymentReceiptUrl" alt="Payment Receipt"
+                                             class="receipt-image-thumb" />
+                                    </a>
+                                </div>
+                                @if (booking.Status == BookingStatus.AwaitingPaymentVerification)
+                                {
+                                    <div class="d-flex gap-2 py-2 border-bottom">
+                                        <button type="button"
+                                                class="btn btn-sm btn-success flex-fill d-flex align-items-center justify-content-center gap-1"
+                                                onclick="approveReceipt(@booking.Id)">
+                                            <i class="bi bi-check-circle"></i> @Localizer["Approve"]
+                                        </button>
+                                        <button type="button"
+                                                class="btn btn-sm btn-danger flex-fill d-flex align-items-center justify-content-center gap-1"
+                                                onclick="rejectReceipt(@booking.Id)">
+                                            <i class="bi bi-x-circle"></i> @Localizer["Reject"]
+                                        </button>
+                                    </div>
+                                }
+                                else if (booking.PaymentVerifiedAt.HasValue)
+                                {
+                                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                        <span class="text-muted small">@Localizer["Verified By"]</span>
+                                        <span class="fw-medium small text-end">
+                                            @booking.PaymentVerifiedBy<br />
+                                            <span class="text-muted">@booking.PaymentVerifiedAt.Value.ToString("MMM dd, yyyy HH:mm")</span>
+                                        </span>
+                                    </div>
+                                }
+                                else if (!string.IsNullOrEmpty(booking.PaymentRejectionReason))
+                                {
+                                    <div class="py-2 border-bottom">
+                                        <span class="text-muted small d-block mb-1">@Localizer["Rejection Reason"]</span>
+                                        <span class="text-danger small">@booking.PaymentRejectionReason</span>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span class="text-muted small">@Localizer["Receipt"]</span>
+                                    <span class="badge bg-secondary">@Localizer["Not yet uploaded"]</span>
+                                </div>
+                            }
+                        }
+
+                        @if (payment != null)
+                        {
+                            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                <span class="text-muted small">@Localizer["Status"]</span>
+                                <span class="badge @paymentBadgeClass">@payment.PaymentStatus</span>
+                            </div>
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted small">@Localizer["Amount"]</span>
+                                <span class="fw-medium">OMR @payment.Amount.ToString("F3", CultureInfo.InvariantCulture)</span>
+                            </div>
+                            @if (!string.IsNullOrEmpty(payment.PaymentMode))
+                            {
+                                <div class="d-flex justify-content-between py-2 border-bottom">
+                                    <span class="text-muted small">@Localizer["Payment Method"]</span>
+                                    <span class="fw-medium">@payment.PaymentMode</span>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(payment.CardName))
+                            {
+                                <div class="d-flex justify-content-between py-2 border-bottom">
+                                    <span class="text-muted small">@Localizer["Card Name"]</span>
+                                    <span class="fw-medium">@payment.CardName</span>
+                                </div>
+                            }
+                            @if (payment.TransactionDate.HasValue)
+                            {
+                                <div class="d-flex justify-content-between py-2 border-bottom">
+                                    <span class="text-muted small">@Localizer["Transaction Date"]</span>
+                                    <span class="fw-medium">@payment.TransactionDate.Value.ToString("MMM dd, yyyy HH:mm")</span>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(payment.BankRefNo))
+                            {
+                                <div class="d-flex justify-content-between py-2 border-bottom">
+                                    <span class="text-muted small">@Localizer["Bank Ref No"]</span>
+                                    <span class="fw-medium font-monospace small">@payment.BankRefNo</span>
+                                </div>
+                            }
+                            <div class="d-flex justify-content-between py-2 @(!string.IsNullOrEmpty(payment.SipgTrackingId) || payment.RefundStatus != null ? "border-bottom" : "")">
+                                <span class="text-muted small">@Localizer["Order ID"]</span>
+                                <span class="fw-medium font-monospace small">@payment.SipgOrderId</span>
+                            </div>
+                            @if (!string.IsNullOrEmpty(payment.SipgTrackingId))
+                            {
+                                <div class="d-flex justify-content-between py-2 @(payment.RefundStatus != null ? "border-bottom" : "")">
+                                    <span class="text-muted small">@Localizer["Tracking ID"]</span>
+                                    <span class="fw-medium font-monospace small">@payment.SipgTrackingId</span>
+                                </div>
+                            }
+                            @if (payment.RefundStatus != null)
+                            {
+                                <div class="mt-2 pt-2">
+                                    <p class="text-muted small fw-semibold mb-1">@Localizer["Refund Details"]</p>
+                                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                        <span class="text-muted small">@Localizer["Refund Status"]</span>
+                                        <span class="badge bg-info">@payment.RefundStatus</span>
+                                    </div>
+                                    @if (payment.RefundAmount.HasValue)
+                                    {
+                                        <div class="d-flex justify-content-between py-2 border-bottom">
+                                            <span class="text-muted small">@Localizer["Refund Amount"]</span>
+                                            <span class="fw-medium">OMR @payment.RefundAmount.Value.ToString("F3", CultureInfo.InvariantCulture)</span>
+                                        </div>
+                                    }
+                                    @if (payment.RefundDate.HasValue)
+                                    {
+                                        <div class="d-flex justify-content-between py-2 border-bottom">
+                                            <span class="text-muted small">@Localizer["Refund Date"]</span>
+                                            <span class="fw-medium">@payment.RefundDate.Value.ToString("MMM dd, yyyy")</span>
+                                        </div>
+                                    }
+                                    @if (!string.IsNullOrEmpty(payment.RefundReason))
+                                    {
+                                        <div class="d-flex justify-content-between py-2 border-bottom">
+                                            <span class="text-muted small">@Localizer["Refund Reason"]</span>
+                                            <span class="fw-medium">@payment.RefundReason</span>
+                                        </div>
+                                    }
+                                    @if (!string.IsNullOrEmpty(payment.RefundReferenceNo))
+                                    {
+                                        <div class="d-flex justify-content-between py-2">
+                                            <span class="text-muted small">@Localizer["Refund Reference"]</span>
+                                            <span class="fw-medium font-monospace small">@payment.RefundReferenceNo</span>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <!-- add bottom padding when no refund section -->
+                                <div class="pb-2"></div>
+                            }
+                        }
+                        else if (booking.PaymentMethod == PaymentMethod.OnlineGateway)
+                        {
+                            <p class="text-muted small py-3 mb-0">
+                                <i class="bi bi-info-circle me-1"></i>@Localizer["No payment record found."]
+                            </p>
+                        }
+                    </div>
+                </div>
+
+              </div><!-- /sticky wrapper -->
+            </div><!-- /RIGHT SIDEBAR -->
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex flex-wrap gap-2 mt-2 pt-3 border-top">
+            <a asp-action="Index" class="btn btn-outline-secondary d-flex align-items-center gap-2">
+                <i class="bi bi-arrow-left-circle"></i> @Localizer["Back to List"]
+            </a>
+
+            @if (booking.Status.ToString() != "Completed")
+            {
+                <a asp-area="Admin" asp-action="ModifyBooking"
+                   asp-controller="BookingManagement" asp-route-bookingId="@booking.Id"
+                   class="btn btn-outline-primary d-flex align-items-center gap-2">
+                    <i class="bi bi-pencil-square"></i> @Localizer["Modify Booking"]
+                </a>
+            }
+
+            @if (!string.IsNullOrEmpty(booking.GuestPhone) &&
+            (booking.Status.ToString() == "Confirmed" || booking.Status.ToString() == "Pending"))
+            {
+                <form id="resendWhatsAppForm" asp-area="Admin" asp-action="ResendWhatsAppConfirmation"
+                      asp-controller="BookingManagement" asp-route-bookingId="@booking.Id"
+                      method="post">
+                    <input type="hidden" name="bookingId" value="@booking.Id" />
+                    <button type="button" id="resendWhatsAppButton" class="btn btn-outline-success d-flex align-items-center gap-2">
+                        <i class="bi bi-whatsapp"></i> @Localizer["Send WhatsApp Confirmation"]
+                    </button>
+                    @Html.AntiForgeryToken()
+                </form>
+            }
+
+            @if (booking.Status.ToString() == "Pending")
+            {
+                <form id="confirmBookingForm" asp-area="Admin" asp-action="ConfirmBooking"
+                      asp-controller="BookingManagement" asp-route-bookingId="@booking.Id"
+                      method="post">
+                    <input type="hidden" name="bookingId" value="@booking.Id" />
+                    <button type="button" id="confirmButton" class="btn btn-primary d-flex align-items-center gap-2">
+                        <i class="bi bi-check2-circle"></i> @Localizer["Confirm Booking"]
+                    </button>
+                    @Html.AntiForgeryToken()
+                </form>
+            }
+
+            @if (booking.Status.ToString() != "Cancelled" && booking.Status.ToString() != "Completed")
+            {
+                <form id="cancelBookingForm" asp-area="Admin" asp-action="CancelBooking"
+                      asp-controller="BookingManagement" asp-route-bookingId="@booking.Id"
+                      method="post">
+                    <input type="hidden" name="bookingId" value="@booking.Id" />
+                    <button type="button" id="cancelButton" class="btn btn-danger d-flex align-items-center gap-2">
+                        <i class="bi bi-x-circle"></i> @Localizer["Cancel Booking"]
+                    </button>
+                    @Html.AntiForgeryToken()
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+<div style="display:none;">
+    <form id="markCashPaidForm"
+          asp-area="Admin" asp-action="MarkCashPaymentReceived" asp-controller="BookingManagement" method="post">
+        <input type="hidden" name="bookingId" value="@booking.Id" />
+        @Html.AntiForgeryToken()
+    </form>
+    <form id="verifyReceiptForm"
+          asp-area="Admin" asp-action="VerifyPaymentReceipt" asp-controller="BookingManagement" method="post">
+        <input type="hidden" name="bookingId" value="@booking.Id" />
+        <input type="hidden" name="approved" id="receiptApproved" value="true" />
+        <input type="hidden" name="rejectionReason" id="rejectionReasonInput" value="" />
+        @Html.AntiForgeryToken()
+    </form>
+</div>
+
+<!-- Activity Log -->
+@if (Model.AuditLogs.Any())
+{
+    <div class="card border-0 mt-3">
+        <div class="card-header d-flex align-items-center">
+            <h6 class="mb-0"><i class="bi bi-clock-history me-2" style="color:var(--admin-primary);"></i> @Localizer["Activity Log"]</h6>
+        </div>
+        <div class="card-body p-0">
+            <ul class="list-group list-group-flush">
+                @foreach (var log in Model.AuditLogs)
+                {
+                    var omanTime = TimeZoneInfo.ConvertTimeFromUtc(log.PerformedAt, TimeZoneInfo.FindSystemTimeZoneById("Asia/Muscat"));
+                    <li class="list-group-item d-flex justify-content-between align-items-start px-3 py-2">
+                        <div>
+                            <strong class="text-primary">@log.PerformedBy</strong>
+                            <span class="text-muted mx-1">&mdash;</span>
+                            <span>@log.Description</span>
+                        </div>
+                        <small class="text-muted text-nowrap ms-3">@omanTime.ToString("dd MMM yyyy hh:mm tt")</small>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+}
+
+<style>
+    .id-image {
+        max-width: 200px;
+        max-height: 150px;
+        object-fit: contain;
+        transition: transform 0.2s;
+        border: 1px solid #dee2e6;
+    }
+    .id-image-link:hover .id-image {
+        transform: scale(1.05);
+    }
+</style>
+
+<script>
+    document.getElementById('confirmButton')?.addEventListener('click', function (event) {
+        event.preventDefault();
+        Swal.fire({
+            title: '@Localizer["Confirm Booking?"]',
+            text: '@Localizer["Are you sure you want to confirm this booking?"]',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#28a745',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: '@Localizer["Yes, confirm!"]'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('confirmBookingForm').submit();
+            }
+        });
+    });
+
+    document.getElementById('cancelButton')?.addEventListener('click', function (event) {
+        event.preventDefault();
+        Swal.fire({
+            title: '@Localizer["Are you sure?"]',
+            text: '@Localizer["You will not be able to revert this!"]',
+            icon: 'warning',
+            input: 'textarea',
+            inputPlaceholder: '@Localizer["Cancellation reason (optional)"]',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: '@Localizer["Yes, cancel it!"]'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const button = this;
+                const originalText = button.innerHTML;
+                button.disabled = true;
+                button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>@Localizer["Cancelling..."]';
+
+                const form = document.getElementById('cancelBookingForm');
+                const formData = new FormData(form);
+                if (result.value) formData.append('cancellationReason', result.value);
+
+                fetch(form.action, { method: 'POST', body: formData })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            showToast('success', data.message);
+                            setTimeout(() => window.location.href = '@Url.Action("Index", "BookingManagement", new { area = "Admin" })', 1500);
+                        } else {
+                            showToast('error', data.message);
+                            button.disabled = false;
+                            button.innerHTML = originalText;
+                        }
+                    })
+                    .catch(() => {
+                        showToast('error', '@Localizer["An error occurred. Please try again."]');
+                        button.disabled = false;
+                        button.innerHTML = originalText;
+                    });
+            }
+        });
+    });
+
+    document.getElementById('resendWhatsAppButton')?.addEventListener('click', function (event) {
+        event.preventDefault();
+        Swal.fire({
+            title: '@Localizer["Send WhatsApp Confirmation?"]',
+            text: '@Localizer["This will send a confirmation message to the guest"]',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#25D366',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: '@Localizer["Yes, send it!"]',
+            cancelButtonText: '@Localizer["Cancel"]'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const button = this;
+                const originalText = button.innerHTML;
+                button.disabled = true;
+                button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>@Localizer["Sending..."]';
+
+                const form = document.getElementById('resendWhatsAppForm');
+                const formData = new FormData(form);
+
+                fetch(form.action, { method: 'POST', body: formData })
+                    .then(response => response.json())
+                    .then(data => {
+                        showToast(data.success ? 'success' : 'error', data.message);
+                        button.disabled = false;
+                        button.innerHTML = originalText;
+                    })
+                    .catch(() => {
+                        showToast('error', '@Localizer["An error occurred. Please try again."]');
+                        button.disabled = false;
+                        button.innerHTML = originalText;
+                    });
+            }
+        });
+    });
+
+    function markCashPaymentReceived(bookingId) {
+        Swal.fire({
+            title: '@Localizer["Mark as Paid?"]',
+            text: '@Localizer["Confirm that cash payment has been received from the guest."]',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#28a745',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: '@Localizer["Yes, mark as paid!"]',
+            cancelButtonText: '@Localizer["Cancel"]'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const form = document.getElementById('markCashPaidForm');
+                const formData = new FormData(form);
+                fetch(form.action, { method: 'POST', body: formData })
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success) {
+                            showToast('success', data.message);
+                            setTimeout(() => location.reload(), 1500);
+                        } else {
+                            showToast('error', data.message);
+                        }
+                    })
+                    .catch(() => showToast('error', '@Localizer["An error occurred. Please try again."]'));
+            }
+        });
+    }
+
+    function markRemainingPaymentReceived(bookingId) {
+        Swal.fire({
+            title: '@Localizer["Mark Remaining as Paid?"]',
+            text: '@Localizer["Confirm that the remaining balance has been collected from the guest."]',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#f59e0b',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: '@Localizer["Yes, collected!"]',
+            cancelButtonText: '@Localizer["Cancel"]'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: '/Admin/BookingManagement/MarkRemainingPaymentReceived',
+                    type: 'POST',
+                    data: { bookingId: bookingId, __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').first().val() },
+                    success: function (data) {
+                        if (data.success) { showToast('success', data.message); setTimeout(() => location.reload(), 1500); }
+                        else { showToast('error', data.message); }
+                    }
+                });
+            }
+        });
+    }
+
+    function approveReceipt(bookingId) {
+        Swal.fire({
+            title: '@Localizer["Approve Receipt?"]',
+            text: '@Localizer["This will confirm the booking and notify the guest via WhatsApp."]',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#28a745',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: '@Localizer["Yes, approve!"]',
+            cancelButtonText: '@Localizer["Cancel"]'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const form = document.getElementById('verifyReceiptForm');
+                document.getElementById('receiptApproved').value = 'true';
+                document.getElementById('rejectionReasonInput').value = '';
+                const formData = new FormData(form);
+                fetch(form.action, { method: 'POST', body: formData })
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success) {
+                            showToast('success', data.message);
+                            setTimeout(() => location.reload(), 1500);
+                        } else {
+                            showToast('error', data.message);
+                        }
+                    })
+                    .catch(() => showToast('error', '@Localizer["An error occurred. Please try again."]'));
+            }
+        });
+    }
+
+    function rejectReceipt(bookingId) {
+        Swal.fire({
+            title: '@Localizer["Reject Receipt?"]',
+            text: '@Localizer["The guest will be notified with the rejection reason."]',
+            icon: 'warning',
+            input: 'textarea',
+            inputPlaceholder: '@Localizer["Rejection reason (required)"]',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: '@Localizer["Yes, reject!"]',
+            cancelButtonText: '@Localizer["Cancel"]',
+            preConfirm: (reason) => {
+                if (!reason || reason.trim() === '') {
+                    Swal.showValidationMessage('@Localizer["Please enter a rejection reason"]');
+                    return false;
+                }
+                return reason.trim();
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const form = document.getElementById('verifyReceiptForm');
+                document.getElementById('receiptApproved').value = 'false';
+                document.getElementById('rejectionReasonInput').value = result.value;
+                const formData = new FormData(form);
+                fetch(form.action, { method: 'POST', body: formData })
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success) {
+                            showToast('success', data.message);
+                            setTimeout(() => location.reload(), 1500);
+                        } else {
+                            showToast('error', data.message);
+                        }
+                    })
+                    .catch(() => showToast('error', '@Localizer["An error occurred. Please try again."]'));
+            }
+        });
+    }
+
+    function showToast(type, message) {
+        if (type === 'success') toastr.success(message);
+        else if (type === 'error') toastr.error(message);
+        else toastr.info(message);
+    }
+</script>

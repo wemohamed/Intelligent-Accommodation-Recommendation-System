@@ -1,0 +1,71 @@
+﻿@model ChaletMealConfigVM
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = Model.ChaletMealConfig.Id != 0 ? Localizer["Update Chalet Meal Configuration"] : Localizer["Create Chalet Meal Configuration"];
+}
+
+<div class="card shadow border-0 my-4">
+    <div class="card-header bg-secondary bg-gradient ml-0 py-3">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="text-white py-2">@(Model.ChaletMealConfig.Id != 0 ? Localizer["Update"] : Localizer["Create"]) @Localizer["Chalet Meal Configuration"]</h2>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-4">
+        <form method="post" class="row">
+            <input asp-for="ChaletMealConfig.Id" hidden />
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="border p-3">
+                        <!-- Chalet Selection -->
+                        <div class="form-floating py-2">
+                            <select asp-for="ChaletMealConfig.ChaletId" asp-items="@Model.ChaletList" class="form-select border-0 shadow">
+                                <option disabled selected>@Localizer["Select Chalet"]</option>
+                            </select>
+                            <label asp-for="ChaletMealConfig.ChaletId" class="ms-2">@Localizer["Chalet"]</label>
+                            <span asp-validation-for="ChaletMealConfig.ChaletId" class="text-danger"></span>
+                        </div>
+
+                        <!-- Meal Type Selection -->
+                        <div class="form-floating py-2">
+                            <select asp-for="ChaletMealConfig.MealTypeId" asp-items="@Model.MealTypeList" class="form-select border-0 shadow">
+                                <option disabled selected>@Localizer["Select Meal Type"]</option>
+                            </select>
+                            <label asp-for="ChaletMealConfig.MealTypeId" class="ms-2">@Localizer["Meal Type"]</label>
+                            <span asp-validation-for="ChaletMealConfig.MealTypeId" class="text-danger"></span>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="py-2">
+                            <div class="form-check form-switch mt-3">
+                                <input asp-for="ChaletMealConfig.IsActive" class="form-check-input" type="checkbox" />
+                                <label asp-for="ChaletMealConfig.IsActive" class="form-check-label">@Localizer["Is Active"]</label>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="row pt-3">
+                            <div class="col-6 col-md-3">
+                                <button type="submit" class="btn btn-primary form-control">
+                                    @(Model.ChaletMealConfig.Id != 0 ? Localizer["Update"] : Localizer["Create"])
+                                </button>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <a asp-controller="ChaletMealConfig" asp-action="Index" class="btn btn-secondary border form-control">
+                                    @Localizer["Back to List"]
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

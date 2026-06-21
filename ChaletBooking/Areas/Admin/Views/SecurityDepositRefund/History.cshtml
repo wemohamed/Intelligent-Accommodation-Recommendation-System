@@ -1,0 +1,473 @@
+@model SecurityDepositRefundHistoryVM
+@using ChaletBooking.Core.Utilities
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+@using System.Globalization
+
+@{
+    ViewData["Title"] = Localizer["Security Deposit Refund History"];
+    var isArabic = CultureInfo.CurrentCulture.Name.StartsWith("ar");
+}
+
+<div class="container-fluid pt-4 px-4">
+    <div class="bg-light rounded h-100 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0">
+                <i class="fa fa-history me-2"></i>@Localizer["Security Deposit Refund History"]
+            </h2>
+            <a asp-action="Index" class="btn btn-outline-primary">
+                <i class="fa fa-list me-1"></i> @Localizer["Pending Refunds"]
+            </a>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <!-- Filter Form -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <i class="fa fa-filter me-2"></i>@Localizer["Filters"]
+            </div>
+            <div class="card-body">
+                <form method="get" asp-action="History" class="row g-3">
+                    <div class="col-md-3">
+                        <label for="startDate" class="form-label">@Localizer["Start Date"]</label>
+                        <input type="date" class="form-control" id="startDate" name="startDate"
+                               value="@(Model.StartDate?.ToString("yyyy-MM-dd"))">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="endDate" class="form-label">@Localizer["End Date"]</label>
+                        <input type="date" class="form-control" id="endDate" name="endDate"
+                               value="@(Model.EndDate?.ToString("yyyy-MM-dd"))">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="status" class="form-label">@Localizer["Status"]</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="">@Localizer["All Statuses"]</option>
+                            <option value="@((int)RefundStatus.Refunded)" selected="@(Model.Status == RefundStatus.Refunded)">@Localizer["Refunded"]</option>
+                            <option value="@((int)RefundStatus.PartiallyRefunded)" selected="@(Model.Status == RefundStatus.PartiallyRefunded)">@Localizer["Partially Refunded"]</option>
+                            <option value="@((int)RefundStatus.Withheld)" selected="@(Model.Status == RefundStatus.Withheld)">@Localizer["Withheld"]</option>
+                            <option value="@((int)RefundStatus.Failed)" selected="@(Model.Status == RefundStatus.Failed)">@Localizer["Failed"]</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="searchTerm" class="form-label">@Localizer["Search"]</label>
+                        <input type="text" class="form-control" id="searchTerm" name="searchTerm"
+                               placeholder="@Localizer["Guest name, phone, booking ID"]..." value="@Model.SearchTerm">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa fa-search me-1"></i> @Localizer["Apply Filters"]
+                        </button>
+                        <a href="@Url.Action("History")" class="btn btn-outline-secondary">
+                            <i class="fa fa-times me-1"></i> @Localizer["Clear"]
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        @if (Model.RefundedDeposits != null && Model.RefundedDeposits.Any())
+        {
+            var totalRefunded = Model.RefundedDeposits.Where(d => d.Status == RefundStatus.Refunded || d.Status == RefundStatus.PartiallyRefunded).Sum(d => d.RefundedAmount ?? 0);
+            var totalWithheld = Model.RefundedDeposits.Where(d => d.Status == RefundStatus.Withheld).Sum(d => d.Amount);
+            var totalFailed = Model.RefundedDeposits.Count(d => d.Status == RefundStatus.Failed);
+
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card border-success">
+                        <div class="card-body text-center">
+                            <i class="fa fa-check-circle fa-2x text-success mb-2"></i>
+                            <h5 class="card-title">@Localizer["Total Refunded"]</h5>
+                            <h3 class="text-success mb-0">@totalRefunded.ToString("F3") OMR</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-danger">
+                        <div class="card-body text-center">
+                            <i class="fa fa-ban fa-2x text-danger mb-2"></i>
+                            <h5 class="card-title">@Localizer["Total Withheld"]</h5>
+                            <h3 class="text-danger mb-0">@totalWithheld.ToString("F3") OMR</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-warning">
+                        <div class="card-body text-center">
+                            <i class="fa fa-exclamation-triangle fa-2x text-warning mb-2"></i>
+                            <h5 class="card-title">@Localizer["Failed Attempts"]</h5>
+                            <h3 class="text-warning mb-0">@totalFailed</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Results Table -->
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>@Localizer["ID"]</th>
+                        <th>@Localizer["Chalet"]</th>
+                        <th>@Localizer["Guest"]</th>
+                        <th>@Localizer["Deposit"]</th>
+                        <th>@Localizer["Refunded"]</th>
+                        <th>@Localizer["Status"]</th>
+                        <th>@Localizer["Date"]</th>
+                        <th>@Localizer["Details"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.RefundedDeposits != null && Model.RefundedDeposits.Any())
+                    {
+                        foreach (var item in Model.RefundedDeposits)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>#@item.BookingId</strong>
+                                </td>
+                                <td>@(isArabic && !string.IsNullOrEmpty(item.Booking?.Chalet?.NameAr) ? item.Booking.Chalet.NameAr : item.Booking?.Chalet?.Name)</td>
+                                <td>
+                                    <div>@item.Booking?.GuestName</div>
+                                    <small class="text-muted">@item.Booking?.GuestPhone</small>
+                                </td>
+                                <td>
+                                    <strong>@item.Amount.ToString("F3") OMR</strong>
+                                </td>
+                                <td>
+                                    @if (item.RefundedAmount.HasValue && item.RefundedAmount > 0)
+                                    {
+                                        <span class="text-success fw-bold">@item.RefundedAmount.Value.ToString("F3") OMR</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @switch (item.Status)
+                                    {
+                                        case RefundStatus.Refunded:
+                                            <span class="badge bg-success">
+                                                <i class="fa fa-check-circle me-1"></i>@Localizer["Refunded"]
+                                            </span>
+                                            break;
+                                        case RefundStatus.PartiallyRefunded:
+                                            <span class="badge bg-info">
+                                                <i class="fa fa-info-circle me-1"></i>@Localizer["Partially Refunded"]
+                                            </span>
+                                            break;
+                                        case RefundStatus.Withheld:
+                                            <span class="badge bg-danger">
+                                                <i class="fa fa-ban me-1"></i>@Localizer["Withheld"]
+                                            </span>
+                                            break;
+                                        case RefundStatus.Failed:
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="fa fa-exclamation-triangle me-1"></i>@Localizer["Failed"]
+                                            </span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-secondary">@Localizer[item.Status.ToString()]</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    <div>@(item.RefundedAt?.ToString("dd MMM yyyy"))</div>
+                                    <small class="text-muted">@(item.RefundedAt?.ToString("hh:mm tt"))</small>
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-outline-info" 
+                                            onclick="showDetailsModal(@item.Id, '@item.BookingId', '@item.Status')">
+                                        <i class="fa fa-eye me-1"></i>@Localizer["View"]
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-5">
+                                <i class="fa fa-inbox fa-3x text-muted mb-3 d-block"></i>
+                                <h5 class="text-muted">@Localizer["No refund history found"]</h5>
+                                <p class="text-muted">@Localizer["Try adjusting your filters"]</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        @if (Model.TotalPages > 1)
+        {
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center mt-4">
+                    <!-- Previous Page -->
+                    <li class="page-item @(Model.CurrentPage == 1 ? "disabled" : "")">
+                        <a class="page-link" href="@Url.Action("History", new {
+                            startDate = Model.StartDate?.ToString("yyyy-MM-dd"),
+                            endDate = Model.EndDate?.ToString("yyyy-MM-dd"),
+                            status = Model.Status,
+                            searchTerm = Model.SearchTerm,
+                            pageNumber = Model.CurrentPage - 1,
+                            pageSize = Model.PageSize
+                        })">
+                            <i class="fa fa-chevron-left"></i>
+                        </a>
+                    </li>
+
+                    <!-- Page Numbers -->
+                    @{
+                        int startPage = Math.Max(1, Model.CurrentPage - 2);
+                        int endPage = Math.Min(startPage + 4, Model.TotalPages);
+
+                        if (endPage - startPage < 4 && startPage > 1)
+                        {
+                            startPage = Math.Max(1, endPage - 4);
+                        }
+                    }
+
+                    @for (int i = startPage; i <= endPage; i++)
+                    {
+                        <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                            <a class="page-link" href="@Url.Action("History", new {
+                                startDate = Model.StartDate?.ToString("yyyy-MM-dd"),
+                                endDate = Model.EndDate?.ToString("yyyy-MM-dd"),
+                                status = Model.Status,
+                                searchTerm = Model.SearchTerm,
+                                pageNumber = i,
+                                pageSize = Model.PageSize
+                            })">
+                                @i
+                            </a>
+                        </li>
+                    }
+
+                    <!-- Next Page -->
+                    <li class="page-item @(Model.CurrentPage == Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link" href="@Url.Action("History", new {
+                            startDate = Model.StartDate?.ToString("yyyy-MM-dd"),
+                            endDate = Model.EndDate?.ToString("yyyy-MM-dd"),
+                            status = Model.Status,
+                            searchTerm = Model.SearchTerm,
+                            pageNumber = Model.CurrentPage + 1,
+                            pageSize = Model.PageSize
+                        })">
+                            <i class="fa fa-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="text-center text-muted mt-3">
+                @Localizer["Showing"] <strong>@((Model.CurrentPage - 1) * Model.PageSize + 1)</strong> 
+                @Localizer["to"] <strong>@(Math.Min(Model.CurrentPage * Model.PageSize, Model.TotalItems))</strong> 
+                @Localizer["of"] <strong>@Model.TotalItems</strong> @Localizer["items"]
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Details Modal -->
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title" id="detailsModalLabel">
+                    <i class="fa fa-file-invoice me-2"></i>@Localizer["Refund Details"]
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="modalBodyContent">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">@Localizer["Loading"]...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fa fa-times me-1"></i>@Localizer["Close"]
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function showDetailsModal(depositId, bookingId, status) {
+            // Show modal with loading state
+            const modal = new bootstrap.Modal(document.getElementById('detailsModal'));
+            modal.show();
+
+            // Fetch details via AJAX
+            $.ajax({
+                url: `/Admin/SecurityDepositRefund/GetRefundHistoryDetails/${depositId}`,
+                type: 'GET',
+                success: function(data) {
+                    renderDetails(data);
+                },
+                error: function() {
+                    $('#modalBodyContent').html(`
+                        <div class="alert alert-danger">
+                            <i class="fa fa-exclamation-circle me-2"></i>
+                            @Localizer["Error loading details. Please try again."]
+                        </div>
+                    `);
+                }
+            });
+        }
+
+        function renderDetails(data) {
+            let statusBadge = '';
+            switch(data.status) {
+                case 'Refunded':
+                    statusBadge = '<span class="badge bg-success"><i class="fa fa-check-circle me-1"></i>@Localizer["Refunded"]</span>';
+                    break;
+                case 'PartiallyRefunded':
+                    statusBadge = '<span class="badge bg-info"><i class="fa fa-info-circle me-1"></i>@Localizer["Partially Refunded"]</span>';
+                    break;
+                case 'Withheld':
+                    statusBadge = '<span class="badge bg-danger"><i class="fa fa-ban me-1"></i>@Localizer["Withheld"]</span>';
+                    break;
+                case 'Failed':
+                    statusBadge = '<span class="badge bg-warning text-dark"><i class="fa fa-exclamation-triangle me-1"></i>@Localizer["Failed"]</span>';
+                    break;
+            }
+
+            let html = `
+                <div class="row g-3">
+                    <!-- Basic Info Card -->
+                    <div class="col-12">
+                        <div class="card border-primary">
+                            <div class="card-header bg-primary text-white fw-bold">
+                                <i class="fa fa-info-circle me-2"></i>@Localizer["Basic Information"]
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="text-muted small">@Localizer["Booking ID"]</label>
+                                        <div class="fw-bold">#${data.bookingId}</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="text-muted small">@Localizer["Status"]</label>
+                                        <div>${statusBadge}</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="text-muted small">@Localizer["Deposit Amount"]</label>
+                                        <div class="fw-bold">${parseFloat(data.depositAmount).toFixed(3)} OMR</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="text-muted small">@Localizer["Refunded Amount"]</label>
+                                        <div class="fw-bold text-success">${data.refundedAmount ? parseFloat(data.refundedAmount).toFixed(3) + ' OMR' : '-'}</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="text-muted small">@Localizer["Processed By"]</label>
+                                        <div>${data.processedBy || '-'}</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="text-muted small">@Localizer["Processed Date"]</label>
+                                        <div>${data.refundedAt || '-'}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${data.sipgRefundReferenceNo ? `
+                    <!-- SIPG Details Card -->
+                    <div class="col-12">
+                        <div class="card border-info">
+                            <div class="card-header bg-info text-white fw-bold">
+                                <i class="fa fa-credit-card me-2"></i>@Localizer["Payment Gateway Details"]
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-12 mb-3">
+                                        <label class="text-muted small">@Localizer["SIPG Refund Reference"]</label>
+                                        <div class="font-monospace">${data.sipgRefundReferenceNo}</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="text-muted small">@Localizer["SIPG Status"]</label>
+                                        <div>${data.sipgRefundStatus || '-'}</div>
+                                    </div>
+                                    ${data.sipgRefundReason ? `
+                                    <div class="col-md-12 mb-3">
+                                        <label class="text-muted small">@Localizer["SIPG Response"]</label>
+                                        <div class="alert alert-${data.status === 'Failed' ? 'danger' : 'info'} py-2 mb-0">
+                                            ${data.sipgRefundReason}
+                                        </div>
+                                    </div>
+                                    ` : ''}
+                                    ${data.sipgRefundErrorCode ? `
+                                    <div class="col-md-6 mb-3">
+                                        <label class="text-muted small">@Localizer["Error Code"]</label>
+                                        <div class="text-danger font-monospace">${data.sipgRefundErrorCode}</div>
+                                    </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    ` : ''}
+
+                    ${data.notes ? `
+                    <!-- Notes Card -->
+                    <div class="col-12">
+                        <div class="card border-warning">
+                            <div class="card-header bg-warning text-dark fw-bold">
+                                <i class="fa fa-sticky-note me-2"></i>@Localizer["Notes"]
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-0">${escapeHtml(data.notes)}</p>
+                            </div>
+                        </div>
+                    </div>
+                    ` : ''}
+
+                    ${data.receiptUrl ? `
+                    <!-- Receipt Card -->
+                    <div class="col-12">
+                        <div class="card border-success">
+                            <div class="card-header bg-success text-white fw-bold">
+                                <i class="fa fa-file-invoice me-2"></i>@Localizer["Receipt"]
+                            </div>
+                            <div class="card-body text-center">
+                                ${data.receiptUrl.endsWith('.pdf') ? 
+                                    `<a href="${data.receiptUrl}" target="_blank" class="btn btn-primary">
+                                        <i class="fa fa-file-pdf me-2"></i>@Localizer["View PDF Receipt"]
+                                    </a>` :
+                                    `<a href="${data.receiptUrl}" target="_blank" class="btn btn-primary">
+                                        <i class="fa fa-image me-2"></i>@Localizer["View Receipt Image"]
+                                    </a>`
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+
+            $('#modalBodyContent').html(html);
+        }
+
+        function escapeHtml(unsafe) {
+            return unsafe
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+}

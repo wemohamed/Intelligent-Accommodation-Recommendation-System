@@ -1,0 +1,65 @@
+@model IEnumerable<ChaletBooking.Core.Entities.WhatsAppTemplate>
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = Localizer["WhatsApp Message Templates"];
+}
+
+<!-- Page Header -->
+<div class="admin-page-header">
+    <div class="admin-page-header-left">
+        <h2 class="admin-page-title">@Localizer["WhatsApp Message Templates"]</h2>
+        <p class="admin-page-subtitle">@Localizer["Configure automated message templates for customer communication"]</p>
+    </div>
+</div>
+
+<!-- Table Card -->
+<div class="card border-0">
+    <div class="card-header d-flex align-items-center">
+        <h6>
+            <i class="bi bi-whatsapp me-2" style="color:#25D366;"></i>
+            @Localizer["Message Templates"]
+        </h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 5%">#</th>
+                        <th style="width: 20%">@Localizer["Template Key"]</th>
+                        <th style="width: 25%">@Localizer["Display Name"]</th>
+                        <th style="width: 15%">@Localizer["Last Modified"]</th>
+                        <th style="width: 30%">@Localizer["Placeholders"]</th>
+                        <th style="width: 5%">@Localizer["Actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var template in Model)
+                    {
+                        <tr>
+                            <td>@template.Id</td>
+                            <td><code>@template.TemplateKey</code></td>
+                            <td>@template.DisplayName</td>
+                            <td><span class="text-muted" style="font-size:.8rem;">@template.LastModified.ToString("yyyy-MM-dd HH:mm")</span></td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(template.AvailablePlaceholders))
+                                {
+                                    @foreach (var placeholder in template.AvailablePlaceholders.Split(','))
+                                    {
+                                        <span class="badge bg-secondary me-1 mb-1" style="font-size: .65rem; opacity: .8;">@("{{" + placeholder.Trim() + "}}")</span>
+                                    }
+                                }
+                            </td>
+                            <td>
+                                <a asp-action="Edit" asp-route-id="@template.Id" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

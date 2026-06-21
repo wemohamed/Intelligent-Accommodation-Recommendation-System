@@ -1,0 +1,142 @@
+@using X.PagedList
+@using X.PagedList.Mvc.Core
+@model IPagedList<MealType>
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = Localizer["Deleted Meal Types"];
+}
+
+<div class="card shadow border-0 my-4">
+    <div class="card-header bg-danger bg-gradient ml-0 py-3">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="text-white py-2">@Localizer["Deleted Meal Types Management"]</h2>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-4">
+        <div class="row pb-3">
+            <div class="col-6">
+                <a asp-controller="MealType" asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> @Localizer["Back to Active Meals"]
+                </a>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>@Localizer["Image"]</th>
+                        <th>@Localizer["Name"]</th>
+                        <th>@Localizer["Category"]</th>
+                        <th>@Localizer["Type"]</th>
+                        <th>@Localizer["Source"]</th>
+                        <th>@Localizer["Price"]</th>
+                        <th>@Localizer["Actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                    {
+                                        <img src="@item.ImageUrl" alt="@item.Name"
+                                             style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;" />
+                                    }
+                                    else
+                                    {
+                                        <div class="bg-light d-flex align-items-center justify-content-center"
+                                             style="width: 50px; height: 50px; border-radius: 5px;">
+                                            <i class="bi bi-image text-muted"></i>
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    <strong>@item.Name</strong><br />
+                                    <small class="text-muted">@item.NameAr</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-@(item.MealCategory == "breakfast" ? "success" : "warning")">
+                                        @item.MealCategory.ToUpper()
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.DinnerType))
+                                    {
+                                        <span class="badge bg-@(item.DinnerType == "cooked" ? "primary" : "secondary")">
+                                            @item.DinnerType.ToUpper()
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge bg-@(item.Source == "restaurant" ? "info" : "dark")">
+                                        @(item.Source == "restaurant" ? "🍽️ " + Localizer["Restaurant"] : "🏡 " + Localizer["Chalet"])
+                                    </span>
+                                </td>
+                                <td>@item.Price @Localizer["OMR"]</td>
+                                <td>
+                                    <button class="btn btn-success btn-sm" onclick="Restore(@item.Id)">
+                                        <i class="bi bi-arrow-counterclockwise"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                <i class="bi bi-info-circle"></i> @Localizer["No meals available"]
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pager -->
+        <div class="d-flex justify-content-center mt-3">
+            @Html.PagedListPager(
+                     Model,
+                     page => Url.Action("DeletedMeals", new { page }),
+                     new PagedListRenderOptions
+            {
+                DisplayLinkToPreviousPage = PagedListDisplayMode.Always,
+                DisplayLinkToNextPage = PagedListDisplayMode.Always,
+                MaximumPageNumbersToDisplay = 5,
+                UlElementClasses = new[] { "pagination" },
+                LiElementClasses = new[] { "page-item" },
+                PageClasses = new[] { "page-link" }
+            })
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function Restore(id) {
+            $.ajax({
+                url: '/Admin/MealType/Restore?id=' + id,
+                type: 'POST',
+                success: function (data) {
+                    if (data.success) {
+                        location.reload();
+                        toastr.success(data.message);
+                    } else {
+                        toastr.error(data.message);
+                    }
+                }
+            });
+        }
+    </script>
+}

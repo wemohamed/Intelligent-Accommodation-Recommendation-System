@@ -1,0 +1,1055 @@
+﻿@model BookingVM
+
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = @Localizer["Modify Booking"];
+    var isEveningBooking = (int)Model.Booking.BookingMode == 1;
+}
+
+<!-- Hidden inputs for chalet pricing, initialized with current chalet values -->
+<input type="hidden" id="chaletWeekdayPrice" value="@Model.Chalet.WeekdayPrice" />
+<input type="hidden" id="chaletWeekendPrice" value="@Model.Chalet.WeekendPrice" />
+<input type="hidden" id="Booking_Id" value="@Model.Booking.Id" />
+
+<div class="card shadow border-0 my-4">
+    <div class="card-header bg-secondary bg-gradient ml-0 py-3">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="text-white py-2">@Localizer["Modify Booking"]</h2>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-4">
+                    <form id="bookingForm" class="no-spinner" asp-area="Admin" asp-controller="BookingManagement" asp-action="ModifyBooking" method="post" enctype="multipart/form-data">
+                        <!-- Hidden field to pass the booking ID -->
+                        <input type="hidden" asp-for="Booking.Id" />
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                        @Html.AntiForgeryToken()
+
+                        <!-- Chalet Selection Section -->
+                        <div class="mb-4">
+                            <div class="form-group">
+                                <label asp-for="Booking.ChaletId" class="form-label">@Localizer["Select Chalet"]</label>
+                                <select id="Booking_ChaletId" asp-for="Booking.ChaletId" asp-items="Model.ChaletList"
+                                        class="form-select form-select-lg" required>
+                                    <option disabled value="">@Localizer["-- Choose Chalet --"]</option>
+                                </select>
+                                <span asp-validation-for="Booking.ChaletId" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Booking Mode Section -->
+                        <input type="hidden" asp-for="Booking.BookingMode" id="Booking_BookingMode" value="@((int)Model.Booking.BookingMode)" />
+                        <div id="bookingModeSection" class="mb-4" style="@(isEveningBooking ? "" : "display:none;")">
+                            <h5 class="border-bottom pb-2 mb-3">@Localizer["Booking Mode"]</h5>
+                            <div class="d-flex gap-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="bookingModeRadio" id="modeFullDay" value="0" @(!isEveningBooking ? "checked" : "") onchange="onModeChange(0)" />
+                                    <label class="form-check-label" for="modeFullDay">
+                                        <i class="bi bi-moon-stars me-1"></i>@Localizer["Full Day (Overnight)"]
+                                    </label>
+                                </div>
+                                <div class="form-check" id="modeEveningOption" style="@(isEveningBooking ? "" : "display:none;")">
+                                    <input class="form-check-input" type="radio" name="bookingModeRadio" id="modeEvening" value="1" @(isEveningBooking ? "checked" : "") onchange="onModeChange(1)" />
+                                    <label class="form-check-label" for="modeEvening">
+                                        <i class="bi bi-moon me-1"></i>@Localizer["Evening Slot"]
+                                        <small class="text-muted ms-1" id="eveningSlotTimeLabel"></small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Booking Dates Section (Full Day) -->
+                        <div id="fullDayDates" class="row g-3 mb-4" style="@(isEveningBooking ? "display:none;" : "")">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="Booking.CheckInDate" class="form-label">@Localizer["Check-in Date"]</label>
+                                    <input asp-for="Booking.CheckInDate" type="text"
+                                           id="Booking_CheckInDate"
+                                           class="form-control"
+                                           data-val="true"
+                                           data-val-required="@Localizer["The Check-in Date field is required."]"
+                                           value="@Model.Booking.CheckInDate.ToString("yyyy-MM-dd")"
+                                           required>
+                                    <span asp-validation-for="Booking.CheckInDate" class="text-danger small"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="Booking.CheckOutDate" class="form-label">@Localizer["Check-out Date"]</label>
+                                    <input asp-for="Booking.CheckOutDate" type="text"
+                                           id="Booking_CheckOutDate"
+                                           class="form-control"
+                                           data-val="true"
+                                           data-val-required="@Localizer["The Check-out Date field is required."]"
+                                           value="@Model.Booking.CheckOutDate.ToString("yyyy-MM-dd")"
+                                           required>
+                                    <span asp-validation-for="Booking.CheckOutDate" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Evening Slot Date Section -->
+                        <div id="eveningSlotDates" class="mb-4" style="@(isEveningBooking ? "" : "display:none;")">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">@Localizer["Date"]</label>
+                                        <input type="text" id="eveningSlotDate" class="form-control" placeholder="YYYY-MM-DD" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6 d-flex align-items-end">
+                                    <div class="alert alert-info mb-0 py-2 px-3 w-100" id="eveningSlotInfo">
+                                        <i class="bi bi-moon me-1"></i>
+                                        <span id="eveningSlotInfoText">@Localizer["Select a chalet to see slot times"]</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Guest Information Section -->
+                        <div class="mb-4">
+                            <h5 class="border-bottom pb-2 mb-3">@Localizer["Guest Information"]</h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="Booking.GuestName" class="form-label">@Localizer["Full Name"]</label>
+                                        <input asp-for="Booking.GuestName" id="Booking_GuestName" class="form-control" required>
+                                        <span asp-validation-for="Booking.GuestName" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="Booking.GuestEmail" class="form-label">
+                                            @Localizer["Email"]
+                                            <small class="text-muted">(@Localizer["Optional"])</small>
+                                        </label>
+                                        <input asp-for="Booking.GuestEmail" type="email" class="form-control">
+                                        <span asp-validation-for="Booking.GuestEmail" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">@Localizer["Phone Number"]</label>
+                                        <input type="tel" id="phoneVisibleInput" class="form-control" autocomplete="tel" />
+                                        <input asp-for="Booking.GuestPhone" type="hidden" id="Booking_GuestPhone" />
+                                        <span asp-validation-for="Booking.GuestPhone" class="text-danger small"></span>
+                                        <span id="phoneError" class="text-danger small" style="display:none;">@Localizer["Please enter a valid phone number."]</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="Booking.BankName" class="form-label">
+                                            @Localizer["Bank Name"]
+                                            <small class="text-muted">(@Localizer["Optional"])</small>
+                                        </label>
+                                        <input asp-for="Booking.BankName"
+                                               id="Booking_BankName"
+                                               class="form-control"
+                                               placeholder="@Localizer["Enter your bank name"]" />
+                                        <span asp-validation-for="Booking.BankName" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="Booking.BankAccountNumber" class="form-label">
+                                            @Localizer["Account Number"]
+                                            <small class="text-muted">(@Localizer["Optional"])</small>
+                                        </label>
+                                        <input asp-for="Booking.BankAccountNumber"
+                                               id="Booking_BankAccountNumber"
+                                               class="form-control"
+                                               placeholder="@Localizer["Enter your bank account number"]" />
+                                        <span asp-validation-for="Booking.BankAccountNumber" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label asp-for="Booking.NumberOfGuests" class="form-label">@Localizer["Number of Guests"]</label>
+                                        <input asp-for="Booking.NumberOfGuests" id="booking_numberOfGuests" type="number" min="1" max="@(Model.Chalet?.NumberOfGuests ?? 4)" class="form-control" required>
+                                        <span asp-validation-for="Booking.NumberOfGuests" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label asp-for="Booking.NumberOfChildren" class="form-label">
+                                            @Localizer["Number of Children"]
+                                            <small class="text-muted">(@Localizer["Optional"])</small>
+                                            </label>
+                                        <input asp-for="Booking.NumberOfChildren" type="number" min="0" max="3" class="form-control" id="Booking_NumberOfChildren" />
+                                        <small class="text-muted">@Localizer["Only Children Aged 5 and under"]</small><br />
+                                        <span asp-validation-for="Booking.NumberOfChildren" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Information Section -->
+                        <div class="mb-4">
+                            <h5 class="border-bottom pb-2 mb-3">@Localizer["Additional Information"]</h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="Booking.IdNumber" class="form-label">@Localizer["ID Number"]</label>
+                                        <input asp-for="Booking.IdNumber" class="form-control" required />
+                                        <span asp-validation-for="Booking.IdNumber" class="text-danger small"></span>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            @Localizer["ID Image Upload"]
+                                            <small class="text-muted">(@Localizer["Optional"])</small>
+                                        </label>
+                                        <input type="file" id="idImageUpload" name="idImage" class="form-control"
+                                               accept="image/jpeg, image/png, image/webp" />
+
+                                        @if (!string.IsNullOrEmpty(Model.Booking.IdImageUrl))
+                                        {
+                                            <div class="mt-2 mb-2">
+                                                <img src="@Model.Booking.IdImageUrl" alt="@Localizer["Current ID Image"]"
+                                                     class="img-thumbnail" style="max-width: 150px;" />
+                                                <span><small>@Localizer["Upload a new image to replace the current one."]</small></span>
+                                                <input type="hidden" asp-for="Booking.IdImageUrl" />
+                                            </div>
+                                        }
+
+                                        <div id="imagePreview" class="mt-2"></div>
+                                        <span id="fileError" class="text-danger small"></span>
+                                    </div>
+                                </div>
+
+                                <!-- Admin Notes (Optional) -->
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label asp-for="Booking.AdminNotes" class="form-label">
+                                            @Localizer["Admin Notes"]
+                                            <small class="text-muted">(@Localizer["Optional"])</small>
+                                        </label>
+                                        <textarea asp-for="Booking.AdminNotes" class="form-control" rows="3"
+                                                  placeholder="@Localizer["Add any internal notes for this booking (optional)"]"></textarea>
+                                        <span asp-validation-for="Booking.AdminNotes" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- New Meals System Section -->
+                        <div class="new-meal-section mt-5">
+                            <div class="section-header">
+                                <h5 class="border-bottom pb-2 mb-3">
+                                    <i class="bi bi-egg-fried"></i> Meal Selection
+                                </h5>
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <p class="text-muted mb-0">Select meals for each day of your stay</p>
+                                    <button type="button" class="btn btn-outline-primary" onclick="openMealSelectionModal()">
+                                        <i class="bi bi-plus-circle"></i> Select Meals
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Selected Meals Summary -->
+                            <div id="selectedMealsSummary" class="selected-meals-container">
+                                <div class="alert alert-info text-center">
+                                    <i class="bi bi-info-circle"></i>
+                                    Click "Select Meals" to choose your breakfast, dinner, and add-ons for each day
+                                </div>
+                            </div>
+
+                            <!-- Hidden fields for form submission -->
+                            <div id="mealSelectionHiddenFields">
+                                @if (ViewBag.MealSelection != null)
+                                {
+                                    <input type="hidden" name="MealSelection.UseNewMealSystem" value="true" />
+                                    @* These will be dynamically generated by JavaScript *@
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Meal Selection Modal -->
+                        <div class="modal fade" id="mealSelectionModal" tabindex="-1" aria-labelledby="mealSelectionModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-xl">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="mealSelectionModalLabel">
+                                            <i class="bi bi-egg-fried"></i> Select Meals for Your Stay
+                                        </h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div id="modalMealDays" class="accordion">
+                                            <!-- Dynamic content will be loaded here -->
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        <button type="button" class="btn btn-primary" id="saveMealSelections">Save Selections</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <style>
+                            /* Meal Selection Styles - Same as ManualBooking */
+                            .selected-meals-container {
+                                min-height: 100px;
+                            }
+
+                            .meal-day-summary {
+                                background: #f8f9fa;
+                                border: 1px solid #dee2e6;
+                                border-radius: 8px;
+                                padding: 15px;
+                                margin-bottom: 15px;
+                            }
+
+                            .meal-day-header {
+                                background: linear-gradient(135deg, #007bff, #0056b3);
+                                color: white;
+                                padding: 10px 15px;
+                                border-radius: 6px 6px 0 0;
+                                margin: -15px -15px 15px -15px;
+                                font-weight: 600;
+                            }
+
+                            .meal-item {
+                                display: flex;
+                                justify-content: space-between;
+                                align-items: center;
+                                padding: 8px 0;
+                                border-bottom: 1px solid #eee;
+                            }
+
+                                .meal-item:last-child {
+                                    border-bottom: none;
+                                }
+
+                            .meal-item-info {
+                                display: flex;
+                                align-items: center;
+                                gap: 10px;
+                            }
+
+                            .meal-type-badge {
+                                display: inline-block;
+                                background: #6c757d;
+                                color: white;
+                                padding: 2px 8px;
+                                border-radius: 12px;
+                                font-size: 0.75em;
+                                font-weight: 600;
+                                min-width: 60px;
+                                text-align: center;
+                            }
+
+                                .meal-type-badge.breakfast {
+                                    background: #ffc107;
+                                    color: #000;
+                                }
+
+                                .meal-type-badge.dinner {
+                                    background: #6f42c1;
+                                }
+
+                                .meal-type-badge.addon {
+                                    background: #20c997;
+                                }
+
+                            .meal-price {
+                                font-weight: 600;
+                                color: #28a745;
+                            }
+
+                            .remove-meal-btn {
+                                background: none;
+                                border: none;
+                                color: #dc3545;
+                                font-size: 1.1em;
+                                cursor: pointer;
+                                padding: 4px;
+                                border-radius: 4px;
+                                transition: all 0.2s;
+                            }
+
+                                .remove-meal-btn:hover {
+                                    background: #dc3545;
+                                    color: white;
+                                }
+
+                            .day-total {
+                                background: #e9f7ef;
+                                padding: 8px;
+                                border-radius: 4px;
+                                margin-top: 10px;
+                                font-weight: 600;
+                                text-align: right;
+                            }
+
+                            .total-meals-summary {
+                                background: #d4edda;
+                                border: 1px solid #c3e6cb;
+                                border-radius: 8px;
+                                padding: 15px;
+                                margin-top: 20px;
+                            }
+
+                            .no-meals-selected {
+                                text-align: center;
+                                color: #6c757d;
+                                font-style: italic;
+                                padding: 30px 0;
+                            }
+
+                            /* Modal Styles */
+                            .meal-modal-card {
+                                border: 2px solid #e9ecef;
+                                transition: all 0.2s ease;
+                                cursor: pointer;
+                                border-radius: 8px;
+                                margin-bottom: 0.75rem;
+                            }
+
+                                .meal-modal-card:hover {
+                                    border-color: #007bff;
+                                    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                                }
+
+                                .meal-modal-card.selected {
+                                    border-color: #28a745;
+                                    background-color: #f8fff9;
+                                    box-shadow: 0 2px 8px rgba(40, 167, 69, 0.2);
+                                }
+
+                            .meal-card-content {
+                                padding: 0.75rem;
+                            }
+
+                            .meal-info-row {
+                                display: flex;
+                                align-items: flex-start;
+                                gap: 0.75rem;
+                            }
+
+                                .meal-info-row .form-check {
+                                    display: none;
+                                }
+
+                            .meal-image {
+                                width: 100px;
+                                height: 75px;
+                                object-fit: cover;
+                                border-radius: 6px;
+                                flex-shrink: 0;
+                            }
+
+                            .meal-details {
+                                flex: 1;
+                                min-width: 0;
+                            }
+
+                            .meal-name {
+                                font-weight: 600;
+                                font-size: 0.9rem;
+                                margin-bottom: 0.25rem;
+                                color: #212529;
+                            }
+
+                            .meal-description {
+                                font-size: 0.75rem;
+                                color: #6c757d;
+                                margin-bottom: 0.5rem;
+                                line-height: 1.4;
+                            }
+
+                            .meal-meta {
+                                display: flex;
+                                flex-wrap: wrap;
+                                gap: 0.5rem;
+                                align-items: center;
+                            }
+
+                            .meal-price-badge {
+                                background: linear-gradient(45deg, #28a745, #20c997);
+                                color: white;
+                                padding: 0.25rem 0.5rem;
+                                border-radius: 12px;
+                                font-size: 0.75rem;
+                                font-weight: 600;
+                                white-space: nowrap;
+                            }
+
+                            .source-badge {
+                                font-size: 0.65rem;
+                                padding: 0.15rem 0.4rem;
+                                border-radius: 8px;
+                                white-space: nowrap;
+                            }
+
+                            .serving-size {
+                                font-size: 0.7rem;
+                                color: #6c757d;
+                                white-space: nowrap;
+                            }
+
+                            /* Add-on Styles */
+                            .addon-card {
+                                border: 1px solid #e9ecef;
+                                border-radius: 6px;
+                                transition: all 0.2s ease;
+                                background: white;
+                                margin-bottom: 0.5rem;
+                            }
+
+                                .addon-card:hover {
+                                    border-color: #007bff;
+                                    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+                                }
+
+                            .addon-content {
+                                padding: 0.5rem;
+                                display: flex;
+                                align-items: center;
+                                gap: 0.5rem;
+                            }
+
+                            .addon-image {
+                                width: 35px;
+                                height: 35px;
+                                object-fit: cover;
+                                border-radius: 4px;
+                                flex-shrink: 0;
+                            }
+
+                            .addon-info {
+                                flex: 1;
+                                min-width: 0;
+                            }
+
+                            .addon-name {
+                                font-weight: 600;
+                                font-size: 0.8rem;
+                                margin-bottom: 0.1rem;
+                                color: #212529;
+                            }
+
+                            .addon-price {
+                                font-size: 0.7rem;
+                                color: #28a745;
+                                font-weight: 600;
+                            }
+
+                            .addon-qty-control {
+                                display: flex;
+                                align-items: center;
+                                gap: 0.25rem;
+                            }
+
+                            .addon-qty-btn {
+                                width: 24px;
+                                height: 24px;
+                                border: 1px solid #dee2e6;
+                                background: white;
+                                border-radius: 4px;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                cursor: pointer;
+                                transition: all 0.2s ease;
+                                font-size: 0.7rem;
+                            }
+
+                                .addon-qty-btn:hover {
+                                    background: #f8f9fa;
+                                    border-color: #007bff;
+                                }
+
+                            .addon-qty-input {
+                                width: 35px;
+                                height: 24px;
+                                text-align: center;
+                                border: 1px solid #dee2e6;
+                                border-radius: 4px;
+                                font-size: 0.75rem;
+                                padding: 0;
+                            }
+
+                            .day-summary {
+                                background: #f8f9fa;
+                                padding: 10px;
+                                border-radius: 8px;
+                                margin-top: 15px;
+                            }
+
+                            .meal-summary-item {
+                                display: flex;
+                                justify-content: space-between;
+                                align-items: center;
+                                padding: 5px 0;
+                                border-bottom: 1px solid #eee;
+                            }
+
+                                .meal-summary-item:last-child {
+                                    border-bottom: none;
+                                }
+
+                            /* Mobile optimizations */
+                            @@media (max-width: 576px) {
+                                .meal-image {
+                                    width: 80px;
+                                    height: 60px;
+                                }
+
+                                .meal-name {
+                                    font-size: 0.85rem;
+                                }
+
+                                .meal-description {
+                                    font-size: 0.7rem;
+                                }
+
+                                .addon-content {
+                                    padding: 0.4rem;
+                                    gap: 0.4rem;
+                                }
+
+                                .addon-image {
+                                    width: 30px;
+                                    height: 30px;
+                                }
+                            }
+                        </style>
+                        <!-- Admin Pricing Controls -->
+                        <div class="card border-warning mb-4">
+                            <div class="card-header bg-warning bg-opacity-10">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-sliders"></i> @Localizer["Admin Pricing Controls"]
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <!-- Security Deposit Toggle -->
+                                    <div class="col-md-6">
+                                        <div class="form-check form-switch">
+                                            <input asp-for="IncludeSecurityDeposit"
+                                                   class="form-check-input"
+                                                   type="checkbox"
+                                                   id="IncludeSecurityDeposit"
+                                                   checked="@(Model.IncludeSecurityDeposit)" />
+
+                                            <label class="form-check-label" for="IncludeSecurityDeposit">
+                                                <strong>@Localizer["Include Security Deposit"]</strong>
+                                                <br>
+                                                <small class="text-muted">@Localizer["Uncheck to waive the security deposit"]</small>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- Price Override Toggle -->
+                                    <div class="col-md-6">
+                                        <div class="form-check form-switch">
+                                            <input asp-for="OverridePricing"
+                                                   class="form-check-input"
+                                                   type="checkbox"
+                                                   id="OverridePricing" />
+                                            <label class="form-check-label" for="OverridePricing">
+                                                <strong>@Localizer["Override Calculated Price"]</strong>
+                                                <br>
+                                                <small class="text-muted">@Localizer["Manually set the total booking price"]</small>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- Override Price Input -->
+                                    <div class="col-12" id="overridePriceSection" style="display: none;">
+                                        <div class="alert alert-warning mb-2">
+                                            <i class="bi bi-exclamation-triangle"></i>
+                                            <strong>@Localizer["Warning:"]</strong> @Localizer["Override price excludes security deposit. Security deposit will be added if enabled above."]
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="OverriddenTotalPrice" class="form-label">
+                                                @Localizer["Override Total Price"] (OMR)
+                                            </label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">OMR</span>
+                                                <input asp-for="OverriddenTotalPrice"
+                                                       type="number"
+                                                       class="form-control"
+                                                       id="OverriddenTotalPrice"
+                                                       step="0.001"
+                                                       min="0"
+                                                       placeholder="0.000"
+                                                       value="@(Model.OverriddenTotalPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture))" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Discount Section -->
+                        <div class="card border-primary mb-4">
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label asp-for="Discount" class="form-label">@Localizer["Discount"] (%)</label>
+                                    <input asp-for="Discount" type="number" step="0.01" min="0" class="form-control" min="0" max="100" id="Discount" />
+                                    <span asp-validation-for="Discount" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Price Summary -->
+                        <div class="card border-primary mb-4">
+                            <div class="card-body">
+                                <h5 class="card-title">@Localizer["Price Summary"]</h5>
+
+                                <!-- Calculated Prices Section -->
+                                <div id="calculatedPricesSection">
+                                    <dl class="row mb-0">
+                                        <dt class="col-sm-6">@Localizer["Chalet Price:"]</dt>
+                                        <dd class="col-sm-6 text-end" id="chaletPrice">OMR 0.000</dd>
+
+                                        <dt class="col-sm-6">@Localizer["Discount"] (%):</dt>
+                                        <dd class="col-sm-6 text-end text-danger" id="discount">(%) 0.000</dd>
+
+                                        <dt class="col-sm-6">@Localizer["Chalet After Discount:"]</dt>
+                                        <dd class="col-sm-6 text-end text-success" id="chaletAfterDiscount">OMR 0.000</dd>
+
+                                        <hr />
+
+                                        <dt class="col-sm-6">@Localizer["Meals Total:"]</dt>
+                                        <dd class="col-sm-6 text-end" id="mealsTotal">OMR 0.000</dd>
+
+                                        <hr />
+
+                                        <dt class="col-sm-6">@Localizer["Subtotal:"]</dt>
+                                        <dd class="col-sm-6 text-end fw-bold" id="subtotalPrice">OMR 0.000</dd>
+                                    </dl>
+                                </div>
+
+                                <!-- Override Price Display -->
+                                <div id="overridePriceDisplay" style="display: none;">
+                                    <div class="alert alert-info mb-2">
+                                        <i class="bi bi-info-circle"></i> @Localizer["Using overridden price"]
+                                    </div>
+                                    <dl class="row mb-0">
+                                        <dt class="col-sm-6">@Localizer["Override Amount:"]</dt>
+                                        <dd class="col-sm-6 text-end fw-bold text-primary" id="overrideAmount">OMR 0.000</dd>
+                                    </dl>
+                                </div>
+
+                                <hr />
+
+                                <!-- Security Deposit -->
+                                <dl class="row mb-0">
+                                    <dt class="col-sm-6">
+                                        @Localizer["Security Deposit:"]
+                                        <span id="depositWaivedBadge" class="badge bg-danger ms-2" style="display: none;">
+                                            @Localizer["WAIVED"]
+                                        </span>
+                                    </dt>
+                                    <dd class="col-sm-6 text-end" id="securityDepositAmount">OMR 0.000</dd>
+
+                                    <hr />
+
+                                    <dt class="col-sm-6 fs-5">@Localizer["Total Price:"]</dt>
+                                    <dd class="col-sm-6 text-end fw-bold fs-5 text-success" id="totalPrice">OMR 0.000</dd>
+                                </dl>
+                            </div>
+                        </div>
+
+                        <div class="card border-info mb-4">
+                            <div class="card-body">
+                                <div class="form-check form-switch">
+                                    <input type="hidden" name="sendGuestNotifications" value="false" />
+                                    <input class="form-check-input" type="checkbox" id="sendGuestNotifications" name="sendGuestNotifications" value="true" checked>
+                                    <label class="form-check-label" for="sendGuestNotifications">
+                                        <i class="bi bi-bell"></i> @Localizer["Send WhatsApp notifications to guest"]
+                                    </label>
+                                    <small class="d-block text-muted mt-1">
+                                        @Localizer["Uncheck to update booking without notifying the guest. Admin and chef will still be notified."]
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!-- Submit Section -->
+                        <div class="d-flex align-items-center justify-content-between mt-5 flex-wrap gap-3">
+                            <a asp-action="Details" asp-route-bookingId="@Model.Booking.Id"
+                               class="btn btn-outline-secondary d-flex align-items-center gap-2">
+                                <i class="bi bi-arrow-left-circle"></i> @Localizer["Back to details"]
+                            </a>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="submit" name="action" value="updateBooking"
+                                        class="btn btn-primary d-flex align-items-center gap-2">
+                                    <i class="bi bi-check2-circle"></i> @Localizer["Update Booking"]
+                                </button>
+                                <button type="submit" name="action" value="updateAndProceed"
+                                        class="btn btn-outline-primary d-flex align-items-center gap-2">
+                                    <i class="bi bi-credit-card"></i> @Localizer["Update & proceed to payment"]
+                                </button>
+                                <button type="submit" name="action" value="updateAndSendLink"
+                                        class="btn btn-outline-secondary d-flex align-items-center gap-2">
+                                    <i class="bi bi-send"></i> @Localizer["Update & send payment link"]
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@19.5.6/build/css/intlTelInput.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" />
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@19.5.6/build/js/intlTelInput.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+    <script src="/js/ModifyBookingFormValidation.js"></script>
+
+    <!-- Initialize meal selection data for admin modify booking -->
+    <script>
+        // Pass meal selection data from ViewBag to JavaScript
+        @if (ViewBag.MealSelection != null)
+        {
+            <text>
+                        window.adminMealSelectionData = @Html.Raw(Json.Serialize(ViewBag.MealSelection));
+                        console.log('Admin meal selection data loaded for modify booking:', window.adminMealSelectionData);
+            </text>
+        }
+        else
+        {
+            <text>
+                        window.adminMealSelectionData = null;
+            </text>
+        }
+
+        window.isArabic = '@System.Threading.Thread.CurrentThread.CurrentUICulture.Name' === 'ar' ||
+                         '@System.Threading.Thread.CurrentThread.CurrentUICulture.Name'.startsWith('ar-');
+    </script>
+
+    <!-- Evening Slot mode support -->
+    <script>
+        // ── State ──────────────────────────────────────────────────────────────
+        let eveningSlotConfig = null;
+        // Preserve full-day dates when temporarily switching to Evening mode
+        let _savedFullDayCheckIn = null;
+        let _savedFullDayCheckOut = null;
+
+        // ── Fetch chalet modes (preserveExistingMode: keep current BookingMode if supported) ──
+        function updateBookingModes(chaletId, preserveExistingMode) {
+            const modeSection = document.getElementById('bookingModeSection');
+            if (!chaletId) {
+                modeSection.style.display = 'none';
+                eveningSlotConfig = null;
+                return;
+            }
+            $.ajax({
+                url: '/Admin/BookingManagement/GetChaletModes',
+                data: { chaletId: chaletId },
+                success: function (data) {
+                    if (!data.success) { modeSection.style.display = 'none'; return; }
+                    eveningSlotConfig = data;
+
+                    const fullDayOpt = document.getElementById('modeFullDay').closest('.form-check');
+                    const eveningOpt = document.getElementById('modeEveningOption');
+                    const eveningTimeLabel = document.getElementById('eveningSlotTimeLabel');
+
+                    fullDayOpt.style.display = data.supportsFullDay ? '' : 'none';
+                    eveningOpt.style.display = data.supportsEveningSlot ? '' : 'none';
+
+                    if (data.supportsEveningSlot && data.eveningSlotStart && data.eveningSlotEnd) {
+                        eveningTimeLabel.textContent = '(' + data.eveningSlotStart + ' \u2013 ' + data.eveningSlotEnd + ')';
+                    }
+
+                    modeSection.style.display = (data.supportsFullDay && data.supportsEveningSlot)
+                        ? '' : 'none';
+
+                    const currentMode = parseInt(document.getElementById('Booking_BookingMode').value) || 0;
+                    let targetMode = 0;
+                    if (preserveExistingMode) {
+                        if (currentMode === 1 && data.supportsEveningSlot) targetMode = 1;
+                        else if (data.supportsFullDay) targetMode = 0;
+                        else if (data.supportsEveningSlot) targetMode = 1;
+                    } else {
+                        targetMode = data.supportsFullDay ? 0 : 1;
+                    }
+
+                    document.getElementById(targetMode === 1 ? 'modeEvening' : 'modeFullDay').checked = true;
+                    onModeChange(targetMode);
+                    if (data.supportsEveningSlot) {
+                        updateUnavailableEveningDates(chaletId);
+                    }
+                }
+            });
+        }
+
+        function onModeChange(mode) {
+            const modeValue = parseInt(mode);
+            document.getElementById('Booking_BookingMode').value = modeValue;
+
+            const fullDayDates = document.getElementById('fullDayDates');
+            const eveningDates = document.getElementById('eveningSlotDates');
+
+            if (modeValue === 1) {
+                fullDayDates.style.display = 'none';
+                eveningDates.style.display = '';
+                // Save current full-day dates before onEveningDateChange potentially clears them
+                _savedFullDayCheckIn = document.getElementById('Booking_CheckInDate').value || null;
+                _savedFullDayCheckOut = document.getElementById('Booking_CheckOutDate').value || null;
+                const existingDate = document.getElementById('eveningSlotDate').value;
+                onEveningDateChange(existingDate);
+                const chaletIdForEvening = document.getElementById('Booking_ChaletId')?.value;
+                if (chaletIdForEvening) updateUnavailableEveningDates(chaletIdForEvening);
+            } else {
+                fullDayDates.style.display = '';
+                eveningDates.style.display = 'none';
+                if (checkInPicker && checkOutPicker) {
+                    const ciRaw = document.getElementById('Booking_CheckInDate').value;
+                    // Use current value if present; fall back to saved full-day dates if inputs were cleared
+                    const ciSource = ciRaw || _savedFullDayCheckIn;
+                    const coSource = document.getElementById('Booking_CheckOutDate').value || _savedFullDayCheckOut;
+                    if (ciSource) {
+                        const ciStr = ciSource.substring(0, 10); // strip any time component
+                        const coStr = coSource ? coSource.substring(0, 10) : null;
+                        checkInPicker.setDate(ciStr, true); // triggers minDate update on checkOut
+                        if (!coStr || coStr <= ciStr) {
+                            // Same date or before (evening slot is same-day) — advance checkout by 1
+                            const nextDay = new Date(ciStr);
+                            nextDay.setDate(nextDay.getDate() + 1);
+                            checkOutPicker.setDate(nextDay, true);
+                        } else {
+                            checkOutPicker.setDate(coStr, true);
+                        }
+                    }
+                }
+            }
+            updateEveningSlotInfo();
+            updateTotalPrice();
+        }
+
+        function updateEveningSlotInfo() {
+            if (!eveningSlotConfig) return;
+            const start = eveningSlotConfig.eveningSlotStart;
+            const end = eveningSlotConfig.eveningSlotEnd;
+            if (!start || !end) return;
+            const price = getEveningSlotPrice();
+            const infoText = document.getElementById('eveningSlotInfoText');
+            infoText.textContent = window.isArabic
+                ? 'الفترة: ' + start + ' \u2013 ' + end + ' | السعر: OMR ' + price.toFixed(3)
+                : 'Slot: ' + start + ' \u2013 ' + end + ' | Price: OMR ' + price.toFixed(3);
+        }
+
+        function getEveningSlotPrice() {
+            if (!eveningSlotConfig) return 0;
+            const dateVal = document.getElementById('eveningSlotDate').value;
+            if (dateVal) {
+                const dow = new Date(dateVal).getDay();
+                const isWeekend = dow === 4 || dow === 5;
+                return parseFloat(isWeekend ? eveningSlotConfig.weekendPrice : eveningSlotConfig.weekdayPrice) || 0;
+            }
+            return parseFloat(eveningSlotConfig.weekdayPrice) || 0;
+        }
+
+        function updateTotalPriceEvening() {
+            if (!eveningSlotConfig) return;
+
+            const isOverriding = document.getElementById('OverridePricing')?.checked || false;
+            const includeDeposit = document.getElementById('IncludeSecurityDeposit')?.checked !== false;
+
+            const chaletPrice = getEveningSlotPrice();
+            const discountPct = parseFloat(document.getElementById('Discount')?.value) || 0;
+            const discountAmount = (chaletPrice * discountPct) / 100;
+            const chaletAfterDiscount = chaletPrice - discountAmount;
+            const mealsTotal = typeof getSelectedMealsTotal === 'function' ? getSelectedMealsTotal() : 0;
+            const subtotal = chaletAfterDiscount + mealsTotal;
+
+            document.getElementById('chaletPrice').textContent = `OMR ${chaletPrice.toFixed(3)}`;
+            document.getElementById('discount').textContent = `(%) ${discountAmount.toFixed(3)}`;
+            document.getElementById('chaletAfterDiscount').textContent = `OMR ${chaletAfterDiscount.toFixed(3)}`;
+            document.getElementById('mealsTotal').textContent = `OMR ${mealsTotal.toFixed(3)}`;
+            document.getElementById('subtotalPrice').textContent = `OMR ${subtotal.toFixed(3)}`;
+
+            const secDeposit = parseFloat(eveningSlotConfig.securityDeposit) || 0;
+            const depositToAdd = includeDeposit ? secDeposit : 0;
+            document.getElementById('securityDepositAmount').textContent = `OMR ${depositToAdd.toFixed(3)}`;
+
+            const depositBadge = document.getElementById('depositWaivedBadge');
+            if (depositBadge) depositBadge.style.display = includeDeposit ? 'none' : 'inline';
+
+            let finalTotal = 0;
+            if (isOverriding) {
+                const overridePrice = parseFloat(document.getElementById('OverriddenTotalPrice')?.value) || 0;
+                document.getElementById('overrideAmount').textContent = `OMR ${overridePrice.toFixed(3)}`;
+                document.getElementById('calculatedPricesSection').style.display = 'none';
+                document.getElementById('overridePriceDisplay').style.display = 'block';
+                finalTotal = overridePrice;
+            } else {
+                document.getElementById('calculatedPricesSection').style.display = 'block';
+                document.getElementById('overridePriceDisplay').style.display = 'none';
+                finalTotal = subtotal;
+            }
+
+            finalTotal += depositToAdd;
+            document.getElementById('totalPrice').textContent = `OMR ${finalTotal.toFixed(3)}`;
+        }
+
+        (function () {
+            const _orig = window.updateTotalPrice;
+            window.updateTotalPrice = function () {
+                const mode = parseInt(document.getElementById('Booking_BookingMode')?.value) || 0;
+                if (mode === 1) updateTotalPriceEvening();
+                else if (_orig) _orig.call(this);
+            };
+        }());
+
+        function onEveningDateChange(dateStr) {
+            if (!eveningSlotConfig || !dateStr) {
+                document.getElementById('Booking_CheckInDate').value = '';
+                document.getElementById('Booking_CheckOutDate').value = '';
+                return;
+            }
+            document.getElementById('Booking_CheckInDate').value =
+                dateStr + 'T' + eveningSlotConfig.eveningSlotStart + ':00';
+            document.getElementById('Booking_CheckOutDate').value =
+                dateStr + 'T' + eveningSlotConfig.eveningSlotEnd + ':00';
+            updateEveningSlotInfo();
+            updateTotalPriceEvening();
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Evening slot date picker — pre-populate date if this is an EveningSlot booking
+            if (typeof flatpickr !== 'undefined') {
+                window._eveningFp = flatpickr('#eveningSlotDate', {
+                    enableTime: false,
+                    dateFormat: 'Y-m-d',
+                    minDate: 'today',
+                    onChange: function (selectedDates, dateStr) {
+                        onEveningDateChange(dateStr);
+                    }
+                });
+
+                // Pre-populate the date picker if this is an existing EveningSlot booking
+                const initialMode = parseInt(document.getElementById('Booking_BookingMode')?.value) || 0;
+                if (initialMode === 1) {
+                    const initialDate = '@Model.Booking.CheckInDate.ToString("yyyy-MM-dd")';
+                    if (initialDate && window._eveningFp) {
+                        window._eveningFp.setDate(initialDate, false);
+                    }
+                }
+            }
+
+            // Initialise booking modes for the pre-selected chalet (preserve existing mode)
+            const chaletId = document.getElementById('Booking_ChaletId')?.value;
+            if (chaletId) {
+                updateBookingModes(chaletId, true);
+            }
+
+            // When chalet changes, reset to default mode
+            document.getElementById('Booking_ChaletId')?.addEventListener('change', function () {
+                updateBookingModes(this.value, false);
+            });
+        });
+    </script>
+}

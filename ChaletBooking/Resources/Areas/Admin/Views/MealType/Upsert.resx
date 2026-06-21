@@ -1,0 +1,100 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+  <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+  <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+  <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+  <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Update Meal Type" xml_space="preserve">
+  <value>Update Meal Type</value>
+  </data>
+  <data name="Update" xml_space="preserve">
+  <value>Update</value>
+  </data>
+  <data name="Meal Category" xml_space="preserve">
+  <value>Meal Category</value>
+  </data>
+  <data name="Select Category" xml_space="preserve">
+  <value>Select Category</value>
+  </data>
+  <data name="Description in Arabic" xml_space="preserve">
+  <value>Description in Arabic</value>
+  </data>
+  <data name="Dinner" xml_space="preserve">
+  <value>Dinner</value>
+  </data>
+  <data name="Cost Per Unit" xml_space="preserve">
+  <value>Cost Per Unit</value>
+  </data>
+  <data name="Description" xml_space="preserve">
+  <value>Description</value>
+  </data>
+  <data name="Chalet" xml_space="preserve">
+  <value>Chalet</value>
+  </data>
+  <data name="Price" xml_space="preserve">
+  <value>Price</value>
+  </data>
+  <data name="Name in Arabic" xml_space="preserve">
+  <value>Name in Arabic</value>
+  </data>
+  <data name="Create" xml_space="preserve">
+  <value>Create</value>
+  </data>
+  <data name="Source" xml_space="preserve">
+  <value>Source</value>
+  </data>
+  <data name="Select Source" xml_space="preserve">
+  <value>Select Source</value>
+  </data>
+  <data name="Meal Image" xml_space="preserve">
+  <value>Meal Image</value>
+  </data>
+  <data name="Back to List" xml_space="preserve">
+  <value>Back to List</value>
+  </data>
+  <data name="Name" xml_space="preserve">
+  <value>Name</value>
+  </data>
+  <data name="Meal Type" xml_space="preserve">
+  <value>Meal Type</value>
+  </data>
+  <data name="Dinner Type" xml_space="preserve">
+  <value>Dinner Type</value>
+  </data>
+  <data name="Cooked" xml_space="preserve">
+  <value>Cooked</value>
+  </data>
+  <data name="Is Active" xml_space="preserve">
+  <value>Is Active</value>
+  </data>
+  <data name="Create Meal Type" xml_space="preserve">
+  <value>Create Meal Type</value>
+  </data>
+  <data name="Restaurant" xml_space="preserve">
+  <value>Restaurant</value>
+  </data>
+  <data name="Select Type" xml_space="preserve">
+  <value>Select Type</value>
+  </data>
+  <data name="Breakfast" xml_space="preserve">
+  <value>Breakfast</value>
+  </data>
+  <data name="Select Size" xml_space="preserve">
+  <value>Select Size</value>
+  </data>
+  <data name="Serving Size" xml_space="preserve">
+  <value>Serving Size</value>
+  </data>
+  <data name="Uncooked" xml_space="preserve">
+  <value>Uncooked</value>
+  </data>
+  
+</root>

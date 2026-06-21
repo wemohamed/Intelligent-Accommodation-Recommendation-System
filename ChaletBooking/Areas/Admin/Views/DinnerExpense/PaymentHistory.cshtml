@@ -1,0 +1,100 @@
+﻿@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+@using System.Globalization
+@model ChaletBooking.Web.ViewModels.DinnerPaymentHistoryVM
+@{
+    ViewData["Title"] = @Localizer["Dinner Payment History"];
+    var currentCulture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}
+
+<script>
+    var currentCulture = '@currentCulture';
+</script>
+
+<div class="card shadow border-0 my-4">
+    <div class="card-header bg-secondary bg-gradient ml-0 py-3">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="text-white py-2">@Localizer["Dinner Payment History"]</h2>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-4">
+        <!-- Filter Section -->
+        <div class="card mb-4 p-3 shadow-sm">
+            <div class="row g-3">
+                <!-- Dinner Option -->
+                <div class="col-12 col-md-6">
+                    <label for="filterDinnerOption" class="form-label">@Localizer["Dinner Option"]</label>
+                    <select id="filterDinnerOption" class="form-select">
+                        <option value="">@Localizer["All Dinner Options"]</option>
+                        @foreach (var dinnerOption in Model.DinnerOptionList)
+                        {
+                            <option value="@dinnerOption.Value">@dinnerOption.Text</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Chalet Option -->
+                <div class="col-12 col-md-6">
+                    <label for="filterChalet" class="form-label">@Localizer["Chalet"]</label>
+                    <select id="filterChalet" class="form-select">
+                        <option value="">@Localizer["All Chalets"]</option>
+                        @foreach (var chalet in Model.ChaletList)
+                        {
+                            <option value="@chalet.Value">@chalet.Text</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Date Range -->
+                <div class="col-12 col-md-4">
+                    <label for="startDate" class="form-label">@Localizer["From Date"]</label>
+                    <input type="date" id="startDate" class="form-control" value="@(Model.StartDate?.ToString("yyyy-MM-dd"))">
+                </div>
+                <div class="col-12 col-md-4">
+                    <label for="endDate" class="form-label">@Localizer["To Date"]</label>
+                    <input type="date" id="endDate" class="form-control" value="@(Model.EndDate?.ToString("yyyy-MM-dd"))">
+                </div>
+                <div class="col-12 col-md-4 d-flex align-items-end">
+                    <button id="applyDateFilter" class="btn btn-secondary w-100">
+                        <i class="bi bi-funnel"></i> @Localizer["Apply Filter"]
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-stretch gap-2 mb-4">
+            <a href="@Url.Action("PaymentTracking", "DinnerExpense")" class="btn btn-primary w-100 w-md-auto">
+                <i class="bi bi-arrow-left"></i> @Localizer["Back to Tracking"]
+            </a>
+            <button class="btn btn-danger w-100 w-md-auto" onclick="window.print()">
+                <i class="bi bi-printer"></i> @Localizer["Print Page"]
+            </button>
+        </div>
+
+        <!-- DataTable -->
+        <div class="table-responsive">
+            <table id="tblData" class="table table-bordered table-striped w-100">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>@Localizer["Payment Date"]</th>
+                        <th>@Localizer["Payment Method"]</th>
+                        <th>@Localizer["Amount"]</th>
+                        <th>@Localizer["Dinner Count"]</th>
+                        <th>@Localizer["Items Quantity"]</th>
+                        <th>@Localizer["Added By"]</th>
+                        <th>@Localizer["Actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/js/DinnerPaymentHistory.js" defer></script>
+}

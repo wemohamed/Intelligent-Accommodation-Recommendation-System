@@ -1,0 +1,137 @@
+﻿@model ChaletBooking.Web.ViewModels.ExpenseVM
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+@using System.Globalization
+
+@{
+    ViewData["Title"] = Model.Expense.Id == 0 ? @Localizer["Create Expense"] : @Localizer["Edit Expense"];
+    var currentCulture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var isArabic = currentCulture == "ar";
+}
+
+<form method="post" asp-action="Upsert" enctype="multipart/form-data" class="row">
+    <input asp-for="Expense.Id" hidden />
+    <input asp-for="Expense.ReceiptUrl" hidden />
+
+    <div class="card shadow border-0 my-4">
+        <div class="card-header bg-secondary bg-gradient ml-0 py-3">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <h2 class="text-white py-2">
+                        @(Model.Expense.Id == 0 ? @Localizer["Add New Expense"] : @Localizer["Update Expense"])
+                    </h2>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-4">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label asp-for="Expense.Date" class="form-label">@Localizer["Date"]</label>
+                        <input asp-for="Expense.Date" type="date" class="form-control" required />
+                        <span asp-validation-for="Expense.Date" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Expense.Amount" class="form-label">@Localizer["Amount"]</label>
+                        <input asp-for="Expense.Amount" type="number" step="0.01" min="0" class="form-control" required />
+                        <span asp-validation-for="Expense.Amount" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Expense.CategoryId" class="form-label">@Localizer["Category"]</label>
+                        <select asp-for="Expense.CategoryId" asp-items="@Model.CategoryList" class="form-select" required>
+                            <option disabled selected>@Localizer["--Select Category--"]</option>
+                        </select>
+                        <span asp-validation-for="Expense.CategoryId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Expense.ChaletId" class="form-label">@Localizer["Chalet"]</label>
+                        <select asp-for="Expense.ChaletId" asp-items="@Model.ChaletList" class="form-select">
+                            <option value="">@Localizer["--General Expense--"]</option>
+                        </select>
+                        <span asp-validation-for="Expense.ChaletId" class="text-danger"></span>
+                    </div>
+
+                    <!-- New field for Payment Method -->
+                    <div class="mb-3">
+                        <label asp-for="Expense.PaymentMethod" class="form-label">@Localizer["Payment Method"]</label>
+                        <select asp-for="Expense.PaymentMethod" asp-items="@Model.PaymentMethodList" class="form-select" required>
+                        </select>
+                        <span asp-validation-for="Expense.PaymentMethod" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="mb-3">
+                        <label asp-for="Expense.Description" class="form-label">@Localizer["Description"]</label>
+                        <textarea asp-for="Expense.Description" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Expense.Description" class="text-danger"></span>
+                    </div>
+
+                    <!-- Receipt Upload Field -->
+                    <div class="mb-3">
+                        <label class="form-label">@Localizer["Receipt Image"]</label>
+                        <input type="file" name="receiptImage" id="receiptUpload" class="form-control" accept="image/*,application/pdf" />
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.Expense.ReceiptUrl))
+                    {
+                        <div class="mb-3">
+                            <div class="col-12">
+                                <p>@Localizer["Current Receipt"]:</p>
+                                <img src="@Model.Expense.ReceiptUrl" alt="Receipt" style="max-width:100%; max-height:300px;" class="img-thumbnail" />
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-6 col-md-3">
+                    <button type="submit" class="btn btn-primary form-control">
+                        <i class="bi bi-check-circle"></i> @Localizer["Save"]
+                    </button>
+                </div>
+                <div class="col-6 col-md-3">
+                    <a asp-controller="Expense" asp-action="Index" class="btn btn-outline-secondary form-control">
+                        <i class="bi bi-arrow-return-left"></i> @Localizer["Back to List"]
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Additional client-side validation or dynamic behavior can be added here
+        $(document).ready(function() {
+            // Format amount input to use proper decimal separator based on culture
+            $("#Expense_Amount").on('change', function() {
+                var val = parseFloat($(this).val());
+                if (!isNaN(val)) {
+                    $(this).val(val.toFixed(2));
+                }
+            });
+
+            // Add any additional scripting here as needed
+            // For example, we could add date validation to ensure date is not in the future
+            $("#Expense_Date").attr('max', new Date().toISOString().split('T')[0]);
+
+            // Image preview functionality
+            $("#receiptUpload").change(function () {
+                if (this.files && this.files[0]) {
+                    var reader = new FileReader();
+                    reader.onload = function (e) {
+                        $(".img-thumbnail").attr('src', e.target.result);
+                    }
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+        });
+    </script>
+}

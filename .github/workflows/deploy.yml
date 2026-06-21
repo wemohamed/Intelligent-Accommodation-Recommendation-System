@@ -1,0 +1,39 @@
+name: Build and Push to Deploy Branch
+
+on:
+  push:
+    branches:
+      - feat/reviews-and-analysis
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore ChaletBooking/ChaletBooking.Web.csproj
+
+      - name: Publish application
+        run: dotnet publish ChaletBooking/ChaletBooking.Web.csproj -c Release -o release_output
+
+      - name: Deploy to separate branch
+        uses: s0/git-publish-subdir-action@develop
+        env:
+          REPO: self
+          BRANCH: deploy
+          FOLDER: release_output
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

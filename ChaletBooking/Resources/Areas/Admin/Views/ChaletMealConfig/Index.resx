@@ -1,0 +1,64 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+  <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+  <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+  <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+  <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Create New Configuration" xml_space="preserve">
+  <value>Create New Configuration</value>
+  </data>
+  <data name="Configuration List" xml_space="preserve">
+  <value>Configuration List</value>
+  </data>
+  <data name="Active" xml_space="preserve">
+  <value>Active</value>
+  </data>
+  <data name="You won't be able to revert this!" xml_space="preserve">
+  <value>You won't be able to revert this!</value>
+  </data>
+  <data name="Chalet Meal Configurations" xml_space="preserve">
+  <value>Chalet Meal Configurations</value>
+  </data>
+  <data name="Status" xml_space="preserve">
+  <value>Status</value>
+  </data>
+  <data name="An error occurred while deleting the record." xml_space="preserve">
+  <value>An error occurred while deleting the record.</value>
+  </data>
+  <data name="Chalet" xml_space="preserve">
+  <value>Chalet</value>
+  </data>
+  <data name="Yes, delete it!" xml_space="preserve">
+  <value>Yes, delete it!</value>
+  </data>
+  <data name="Deleted!" xml_space="preserve">
+  <value>Deleted!</value>
+  </data>
+  <data name="Inactive" xml_space="preserve">
+  <value>Inactive</value>
+  </data>
+  <data name="Link meal types to specific chalets and manage their availability" xml_space="preserve">
+  <value>Link meal types to specific chalets and manage their availability</value>
+  </data>
+  <data name="Are you sure?" xml_space="preserve">
+  <value>Are you sure?</value>
+  </data>
+  <data name="Meal Type" xml_space="preserve">
+  <value>Meal Type</value>
+  </data>
+  <data name="Error!" xml_space="preserve">
+  <value>Error!</value>
+  </data>
+  <data name="Cancel" xml_space="preserve">
+  <value>Cancel</value>
+  </data>
+  
+</root>

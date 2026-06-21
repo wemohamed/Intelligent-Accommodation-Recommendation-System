@@ -1,0 +1,286 @@
+/* ===== LUXURY CALENDAR SKIN ===== */
+.fc {
+    font-family: 'Montserrat', sans-serif;
+    background: transparent;
+}
+
+.fc .fc-toolbar {
+    padding: 0 0 1.25rem 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+    margin-bottom: 0.25rem;
+}
+
+.fc .fc-toolbar-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--color-navy);
+    letter-spacing: 0.02em;
+}
+
+.fc .fc-button,
+.fc .fc-button-primary {
+    padding: 0.4rem 0.85rem !important;
+    font-family: 'Montserrat', sans-serif !important;
+    font-weight: 500 !important;
+    font-size: 0.8rem !important;
+    border-radius: 4px !important;
+    border: 1px solid rgba(0,0,0,0.14) !important;
+    background: transparent !important;
+    color: var(--color-navy) !important;
+    transition: all 0.2s ease !important;
+    box-shadow: none !important;
+}
+
+.fc .fc-button:hover,
+.fc .fc-button-primary:hover {
+    background: var(--color-navy) !important;
+    color: #fff !important;
+    border-color: var(--color-navy) !important;
+}
+
+.fc .fc-button-active,
+.fc .fc-button-primary:not(:disabled).fc-button-active {
+    background: var(--color-navy) !important;
+    color: #fff !important;
+    border-color: var(--color-navy) !important;
+}
+
+/* Day headers */
+.fc .fc-col-header-cell-cushion {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(0,0,0,0.35);
+    padding: 0.75rem 0;
+    text-decoration: none !important;
+}
+
+/* Day cells */
+.fc-theme-standard td,
+.fc-theme-standard th,
+.fc-theme-standard .fc-scrollgrid {
+    border-color: rgba(0,0,0,0.06) !important;
+}
+
+.fc .fc-scrollgrid {
+    border: none !important;
+}
+
+.fc .fc-daygrid-day-frame {
+    padding: 4px;
+    border-radius: 8px;
+    transition: background 0.2s ease;
+    min-height: 70px;
+}
+
+.fc .fc-daygrid-day:hover .fc-daygrid-day-frame {
+    background: rgba(0,0,0,0.025);
+}
+
+.fc .fc-daygrid-day-number {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.8rem;
+    color: var(--color-navy);
+    padding: 4px 6px;
+    text-decoration: none !important;
+}
+
+/* Today — bottom accent only */
+.fc .fc-day-today {
+    background: transparent !important;
+}
+
+.fc .fc-day-today .fc-daygrid-day-number {
+    border-bottom: 2px solid var(--color-brown);
+    font-weight: 700;
+    color: var(--color-navy);
+}
+
+/* Past dates — muted, no pattern */
+.fc .fc-day-past {
+    opacity: 0.4;
+    background: transparent !important;
+}
+
+.fc .fc-day-past .fc-daygrid-day-frame {
+    background: none !important;
+    background-image: none !important;
+}
+
+.fc .fc-day-past .fc-daygrid-day-number {
+    color: #888;
+}
+
+/* Events */
+.fc .fc-event {
+    cursor: pointer;
+    border: none !important;
+    box-shadow: none;
+    border-radius: 3px;
+    transition: opacity 0.2s;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 1px 5px;
+}
+
+.fc .fc-event:hover {
+    opacity: 0.82;
+    transform: none;
+}
+
+.fc .fc-event-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Past events */
+.fc .fc-day-past .fc-event {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.fc .fc-day-past .fc-event:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+/* Event modal */
+.event-modal-content {
+    padding: 1rem;
+    font-family: 'Montserrat', sans-serif;
+    color: var(--color-navy);
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    color: #fff;
+    font-weight: 500;
+    margin-bottom: 1rem;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.82rem;
+}
+
+.event-details {
+    margin-bottom: 1.5rem;
+}
+
+.event-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+
+.event-actions .btn {
+    padding: 0.5rem 1.25rem;
+    border-radius: 20px;
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-family: 'Montserrat', sans-serif;
+    letter-spacing: 0.05em;
+}
+
+/* ── Chalet filter chips ──────────────────────────────────── */
+.cal-filter-bar {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 0 4px 20px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    justify-content: center;
+}
+.cal-filter-bar::-webkit-scrollbar { display: none; }
+
+.cal-chip {
+    flex-shrink: 0;
+    padding: 8px 22px;
+    border-radius: 100px;
+    border: 1.5px solid var(--color-navy, #1a2a3a);
+    background: transparent;
+    color: var(--color-navy, #1a2a3a);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    white-space: nowrap;
+}
+.cal-chip:hover {
+    background: rgba(0, 0, 0, 0.04);
+}
+.cal-chip--active {
+    background: var(--color-navy, #1a2a3a);
+    color: #fff;
+    border-color: var(--color-navy, #1a2a3a);
+}
+
+[dir="rtl"] .cal-filter-bar {
+    direction: rtl;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .fc .fc-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+    }
+
+    .fc .fc-toolbar-chunk {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .fc .fc-toolbar-title {
+        font-size: 1.1rem;
+        text-align: center;
+    }
+
+    .fc .fc-button,
+    .fc .fc-button-primary {
+        padding: 0.35rem 0.65rem !important;
+        font-size: 0.78rem !important;
+    }
+
+    .fc .fc-daygrid-day-frame {
+        min-height: 50px;
+    }
+
+    .event-actions {
+        flex-direction: column;
+    }
+
+    .event-actions .btn {
+        width: 100%;
+        text-align: center;
+    }
+
+    .cal-filter-bar {
+        justify-content: flex-start;
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+    .cal-chip {
+        padding: 6px 16px;
+        font-size: 0.8rem;
+    }
+
+    /* Filter mode: hide event text on mobile, show clean color blocks only */
+    .cal-filter-mode .fc-event-title,
+    .cal-filter-mode .fc-event-title-container {
+        display: none;
+    }
+}

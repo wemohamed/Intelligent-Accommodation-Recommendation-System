@@ -1,0 +1,94 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+  <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+  <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+  <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+  <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Inactive" xml_space="preserve">
+  <value>Inactive</value>
+  </data>
+  <data name="All" xml_space="preserve">
+  <value>All</value>
+  </data>
+  <data name="It will be hidden from the list but you can restore it later." xml_space="preserve">
+  <value>It will be hidden from the list but you can restore it later.</value>
+  </data>
+  <data name="Dinner" xml_space="preserve">
+  <value>Dinner</value>
+  </data>
+  <data name="Active" xml_space="preserve">
+  <value>Active</value>
+  </data>
+  <data name="Meal Types" xml_space="preserve">
+  <value>Meal Types</value>
+  </data>
+  <data name="Chalet" xml_space="preserve">
+  <value>Chalet</value>
+  </data>
+  <data name="Price" xml_space="preserve">
+  <value>Price</value>
+  </data>
+  <data name="Category" xml_space="preserve">
+  <value>Category</value>
+  </data>
+  <data name="Create New Meal Type" xml_space="preserve">
+  <value>Create New Meal Type</value>
+  </data>
+  <data name="OMR" xml_space="preserve">
+  <value>OMR</value>
+  </data>
+  <data name="Source" xml_space="preserve">
+  <value>Source</value>
+  </data>
+  <data name="Image" xml_space="preserve">
+  <value>Image</value>
+  </data>
+  <data name="Manage different types of meals and their pricing/source" xml_space="preserve">
+  <value>Manage different types of meals and their pricing/source</value>
+  </data>
+  <data name="Actions" xml_space="preserve">
+  <value>Actions</value>
+  </data>
+  <data name="Yes, archive it!" xml_space="preserve">
+  <value>Yes, archive it!</value>
+  </data>
+  <data name="Archive this meal?" xml_space="preserve">
+  <value>Archive this meal?</value>
+  </data>
+  <data name="Status" xml_space="preserve">
+  <value>Status</value>
+  </data>
+  <data name="Type" xml_space="preserve">
+  <value>Type</value>
+  </data>
+  <data name="Name" xml_space="preserve">
+  <value>Name</value>
+  </data>
+  <data name="Meal Types Management" xml_space="preserve">
+  <value>Meal Types Management</value>
+  </data>
+  <data name="Restaurant" xml_space="preserve">
+  <value>Restaurant</value>
+  </data>
+  <data name="Deleted Meals" xml_space="preserve">
+  <value>Deleted Meals</value>
+  </data>
+  <data name="Breakfast" xml_space="preserve">
+  <value>Breakfast</value>
+  </data>
+  <data name="Meal Type List" xml_space="preserve">
+  <value>Meal Type List</value>
+  </data>
+  <data name="Serving Size" xml_space="preserve">
+  <value>Serving Size</value>
+  </data>
+  
+</root>

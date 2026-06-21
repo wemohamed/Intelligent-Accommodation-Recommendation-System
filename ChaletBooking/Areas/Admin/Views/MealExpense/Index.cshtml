@@ -1,0 +1,520 @@
+@model ChaletBooking.Web.ViewModels.MealExpenseTrackingVM
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+@{
+    ViewData["Title"] = @Localizer["Meal Expense Tracking"];
+}
+
+<!-- Page Header -->
+<div class="admin-page-header">
+    <div class="admin-page-header-left">
+        <h2 class="admin-page-title">@Localizer["Meal Expense Tracking"]</h2>
+        <p class="admin-page-subtitle">@Localizer["Track and process outstanding meal and add-on expenses"]</p>
+    </div>
+    <div class="admin-page-header-actions">
+        <a href="@Url.Action("PaymentHistory")" class="btn btn-outline-secondary d-flex align-items-center gap-2">
+            <i class="fas fa-history"></i> @Localizer["Payment History"]
+        </a>
+    </div>
+</div>
+
+<!-- Main Card -->
+<div class="card border-0">
+    <div class="card-header d-flex align-items-center">
+        <h6>
+            <i class="fas fa-utensils me-2" style="color:var(--admin-primary);"></i>
+            @Localizer["Meal Expense Tracking"]
+        </h6>
+    </div>
+    <div class="card-body">
+                    <!-- Filters Section -->
+                    <form id="filterForm">
+                        <div class="row g-3 mb-4">
+                            <!-- Row 1: Dropdowns -->
+                            <div class="col-12 col-sm-6 col-lg-3">
+                                <label for="ChaletId" class="form-label">@Localizer["Chalet"]</label>
+                                <select id="ChaletId" name="ChaletId" class="form-select">
+                                    <option value="">@Localizer["All Chalets"]</option>
+                                    @if (Model.ChaletList != null)
+                                    {
+                                        @foreach (var chalet in Model.ChaletList)
+                                        {
+                                            <option value="@chalet.Value">@chalet.Text</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-12 col-sm-6 col-lg-3">
+                                <label for="Source" class="form-label">@Localizer["Source"]</label>
+                                <select id="Source" name="Source" class="form-select">
+                                    @if (Model.SourceList != null)
+                                    {
+                                        @foreach (var source in Model.SourceList)
+                                        {
+                                            <option value="@source.Value" selected="@(source.Value == Model.Source)">@source.Text</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-12 col-sm-6 col-lg-3">
+                                <label for="MealType" class="form-label">@Localizer["Meal Type"]</label>
+                                <select id="MealType" name="MealType" class="form-select">
+                                    @if (Model.MealTypeList != null)
+                                    {
+                                        @foreach (var mealType in Model.MealTypeList)
+                                        {
+                                            <option value="@mealType.Value" selected="@(mealType.Value == Model.MealType)">@mealType.Text</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-12 col-sm-6 col-lg-3">
+                                <label for="PaymentStatus" class="form-label">@Localizer["Payment Status"]</label>
+                                <select id="PaymentStatus" name="PaymentStatus" class="form-select">
+                                    @if (Model.PaymentStatuses != null)
+                                    {
+                                        @foreach (var status in Model.PaymentStatuses)
+                                        {
+                                            <option value="@status.Value" selected="@(status.Value == Model.PaymentStatus)">@status.Text</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+
+                            <!-- Row 2: Date inputs and Search button -->
+                            <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                                <label for="StartDate" class="form-label">@Localizer["Start Date"]</label>
+                                <input type="date" id="StartDate" name="StartDate" class="form-control"
+                                       value="@($"{Model.StartDate:yyyy-MM-dd}")" />
+                            </div>
+                            <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                                <label for="EndDate" class="form-label">@Localizer["End Date"]</label>
+                                <input type="date" id="EndDate" name="EndDate" class="form-control"
+                                       value="@($"{Model.EndDate:yyyy-MM-dd}")" />
+                            </div>
+                            <div class="col-12 col-lg-4 col-xl-4 d-flex align-items-end">
+                                <button type="button" id="applyFilters" class="btn btn-success w-100">
+                                    <i class="fas fa-search me-2"></i>
+                                    <span>@Localizer["Search"]</span>
+                                </button>
+                            </div>
+                            <div class="col-12 col-lg-2 col-xl-2 d-flex align-items-end mt-2 mt-lg-0">
+                                <div class="btn-group w-100">
+                                    <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                        <i class="bi bi-download me-1"></i> @Localizer["Export"]
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item export-btn" data-format="pdf" href="#">
+                                            <i class="bi bi-file-earmark-pdf me-2 text-danger"></i> @Localizer["Export PDF"]
+                                        </a></li>
+                                        <li><a class="dropdown-item export-btn" data-format="xlsx" href="#">
+                                            <i class="bi bi-file-earmark-spreadsheet me-2 text-success"></i> @Localizer["Export Excel"]
+                                        </a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Summary Cards -->
+                    <div class="row mb-4" id="summaryCards" style="display: none;">
+                        <div class="col-md-3">
+                            <div class="card border-primary">
+                                <div class="card-body text-center">
+                                    <h5 class="text-primary">@Localizer["Total Expense"]</h5>
+                                    <h3 id="totalExpenseAmount" class="text-primary">0.000</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-success">
+                                <div class="card-body text-center">
+                                    <h5 class="text-success">@Localizer["Paid Amount"]</h5>
+                                    <h3 id="totalPaidAmount" class="text-success">0.000</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-danger">
+                                <div class="card-body text-center">
+                                    <h5 class="text-danger">@Localizer["Unpaid Amount"]</h5>
+                                    <h3 id="totalUnpaidAmount" class="text-danger">0.000</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-info">
+                                <div class="card-body text-center">
+                                    <h5 class="text-info">@Localizer["Unique Items"]</h5>
+                                    <h3 id="uniqueItemsCount" class="text-info">0</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <button type="button" id="processPaymentBtn" class="btn btn-primary" disabled>
+                                <i class="fas fa-credit-card me-2"></i>@Localizer["Process Selected Payment"]
+                            </button>
+                            <button type="button" id="selectAllBtn" class="btn btn-outline-secondary ms-2">
+                                <i class="fas fa-check-square me-2"></i>@Localizer["Select All Visible"]
+                            </button>
+                            <button type="button" id="clearSelectionBtn" class="btn btn-outline-secondary ms-2">
+                                <i class="fas fa-times me-2"></i>@Localizer["Clear Selection"]
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Data Table -->
+                    <div class="table-responsive">
+                        <table id="mealExpenseTable" class="table table-striped table-bordered table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th width="30px">
+                                        <input type="checkbox" id="selectAllCheckbox" class="form-check-input">
+                                    </th>
+                                    <th>@Localizer["Date"]</th>
+                                    <th>@Localizer["Chalet"]</th>
+                                    <th>@Localizer["Guest Name"]</th>
+                                    <th>@Localizer["Item Name"]</th>
+                                    <th>@Localizer["Source"]</th>
+                                    <th>@Localizer["Expense/Unit"]</th>
+                                    <th>@Localizer["Category"]</th>
+                                    <th>@Localizer["Qty"]</th>
+                                    <th>@Localizer["Total Expense"]</th>
+                                    <th>@Localizer["Status"]</th>
+                                    <th>@Localizer["Actions"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data will be populated via AJAX -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+</div>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">@Localizer["Loading..."]</span>
+                </div>
+                <p class="mt-2 mb-0">@Localizer["Loading data..."]</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            let table;
+            let selectedItems = { meals: [], addOns: [] };
+
+            // Initialize DataTable
+            function initializeTable() {
+                if (table) {
+                    table.destroy();
+                }
+
+                table = $('#mealExpenseTable').DataTable({
+                    processing: true,
+                    serverSide: true,
+                    ajax: {
+                        url: '@Url.Action("GetUnpaidMealItems")',
+                        type: 'GET',
+                        data: function (d) {
+                            return {
+                                chaletId: $('#ChaletId').val() || null,
+                                source: $('#Source').val() || 'All',
+                                paymentStatus: $('#PaymentStatus').val() || 'Unpaid',
+                                mealType: $('#MealType').val() || 'All', // NEW PARAMETER
+                                startDate: $('#StartDate').val() || null,
+                                endDate: $('#EndDate').val() || null,
+                                draw: d.draw,
+                                start: d.start,
+                                length: d.length,
+                                sortColumn: d.columns && d.order && d.order.length > 0 ?
+                                          (d.columns[d.order[0].column].data || 'Date') : 'Date',
+                                sortDirection: d.order && d.order.length > 0 ? d.order[0].dir : 'desc'
+                            };
+                        },
+                        dataSrc: function (json) {
+                            console.log('Server response:', json);
+
+                            if (json.error) {
+                                console.error('Server error:', json.error);
+                                if (typeof toastr !== 'undefined') {
+                                    toastr.error(json.error);
+                                } else {
+                                    alert('Error: ' + json.error);
+                                }
+                                return [];
+                            }
+
+                            updateSummaryCards(json);
+                            return json.data || [];
+                        },
+                        error: function (xhr, error, code) {
+                            console.error('AJAX Error:', error, code, xhr.responseText);
+                            if (typeof toastr !== 'undefined') {
+                                toastr.error(document.documentElement.lang === 'ar' ? 'فشل تحميل البيانات. يرجى التحقق من وحدة التحكم.' : 'Failed to load data. Please check the console for details.');
+                            } else {
+                                alert(document.documentElement.lang === 'ar' ? 'فشل تحميل البيانات. يرجى تحديث الصفحة.' : 'Failed to load data. Please refresh the page.');
+                            }
+                        }
+                    },
+                    columns: [
+                        {
+                            data: null,
+                            orderable: false,
+                            searchable: false,
+                            width: "30px",
+                            render: function (data, type, row) {
+                                const isChecked = isItemSelected(row.itemCategory, row.id, row.mealSelectionId);
+                                // FIXED: Only allow selection of unpaid items
+                                if (row.isPaid) {
+                                    return '<input type="checkbox" class="form-check-input" disabled title="Already paid">';
+                                }
+                                return `<input type="checkbox" class="form-check-input item-checkbox"
+                                   data-type="${row.itemCategory}"
+                                   data-id="${row.id}"
+                                   data-meal-selection-id="${row.mealSelectionId || ''}"
+                                   ${isChecked ? 'checked' : ''}>`;
+                            }
+                        },
+                        {
+                            data: 'date',
+                            name: 'Date',
+                            render: function(data, type, row) {
+                                return new Date(data).toLocaleDateString();
+                            }
+                        },
+                        { data: 'chaletName', name: 'ChaletName' },
+                        { data: 'guestName', name: 'GuestName' },
+                        { data: 'itemName', name: 'ItemName' },
+                        {
+                            data: 'itemSourceDisplay',
+                            name: 'ItemSource',
+                            render: function (data, type, row) {
+                                return `<span class="badge ${row.itemSource === 'restaurant' ? 'bg-warning text-dark' : 'bg-info'}">${data}</span>`;
+                            }
+                        },
+                        {
+                            data: 'expensePerUnit',
+                            name: 'ExpensePerUnit',
+                            className: 'text-end',
+                            render: function(data, type, row) {
+                                return parseFloat(data).toFixed(3);
+                            }
+                        },
+                        {
+                            data: 'itemCategory',
+                            name: 'ItemCategory',
+                            render: function(data, type, row) {
+                                // IMPROVED: Better category display with badges
+                                const categoryMap = {
+                                    'breakfast': { class: 'bg-primary', text: 'Breakfast' },
+                                    'dinner': { class: 'bg-secondary', text: 'Dinner' },
+                                    'AddOn': { class: 'bg-success', text: 'Add-On' }
+                                };
+                                const cat = categoryMap[data] || { class: 'bg-dark', text: data };
+                                return `<span class="badge ${cat.class}">${cat.text}</span>`;
+                            }
+                        },
+                        { data: 'quantity', name: 'Quantity', className: 'text-center' },
+                        {
+                            data: 'totalExpense',
+                            name: 'TotalExpense',
+                            className: 'text-end',
+                            render: function(data, type, row) {
+                                return parseFloat(data).toFixed(3);
+                            }
+                        },
+                        {
+                            data: 'isPaid',
+                            name: 'IsPaid',
+                            render: function (data, type, row) {
+                                return data
+                                    ? `<span class="badge bg-success">Paid</span><br><small class="text-muted">${row.paymentDate ? new Date(row.paymentDate).toLocaleDateString() : ''}</small>`
+                                    : `<span class="badge bg-danger">Unpaid</span>`;
+                            }
+                        },
+                        {
+                            data: null,
+                            orderable: false,
+                            searchable: false,
+                            render: function (data, type, row) {
+                                return `<button class="btn btn-sm btn-outline-info view-details" data-booking-id="${row.bookingId}">
+                                          <i class="fas fa-eye"></i>
+                                        </button>`;
+                            }
+                        }
+                    ],
+                    pageLength: 25,
+                    lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+                    order: [[1, 'desc']],
+                    responsive: true,
+                    language: {
+                        processing: '<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>',
+                        emptyTable: 'No meal expense data available'
+                    }
+                });
+            }
+
+            // Update summary cards
+            function updateSummaryCards(data) {
+                $('#totalExpenseAmount').text(parseFloat(data.totalExpenseAmount || 0).toFixed(3));
+                $('#totalPaidAmount').text(parseFloat(data.totalPaidAmount || 0).toFixed(3));
+                $('#totalUnpaidAmount').text(parseFloat(data.totalUnpaidAmount || 0).toFixed(3));
+                $('#uniqueItemsCount').text(data.uniqueItemsCount || 0);
+                $('#summaryCards').show();
+            }
+
+            // Check if item is selected
+            function isItemSelected(category, id, mealSelectionId) {
+                if (category.toLowerCase() === 'addon') {
+                    return selectedItems.addOns.includes(parseInt(id));
+                } else {
+                    // For meals, check using the composite ID (breakfast_123, dinner_456)
+                    return selectedItems.meals.includes(id);
+                }
+            }
+
+            // FIXED: Update selected items logic
+            function updateSelectedItems() {
+                selectedItems = { meals: [], addOns: [] };
+
+                $('.item-checkbox:checked').each(function () {
+                    const type = $(this).data('type');
+                    const id = $(this).data('id');
+
+                    if (type.toLowerCase() === 'addon') {
+                        const addOnId = parseInt(id);
+                        if (!selectedItems.addOns.includes(addOnId)) {
+                            selectedItems.addOns.push(addOnId);
+                        }
+                    } else {
+                        // For breakfast/dinner, use the composite ID
+                        if (!selectedItems.meals.includes(id)) {
+                            selectedItems.meals.push(id);
+                        }
+                    }
+                });
+
+                console.log('Updated selection:', selectedItems);
+
+                const totalSelected = selectedItems.meals.length + selectedItems.addOns.length;
+                $('#processPaymentBtn').prop('disabled', totalSelected === 0);
+
+                // Update button text with count
+                if (totalSelected > 0) {
+                    $('#processPaymentBtn').html(`<i class="fas fa-credit-card me-2"></i>Process Payment (${totalSelected} items)`);
+                } else {
+                    $('#processPaymentBtn').html('<i class="fas fa-credit-card me-2"></i>Process Selected Payment');
+                }
+            }
+
+            // Apply filters and reload table
+            $('#applyFilters').click(function () {
+                console.log('Applying filters:', {
+                    chaletId: $('#ChaletId').val(),
+                    source: $('#Source').val(),
+                    paymentStatus: $('#PaymentStatus').val(),
+                    mealType: $('#MealType').val(), // NEW
+                    startDate: $('#StartDate').val(),
+                    endDate: $('#EndDate').val()
+                });
+
+                // Clear selections when filters change
+                selectedItems = { meals: [], addOns: [] };
+                $('#selectAllCheckbox').prop('checked', false);
+                $('#processPaymentBtn').prop('disabled', true);
+
+                table.ajax.reload();
+            });
+
+            // Event handlers
+            $('#mealExpenseTable').on('change', '.item-checkbox', function () {
+                updateSelectedItems();
+            });
+
+            $('#selectAllCheckbox').change(function () {
+                $('.item-checkbox:visible:not(:disabled)').prop('checked', this.checked);
+                updateSelectedItems();
+            });
+
+            $('#selectAllBtn').click(function () {
+                $('.item-checkbox:visible:not(:disabled)').prop('checked', true);
+                updateSelectedItems();
+            });
+
+            $('#clearSelectionBtn').click(function () {
+                $('.item-checkbox').prop('checked', false);
+                $('#selectAllCheckbox').prop('checked', false);
+                selectedItems = { meals: [], addOns: [] };
+                $('#processPaymentBtn').prop('disabled', true);
+                $('#processPaymentBtn').html('<i class="fas fa-credit-card me-2"></i>Process Selected Payment');
+            });
+
+            $('#processPaymentBtn').click(function () {
+                const mealIds = selectedItems.meals.join(',');
+                const addOnIds = selectedItems.addOns.join(',');
+
+                console.log('Processing payment with:', { mealIds, addOnIds });
+
+                if (!mealIds && !addOnIds) {
+                    if (typeof toastr !== 'undefined') {
+                        toastr.warning(document.documentElement.lang === 'ar' ? 'يرجى تحديد العناصر لمعالجة الدفع.' : 'Please select items to process payment.');
+                    } else {
+                        alert(document.documentElement.lang === 'ar' ? 'يرجى تحديد العناصر لمعالجة الدفع.' : 'Please select items to process payment.');
+                    }
+                    return;
+                }
+
+                const url = '@Url.Action("ProcessPayment")' +
+                           `?selectedMealIds=${encodeURIComponent(mealIds)}&selectedAddOnIds=${encodeURIComponent(addOnIds)}`;
+                window.location.href = url;
+            });
+
+            // Initialize table on page load
+            initializeTable();
+
+            // Auto-refresh every 30 seconds (optional - only if no selections)
+            setInterval(function () {
+                if (table && selectedItems.meals.length === 0 && selectedItems.addOns.length === 0) {
+                    table.ajax.reload(null, false);
+                }
+            }, 30000);
+        });
+        // Export buttons
+        var exportUrls = {
+            pdf: '@Url.Action("ExportPdf", "MealExpense", new { area = "Admin" })',
+            xlsx: '@Url.Action("ExportExcel", "MealExpense", new { area = "Admin" })'
+        };
+        document.querySelectorAll('.export-btn').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                var format = this.getAttribute('data-format');
+                var params = new URLSearchParams();
+                var chaletId = document.getElementById('ChaletId').value;
+                var source = document.getElementById('Source').value;
+                var paymentStatus = document.getElementById('PaymentStatus').value;
+                var mealType = document.getElementById('MealType').value;
+                var startDate = document.getElementById('StartDate').value;
+                var endDate = document.getElementById('EndDate').value;
+                if (chaletId) params.set('chaletId', chaletId);
+                if (source) params.set('source', source);
+                if (paymentStatus) params.set('paymentStatus', paymentStatus);
+                if (mealType) params.set('mealType', mealType);
+                if (startDate) params.set('startDate', startDate);
+                if (endDate) params.set('endDate', endDate);
+                window.location.href = exportUrls[format] + '?' + params.toString();
+            });
+        });
+    </script>
+}

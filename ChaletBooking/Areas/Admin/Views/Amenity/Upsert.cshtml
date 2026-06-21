@@ -1,0 +1,52 @@
+@model AmenityVM
+
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = Localizer["Amenities"];
+}
+
+<div class="card shadow border-0 my-4">
+    <div class="card-header bg-secondary bg-gradient ml-0 py-3">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="text-white py-2">
+                    @(Model.Amenity.Id != 0 ? Localizer["Update"] : Localizer["Create"]) @Localizer["Amenity"]
+                </h2>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-4">
+        <form method="post" class="row">
+            <input hidden asp-for="Amenity.Id" />
+            <div class="p-3">
+                <div class="form-floating py-1 col-12">
+                    <input asp-for="Amenity.Name" class="form-control border shadow" />
+                    <label asp-for="Amenity.Name" class="ms-2">@Localizer["Name"]</label>
+                    <span asp-validation-for="Amenity.Name" class="text-danger"></span>
+                </div>
+                <div class="form-floating py-1 col-12">
+                    <input asp-for="Amenity.NameAr" class="form-control border shadow" />
+                    <label asp-for="Amenity.NameAr" class="ms-2">@Localizer["Name in Arabic"]</label>
+                    <span asp-validation-for="Amenity.NameAr" class="text-danger"></span>
+                </div>
+                <div class="row pt-2">
+                    <div class="col-6 col-md-3">
+                        <button type="submit" class="btn btn-primary form-control">
+                            @(Model.Amenity.Id != 0 ? Localizer["Update"] : Localizer["Create"])
+                        </button>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <a asp-controller="Amenity" asp-action="Index" class="btn btn-secondary w-100">
+                            <i class="bi bi-x-circle"></i> @Localizer["Cancel"]
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

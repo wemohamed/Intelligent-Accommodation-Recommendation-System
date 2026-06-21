@@ -1,0 +1,384 @@
+@model ChaletBooking.Web.ViewModels.ProcessMealPaymentVM
+@using System.Globalization
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer 
+
+@{
+    ViewData["Title"] = @Localizer["Process Meal Payment"];
+    var isArabic = CultureInfo.CurrentCulture.Name.StartsWith("ar");
+}
+
+<style>
+    .card-header h5 {
+        margin-bottom: 0;
+    }
+
+    #receiptPreview {
+        transition: all 0.3s ease;
+    }
+
+        #receiptPreview:hover {
+            border-color: #0d6efd;
+        }
+
+    .table thead th {
+        border-top: none;
+        font-weight: 600;
+    }
+
+    .badge {
+        font-size: 0.75em;
+    }
+</style>
+
+<div class="card shadow border-0 my-4">
+    <div class="card-header bg-secondary bg-gradient ml-0 py-3">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="text-white py-2"><i class="fas fa-credit-card me-2"></i>@Localizer["Process Meal Payment"]</h2>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-4">
+                    <form asp-action="ProcessPayment" method="post" enctype="multipart/form-data" id="paymentForm">
+                        @Html.AntiForgeryToken()
+
+                        <!-- Hidden Fields -->
+                        <input type="hidden" asp-for="SelectedMealSelectionIds" />
+                        <input type="hidden" asp-for="SelectedAddOnSelectionIds" />
+
+                        <!-- Payment Summary Section -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="card border-info">
+                                    <div class="card-header bg-info text-white">
+                                        <h5 class="card-title mb-0">
+                                            <i class="fas fa-calculator me-2"></i>@Localizer["Payment Summary"]
+                                        </h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div asp-validation-summary="All" class="text-danger"></div>
+
+                                            <div class="col-md-3">
+                                                <div class="text-center">
+                                                    <h6 class="text-muted">@Localizer["Meals"]</h6>
+                                                    <h4 class="text-primary">@Model.MealSelections?.Count</h4>
+                                                    <p class="text-muted mb-0">@Localizer["Items"]</p>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="text-center">
+                                                    <h6 class="text-muted">@Localizer["Add-Ons"]</h6>
+                                                    <h4 class="text-success">@Model.AddOnSelections?.Count</h4>
+                                                    <p class="text-muted mb-0">@Localizer["Items"]</p>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="text-center">
+                                                    <h6 class="text-muted">@Localizer["Meal Expense"]</h6>
+                                                    <h4 class="text-warning">@Model.TotalMealExpense.ToString("F3", CultureInfo.InvariantCulture)</h4>
+                                                    <p class="text-muted mb-0">@Localizer["Amount"]</p>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="text-center">
+                                                    <h6 class="text-muted">@Localizer["Add-On Expense"]</h6>
+                                                    <h4 class="text-warning">@Model.TotalAddOnExpense.ToString("F3", CultureInfo.InvariantCulture)</h4>
+                                                    <p class="text-muted mb-0">@Localizer["Amount"]</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <hr>
+                                        <div class="row">
+                                            <div class="col-12 text-center">
+                                                <h5 class="text-muted">@Localizer["Total Payment Amount"]</h5>
+                                                <h2 class="text-success">
+                                                    <strong>@Model.TotalAmount.ToString("F3", CultureInfo.InvariantCulture)</strong>
+                                                    <input type="hidden" asp-for="TotalAmount" />
+                                                    <input type="hidden" asp-for="TotalMealExpense" />
+                                                    <input type="hidden" asp-for="TotalAddOnExpense" />
+                                                </h2>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payment Information Form -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-secondary text-white">
+                                        <h5 class="card-title mb-0">
+                                            <i class="fas fa-info-circle me-2"></i>@Localizer["Payment Information"]
+                                        </h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <label asp-for="PaymentDate" class="form-label">@Localizer["Payment Date"] <span class="text-danger">*</span></label>
+                                            <input asp-for="PaymentDate" type="date" class="form-control" max="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                                            <span asp-validation-for="PaymentDate" class="text-danger"></span>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label asp-for="PaymentMethod" class="form-label">@Localizer["Payment Method"] <span class="text-danger">*</span></label>
+                                            <select asp-for="PaymentMethod" class="form-select" required>
+                                                <option value="">@Localizer["Select Payment Method"]</option>
+                                                <option value="Cash">@Localizer["Cash"]</option>
+                                                <option value="Card">@Localizer["Card"]</option>
+                                                <option value="Bank Transfer">@Localizer["Bank Transfer"]</option>
+                                                <option value="Check">@Localizer["Check"]</option>
+                                            </select>
+                                            <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label asp-for="ReceiptImage" class="form-label">@Localizer["Receipt Image"]</label>
+                                            <input asp-for="ReceiptImage" type="file" class="form-control" accept="image/*" />
+                                            <div class="form-text">@Localizer["Optional. Accepted formats: JPG, PNG, WEBP. Max size: 5MB"]</div>
+                                            <span asp-validation-for="ReceiptImage" class="text-danger"></span>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label asp-for="PaymentNotes" class="form-label">@Localizer["Payment Notes"]</label>
+                                            <textarea asp-for="PaymentNotes" class="form-control" rows="3" placeholder="@Localizer["Optional notes about this payment..."]"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Receipt Preview -->
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-secondary text-white">
+                                        <h5 class="card-title mb-0">
+                                            <i class="fas fa-image me-2"></i>@Localizer["Receipt Preview"]
+                                        </h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="receiptPreview" class="text-center p-4 border border-2 border-dashed rounded" style="min-height: 200px;">
+                                            <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                            <p class="text-muted">@Localizer["Upload a receipt image to see preview"]</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Selected Items Details -->
+                        @if (Model.MealSelections?.Any() == true || Model.AddOnSelections?.Any() == true)
+                        {
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <div class="card">
+                                        <div class="card-header bg-dark text-white">
+                                            <h5 class="card-title mb-0">
+                                                <i class="fas fa-list me-2"></i>@Localizer["Selected Items for Payment"]
+                                            </h5>
+                                        </div>
+                                        <div class="card-body p-0">
+                                            <div class="table-responsive">
+                                                <table class="table table-striped mb-0">
+                                                    <thead class="table-light">
+                                                        <tr>
+                                                            <th>@Localizer["Date"]</th>
+                                                            <th>@Localizer["Category"]</th>
+                                                            <th>@Localizer["Chalet"]</th>
+                                                            <th>@Localizer["Guest"]</th>
+                                                            <th>@Localizer["Item"]</th>
+                                                            <th>@Localizer["Source"]</th>
+                                                            <th class="text-end">@Localizer["Unit Price"]</th>
+                                                            <th class="text-center">@Localizer["Qty"]</th>
+                                                            <th class="text-end">@Localizer["Total"]</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @if (Model.MealSelections?.Any() == true && Model.SelectedMealTypeInfo?.Any() == true)
+                                                        {
+                                                            @foreach (var selectedType in Model.SelectedMealTypeInfo)
+                                                            {
+                                                                var meal = Model.MealSelections.FirstOrDefault(m => m.Id == selectedType.MealSelectionId);
+                                                                if (meal != null)
+                                                                {
+                                                                    @if (selectedType.MealType == "breakfast" && meal.BreakfastType != null)
+                                                                    {
+                                                                        <tr>
+                                                                            <td>@meal.Date.ToString("yyyy-MM-dd")</td>
+                                                                            <td><span class="badge bg-primary">@Localizer["Breakfast"]</span></td>
+                                                                            <td>@(isArabic && !string.IsNullOrEmpty(meal.Booking?.Chalet?.NameAr) ? meal.Booking.Chalet.NameAr : meal.Booking?.Chalet?.Name)</td>
+                                                                            <td>@meal.Booking?.GuestName</td>
+                                                                            <td>@(isArabic && !string.IsNullOrEmpty(meal.BreakfastType.NameAr) ? meal.BreakfastType.NameAr : meal.BreakfastType.Name)</td>
+                                                                            <td>
+                                                                                <span class="badge @(meal.BreakfastType.Source == "restaurant" ? "bg-warning" : "bg-info")">
+                                                                                    @(meal.BreakfastType.Source == "restaurant" ? Localizer["Restaurant"].Value : Localizer["Chalet"].Value)
+                                                                                </span>
+                                                                            </td>
+                                                                            <td class="text-end">@meal.BreakfastType.ExpensePerUnit.ToString("F3", CultureInfo.InvariantCulture)</td>
+                                                                            <td class="text-center">1</td>
+                                                                            <td class="text-end">
+                                                                                <strong>@meal.BreakfastType.ExpensePerUnit.ToString("F3", CultureInfo.InvariantCulture)</strong>
+                                                                            </td>
+                                                                        </tr>
+                                                                    }
+                                                                    else if (selectedType.MealType == "dinner" && meal.DinnerType != null)
+                                                                    {
+                                                                        <tr>
+                                                                            <td>@meal.Date.ToString("yyyy-MM-dd")</td>
+                                                                            <td><span class="badge bg-secondary">@Localizer["Dinner"]</span></td>
+                                                                            <td>@(isArabic && !string.IsNullOrEmpty(meal.Booking?.Chalet?.NameAr) ? meal.Booking.Chalet.NameAr : meal.Booking?.Chalet?.Name)</td>
+                                                                            <td>@meal.Booking?.GuestName</td>
+                                                                            <td>@(isArabic && !string.IsNullOrEmpty(meal.DinnerType.NameAr) ? meal.DinnerType.NameAr : meal.DinnerType.Name)</td>
+                                                                            <td>
+                                                                                <span class="badge @(meal.DinnerType.Source == "restaurant" ? "bg-warning" : "bg-info")">
+                                                                                    @(meal.DinnerType.Source == "restaurant" ? Localizer["Restaurant"].Value : Localizer["Chalet"].Value)
+                                                                                </span>
+                                                                            </td>
+                                                                            <td class="text-end">@meal.DinnerType.ExpensePerUnit.ToString("F3", CultureInfo.InvariantCulture)</td>
+                                                                            <td class="text-center">1</td>
+                                                                            <td class="text-end">
+                                                                                <strong>@meal.DinnerType.ExpensePerUnit.ToString("F3", CultureInfo.InvariantCulture)</strong>
+                                                                            </td>
+                                                                        </tr>
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+
+                                                        @if (Model.AddOnSelections?.Any() == true)
+                                                        {
+                                                            @foreach (var addOn in Model.AddOnSelections)
+                                                            {
+                                                                <tr>
+                                                                    <td>@addOn.Date.ToString("yyyy-MM-dd")</td>
+                                                                    <td><span class="badge bg-success">@Localizer["Add-On"]</span></td>
+                                                                    <td>@(isArabic && !string.IsNullOrEmpty(addOn.Booking?.Chalet?.NameAr) ? addOn.Booking.Chalet.NameAr : addOn.Booking?.Chalet?.Name)</td>
+                                                                    <td>@addOn.Booking?.GuestName</td>
+                                                                    <td>@(isArabic && !string.IsNullOrEmpty(addOn.AddOn?.NameAr) ? addOn.AddOn.NameAr : addOn.AddOn?.Name)</td>
+                                                                    <td>
+                                                                        <span class="badge @(addOn.AddOn?.Source == "restaurant" ? "bg-warning" : "bg-info")">
+                                                                            @(addOn.AddOn?.Source == "restaurant" ? Localizer["Restaurant"].Value : Localizer["Chalet"].Value)
+                                                                        </span>
+                                                                    </td>
+                                                                    <td class="text-end">@addOn.AddOn?.ExpensePerUnit.ToString("F3")</td>
+                                                                    <td class="text-center">@addOn.Quantity</td>
+                                                                    <td class="text-end">
+                                                                        <strong>@((addOn.AddOn?.ExpensePerUnit * addOn.Quantity ?? 0).ToString("F3", CultureInfo.InvariantCulture))</strong>
+                                                                    </td>
+                                                                </tr>
+                                                            }
+                                                        }
+                                                    </tbody>
+                                                    <tfoot class="table-light">
+                                                        <tr class="fw-bold">
+                                                            <th colspan="8" class="text-end">@Localizer["Grand Total:"]</th>
+                                                            <th class="text-end text-success">@Model.TotalAmount.ToString("F3", CultureInfo.InvariantCulture)</th>
+                                                        </tr>
+                                                    </tfoot>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                                        <i class="fas fa-times me-2"></i>@Localizer["Cancel"]
+                                    </a>
+                                    <button type="submit" class="btn btn-success btn-lg" id="submitPayment">
+                                        <i class="fas fa-check me-2"></i>@Localizer["Process Payment"] (@Model.TotalAmount.ToString("F3", CultureInfo.InvariantCulture))
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Receipt image preview
+            $('#ReceiptImage').change(function (e) {
+                const file = e.target.files[0];
+                const preview = $('#receiptPreview');
+
+                if (file) {
+                    if (file.size > 5 * 1024 * 1024) { // 5MB limit
+                        alert('File size must be less than 5MB');
+                        $(this).val('');
+                        return;
+                    }
+
+                    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+                    if (!allowedTypes.includes(file.type)) {
+                        alert('Only JPG, PNG, and WEBP files are allowed');
+                        $(this).val('');
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        preview.html(`
+                            <img src="${e.target.result}" class="img-fluid rounded" style="max-height: 300px;" alt="Receipt Preview">
+                            <p class="mt-2 text-success">
+                                <i class="fas fa-check-circle"></i> ${file.name} (${(file.size / 1024).toFixed(1)} KB)
+                            </p>
+                        `);
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    preview.html(`
+                        <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">Upload a receipt image to see preview</p>
+                    `);
+                }
+            });
+
+            // Form validation
+            $('#paymentForm').submit(function (e) {
+                let isValid = true;
+                const paymentDate = $('#PaymentDate').val();
+                const paymentMethod = $('#PaymentMethod').val();
+
+                if (!paymentDate) {
+                    alert('Payment date is required');
+                    $('#PaymentDate').focus();
+                    isValid = false;
+                }
+
+                if (!paymentMethod) {
+                    alert('Payment method is required');
+                    $('#PaymentMethod').focus();
+                    isValid = false;
+                }
+
+                if (paymentDate && new Date(paymentDate) > new Date()) {
+                    alert('Payment date cannot be in the future');
+                    $('#PaymentDate').focus();
+                    isValid = false;
+                }
+
+                if (!isValid) {
+                    e.preventDefault();
+                    return false;
+                }
+
+                // Show loading state
+                const submitBtn = $('#submitPayment');
+                submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>Processing...');
+
+                return true;
+            });
+
+            // Set current date as default
+            if (!$('#PaymentDate').val()) {
+                $('#PaymentDate').val(new Date().toISOString().split('T')[0]);
+            }
+        });
+    </script>
+}

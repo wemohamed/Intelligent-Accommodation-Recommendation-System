@@ -1,0 +1,181 @@
+﻿@model ChaletInspectionVM
+
+@using System.Globalization
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = @Localizer["Chalet Inspection"];
+}
+
+<!-- Page Header -->
+<div class="admin-page-header">
+    <div class="admin-page-header-left">
+        <h2 class="admin-page-title">@Localizer["Chalet Inspection"]</h2>
+        <p class="admin-page-subtitle">@Localizer["Review and confirm post-checkout chalet conditions"]</p>
+    </div>
+    <div class="admin-page-header-actions">
+        <a asp-area="Admin" asp-action="History" class="btn btn-outline-secondary d-flex align-items-center gap-2">
+            <i class="bi bi-clock-history"></i> @Localizer["View Inspection History"]
+        </a>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- Table Card -->
+<div class="card border-0">
+    <div class="card-header d-flex align-items-center">
+        <h6>
+            <i class="bi bi-clipboard-check me-2" style="color:var(--admin-primary);"></i>
+            @Localizer["Pending Inspections"]
+        </h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table id="tblInspections" class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>@Localizer["Chalet"]</th>
+                        <th>@Localizer["Guest"]</th>
+                        <th>@Localizer["Check-Out Date"]</th>
+                        <th class="text-center">@Localizer["Action"]</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Inspection Modal -->
+<div class="modal fade" id="inspectionModal" tabindex="-1" aria-labelledby="inspectionModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="inspectionForm" asp-action="UpdateInspectionStatus" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="bookingId" name="bookingId" />
+                <input type="hidden" id="status" name="status" />
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="inspectionModalLabel">@Localizer["Confirm Inspection"]</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">@Localizer["Notes (Optional)"]</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="images" class="form-label">@Localizer["Upload Images"]</label>
+                        <input type="file" class="form-control" id="images" name="images" multiple accept="image/*">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@Localizer["Cancel"]</button>
+                    <button type="submit" class="btn btn-primary">@Localizer["Confirm"]</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var dataTable;
+
+        $(document).ready(function () {
+            loadDataTable();
+        });
+
+        function loadDataTable() {
+            dataTable = $('#tblInspections').DataTable({
+                "ajax": {
+                    "url": "/Admin/ChaletInspection/GetPendingInspections"
+                },
+                "columns": [
+                    {
+                        "data": "chalet.name",
+                        "width": "20%",
+                        "render": function (data) {
+                            return `<strong>${data}</strong>`;
+                        }
+                    },
+                    {
+                        "data": null,
+                        "width": "30%",
+                        "render": function (data) {
+                            return `${data.guestName}<br/><small class="text-muted">${data.guestPhone}</small>`;
+                        }
+                    },
+                    {
+                        "data": "checkOutDate",
+                        "width": "20%",
+                        "render": function (data) {
+                            // Parse date in ISO format
+                            const date = new Date(data);
+                            const formattedDate = date.toLocaleDateString('en-GB'); // dd-mm-yyyy format
+                            return `${formattedDate}<br/><span class="badge bg-info">1:30 PM</span>`;
+                        }
+                    },
+                    {
+                        "data": "id",
+                        "width": "30%",
+                        "className": "text-center",
+                        "render": function (data) {
+                            return `<div class="btn-group inspection-actions" role="group">
+                                        <button type="button" class="btn btn-success inspection-btn"
+                                                data-id="${data}"
+                                                data-status="Passed"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#inspectionModal">
+                                            <i class="bi bi-check-circle"></i> @Localizer["OK"]
+                                        </button>
+                                        <button type="button" class="btn btn-danger inspection-btn"
+                                                data-id="${data}"
+                                                data-status="Failed"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#inspectionModal">
+                                            <i class="bi bi-x-circle"></i> @Localizer["Damaged"]
+                                        </button>
+                                    </div>`;
+                        }
+                    }
+                ],
+                "language": {
+                    "emptyTable": "@Localizer["No pending inspections at this time."]"
+                },
+                "order": [[2, "desc"]] // Order by check-out date descending
+            });
+        }
+
+        // Set up the inspection buttons
+        $(document).on('click', '.inspection-btn', function() {
+            const bookingId = $(this).data('id');
+            const status = $(this).data('status');
+
+            // Update the hidden fields in the form
+            $('#bookingId').val(bookingId);
+            $('#status').val(status);
+
+            // Update the modal title based on the status
+            if (status === 'Passed') {
+                $('#inspectionModalLabel').text('@Localizer["Confirm Chalet OK"]');
+            } else {
+                $('#inspectionModalLabel').text('@Localizer["Confirm Chalet Damaged"]');
+            }
+        });
+    </script>
+}

@@ -1,0 +1,105 @@
+﻿@model PartyCoordinator
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = "Party Coordinator";
+}
+
+<div class="w-100 card border-0 p-4">
+    <div class="card-header bg-success bg-gradient ml-0 py-3">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="text-white py-2">@(Model.Id != 0 ? Localizer["Update"] : Localizer["Create"]) @Localizer["Party Coordinator"]</h2>
+            </div>
+        </div>
+    </div>
+    <div class="card-body border p-4">
+        @if (TempData["info"] != null)
+        {
+            <div class="alert alert-info">@TempData["info"]</div>
+        }
+        <form method="post" class="row" enctype="multipart/form-data">
+            <input hidden asp-for="Id" />
+            <div class="p-3">
+                <div class="form-floating py-1 col-12">
+                    <input asp-for="Name" class="form-control border shadow" />
+                    <label asp-for="Name">@Localizer["Name"]</label>
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+                <div class="form-floating py-1 col-12">
+                    <input asp-for="NameAr" class="form-control border shadow" />
+                    <label asp-for="NameAr">@Localizer["Name (Arabic)"]</label>
+                    <span asp-validation-for="NameAr" class="text-danger"></span>
+                </div>
+                <div class="form-floating py-1 col-12">
+                    <input asp-for="Title" class="form-control border shadow" />
+                    <label asp-for="Title">@Localizer["Title"]</label>
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+                <div class="form-floating py-1 col-12">
+                    <input asp-for="TitleAr" class="form-control border shadow" />
+                    <label asp-for="TitleAr">@Localizer["Title (Arabic)"]</label>
+                    <span asp-validation-for="TitleAr" class="text-danger"></span>
+                </div>
+                <div class="form-floating py-1 col-12">
+                    <input asp-for="Phone" class="form-control border shadow" />
+                    <label asp-for="Phone">@Localizer["Phone"]</label>
+                    <span asp-validation-for="Phone" class="text-danger"></span>
+                </div>
+                <div class="form-floating py-1 col-12">
+                    <input asp-for="Phone2" class="form-control border shadow" />
+                    <label asp-for="Phone2">@Localizer["Phone"] 2</label>
+                    <span asp-validation-for="Phone2" class="text-danger"></span>
+                </div>
+                <div class="py-1 col-12">
+                    <label asp-for="Description">@Localizer["Description"]</label>
+                    <textarea asp-for="Description" class="form-control border shadow" rows="5" placeholder="@Localizer["Enter description"]"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+                <div class="py-1 col-12">
+                    <label asp-for="DescriptionAr">@Localizer["Description (Arabic)"]</label>
+                    <textarea asp-for="DescriptionAr" class="form-control border shadow" rows="5" placeholder="@Localizer["أدخل الوصف"]"></textarea>
+                    <span asp-validation-for="DescriptionAr" class="text-danger"></span>
+                </div>
+                <div class="py-1 col-12">
+                    <label for="ServicesInput">@Localizer["Services (comma-separated)"]</label>
+                    <textarea name="ServicesInput" class="form-control border shadow" rows="3" placeholder="e.g. Catering, DJ, Decorations">@String.Join(", ", Model.Services ?? new List<string>())</textarea>
+                </div>
+                <div class="py-1 col-12">
+                    <label for="ServicesArInput">@Localizer["Services (Arabic, comma-separated)"]</label>
+                    <textarea name="ServicesArInput" class="form-control border shadow" rows="3" placeholder="مثلا: تقديم الطعام، دي جي، الزينة">@String.Join(", ", Model.ServicesAr ?? new List<string>())</textarea>
+                </div>
+                <div class="py-1 col-12">
+                    <label for="images">@Localizer["Upload Images"]</label>
+                    <input type="file" name="images" multiple class="form-control border shadow" accept="image/*" />
+                    @if (Model.ImageUrls != null && Model.ImageUrls.Any())
+                    {
+                        <div class="mt-2">
+                            <p>@Localizer["Current Images"]:</p>
+                            @foreach (var url in Model.ImageUrls)
+                            {
+                                <img src="@url" alt="Current Image" style="max-width: 100px; margin-right: 10px;" />
+                            }
+                        </div>
+                    }
+                </div>
+                <div class="row pt-2">
+                    <div class="col-6 col-md-3">
+                        <button type="submit" class="btn btn-primary form-control">
+                            @(Model.Id != 0 ? Localizer["Update"] : Localizer["Create"])
+                        </button>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <a asp-action="Details" class="btn btn-secondary form-control">
+                            <i class="bi bi-x-circle"></i> @Localizer["Cancel"]
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

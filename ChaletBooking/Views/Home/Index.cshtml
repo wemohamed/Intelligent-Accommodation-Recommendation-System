@@ -1,0 +1,325 @@
+@model ChaletBooking.Web.ViewModels.HomeIndexVM
+@using System.Globalization
+@using ChaletBooking.Web.Services.Interface
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+@inject ChaletBooking.Web.Services.Interface.ISiteConfigurationService SiteConfigService
+
+@functions {
+    static string StarIcon(double avg, int pos) =>
+        avg >= pos ? "bi-star-fill" :
+        avg >= pos - 0.5 ? "bi-star-half" :
+        "bi-star";
+}
+
+@{
+    ViewData["Title"]        = Localizer["Welcome to Chalet Booking"];
+    ViewData["NavTransparent"] = true;
+    ViewData["BodyClass"]    = "page-home";
+
+    var currentCulture  = CultureInfo.CurrentCulture.Name.ToLower();
+    var isAr            = currentCulture.StartsWith("ar");
+    var isRtl           = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    var dirAttr         = isRtl ? "rtl" : "ltr";
+    var calendarLocale  = isAr ? "ar" : "en";
+
+    var siteConfig      = await SiteConfigService.GetConfigurationAsync();
+    var heroTitle       = isAr ? siteConfig.HeroTitleAr       : siteConfig.HeroTitle;
+    var heroDescription = isAr ? siteConfig.HeroDescriptionAr : siteConfig.HeroDescription;
+}
+
+<link rel="stylesheet" href="~/css/HomeCalendar.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+
+@* ══════════════════════════════════════════════════════════════════
+   1. HERO — 100svh fullscreen video
+   ══════════════════════════════════════════════════════════════════ *@
+<section class="lux-hero" dir="@dirAttr">
+
+    @if (!string.IsNullOrEmpty(siteConfig.HeroFallbackImageUrl))
+    {
+        <img class="lux-hero__fallback" src="@siteConfig.HeroFallbackImageUrl" alt="" aria-hidden="true">
+    }
+
+    <div class="lux-hero__overlay" aria-hidden="true"></div>
+
+    <div class="lux-hero__content">
+        <span class="lux-eyebrow">@Localizer["LuxuryEyebrow"]</span>
+        <h1 class="lux-hero__title">@heroTitle</h1>
+        <div class="lux-hero__divider" aria-hidden="true"></div>
+        <p class="lux-hero__subtitle">@heroDescription</p>
+        <div class="lux-hero__ctas">
+            <a href="#chalets" class="btn-lux-outline">@Localizer["Explore Chalets"]</a>
+            <a asp-area="" asp-controller="Booking" asp-action="CreateBooking" class="btn-lux-filled">
+                @Localizer["Book Your Stay"]
+            </a>
+        </div>
+    </div>
+
+    <div class="lux-hero__scroll-indicator" aria-hidden="true">
+        <span></span>
+        <i class="bi bi-chevron-down"></i>
+    </div>
+
+</section>
+
+@* ══════════════════════════════════════════════════════════════════
+   2. TAGLINE STRIP
+   ══════════════════════════════════════════════════════════════════ *@
+<section class="lux-tagline" aria-hidden="true">
+    <div class="lux-tagline__line"></div>
+    <p class="lux-tagline__text">@Localizer["TaglineText"]</p>
+    <div class="lux-tagline__line"></div>
+</section>
+
+@* ══════════════════════════════════════════════════════════════════
+   3. CHALETS SHOWCASE
+   ══════════════════════════════════════════════════════════════════ *@
+<section id="chalets" class="lux-chalets" dir="@dirAttr">
+
+    @{
+        var directoryEnabled = (bool)ViewBag.LayoutVM.IsChaletDirectoryEnabled;
+        var displayChalets = directoryEnabled ? Model.AllChalets.Take(4) : Model.AllChalets;
+    }
+
+    <div class="lux-section-header reveal">
+        <span class="lux-eyebrow-dark">@Localizer["OurProperties"]</span>
+        <h2>@Localizer["Recommended_Title"]</h2>
+        <p class="lux-section-subtitle">@Localizer["Recommended_Subtitle"]</p>
+        <div class="lux-underline"></div>
+        @if (directoryEnabled)
+        {
+            <a href="/Home/Chalets" class="lux-text-cta mt-2">
+                @Localizer["View All Chalets"] <i class="bi bi-arrow-right"></i>
+            </a>
+        }
+    </div>
+
+    <div class="lux-chalets__grid">
+        @foreach (var chalet in displayChalets)
+        {
+            Model.Ratings.TryGetValue(chalet.Id, out var snapshot);
+            var chaletName  = isAr ? chalet.NameAr       : chalet.Name;
+            var chaletDesc  = isAr ? chalet.ShortDescriptionAr : chalet.ShortDescription;
+            var chaletCap   = isAr ? chalet.CapacityAr   : chalet.Capacity;
+            var imageUrl    = chalet.AdditionalImageUrls?.FirstOrDefault() ?? chalet.MainImageUrl ?? "";
+
+            <article class="lux-chalet-card">
+                <div class="lux-chalet-card__image">
+                    @if (!string.IsNullOrEmpty(imageUrl))
+                    {
+                        <img src="@imageUrl" alt="@chaletName" loading="lazy">
+                    }
+                    @if (snapshot != null && snapshot.TotalReviews > 0)
+                    {
+                        <div class="lux-rating-badge">
+                            @for (int s = 1; s <= 5; s++)
+                            {
+                                <i class="bi @StarIcon(snapshot.AverageRating, s)"></i>
+                            }
+                            <span class="lux-rating-badge__count">(@snapshot.TotalReviews)</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="lux-new-badge">@Localizer["NoReviews_Pill"]</div>
+                    }
+                </div>
+                <div class="lux-chalet-card__overlay" aria-hidden="true"></div>
+
+                <div class="lux-chalet-card__base">
+                    <h3>@chaletName</h3>
+                    @if (!string.IsNullOrEmpty(chaletCap))
+                    {
+                        <span class="lux-chalet-card__capacity">
+                            <i class="bi bi-people"></i> @chaletCap
+                        </span>
+                    }
+                </div>
+
+                <div class="lux-chalet-card__hover">
+                    @if (!string.IsNullOrEmpty(chaletDesc))
+                    {
+                        <p>@chaletDesc</p>
+                    }
+                    <div class="lux-chalet-card__actions">
+                        <a href="/Home/Details?chaletId=@chalet.Id" class="btn-lux-ghost-sm">
+                            @Localizer["View Details"]
+                        </a>
+                        <a asp-area="" asp-controller="Booking" asp-action="CreateBooking"
+                           asp-route-chaletId="@chalet.Id" class="btn-lux-filled-sm">
+                            @Localizer["Book Now"]
+                        </a>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+
+
+</section>
+
+@* ══════════════════════════════════════════════════════════════════
+   4. ABOUT / EXPERIENCE
+   ══════════════════════════════════════════════════════════════════ *@
+<section id="about" class="lux-about" dir="@dirAttr">
+    <div class="lux-about__inner">
+
+        @* Image mosaic *@
+        <div class="lux-about__image-col">
+            <div class="lux-about__img-main">
+                @if (!string.IsNullOrEmpty(siteConfig.AboutImageUrl1))
+                {
+                    <img src="@siteConfig.AboutImageUrl1" alt="" loading="lazy">
+                }
+            </div>
+            <div class="lux-about__img-accent">
+                @if (!string.IsNullOrEmpty(siteConfig.AboutImageUrl2))
+                {
+                    <img src="@siteConfig.AboutImageUrl2" alt="" loading="lazy">
+                }
+                @if (!string.IsNullOrEmpty(siteConfig.AboutImageUrl3))
+                {
+                    <img src="@siteConfig.AboutImageUrl3" alt="" loading="lazy">
+                }
+            </div>
+        </div>
+
+        @* Content *@
+        <div class="lux-about__content reveal">
+            <span class="lux-eyebrow-dark">@Localizer["Our Story"]</span>
+            <h2>@Localizer["AboutHeading"]</h2>
+            <div class="lux-underline"></div>
+            <p class="lux-about__lead">@heroDescription</p>
+            <a href="/Home/ContactUs" class="lux-text-cta">
+                @Localizer["Get in Touch"] <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+    </div>
+</section>
+
+@* ══════════════════════════════════════════════════════════════════
+   5. FEATURES STRIP
+   ══════════════════════════════════════════════════════════════════ *@
+<section class="lux-features" dir="@dirAttr" aria-label="@Localizer["Features"]">
+    <div class="lux-features__inner">
+
+        <div class="lux-features__item reveal">
+            <i class="bi bi-house-door"></i>
+            <span>@Localizer["Exclusive Privacy"]</span>
+        </div>
+
+        <div class="lux-features__separator" aria-hidden="true"></div>
+
+        <div class="lux-features__item reveal" style="--delay:0.1s">
+            <i class="bi bi-tree"></i>
+            <span>@Localizer["Nature Immersion"]</span>
+        </div>
+
+        <div class="lux-features__separator" aria-hidden="true"></div>
+
+        <div class="lux-features__item reveal" style="--delay:0.2s">
+            <i class="bi bi-stars"></i>
+            <span>@Localizer["Premium Service"]</span>
+        </div>
+
+        <div class="lux-features__separator" aria-hidden="true"></div>
+
+        <div class="lux-features__item reveal" style="--delay:0.3s">
+            <i class="bi bi-sunrise"></i>
+            <span>@Localizer["Scenic Views"]</span>
+        </div>
+
+        <div class="lux-features__separator" aria-hidden="true"></div>
+
+        <div class="lux-features__item reveal" style="--delay:0.4s">
+            <i class="bi bi-shield-check"></i>
+            <span>@Localizer["24/7 Concierge"]</span>
+        </div>
+
+    </div>
+</section>
+
+@* ══════════════════════════════════════════════════════════════════
+   6. AVAILABILITY CALENDAR
+   ══════════════════════════════════════════════════════════════════ *@
+<section id="availability" class="lux-calendar-section" dir="@dirAttr">
+    <div class="container">
+
+        <div class="lux-section-header reveal">
+            <span class="lux-eyebrow-dark">@Localizer["Plan Your Visit"]</span>
+            <h2>@Localizer["Check Availability"]</h2>
+            <div class="lux-underline"></div>
+            <p class="lux-calendar-subtitle">@Localizer["CalendarSubtitle"]</p>
+        </div>
+
+        @if ((bool)ViewBag.LayoutVM.IsCalendarFilterEnabled)
+        {
+            <div class="cal-filter-bar">
+                @foreach (var chalet in Model.AllChalets)
+                {
+                    var chipName = isAr ? chalet.NameAr : chalet.Name;
+                    <button class="cal-chip" data-chalet-id="@chalet.Id">@chipName</button>
+                }
+            </div>
+        }
+
+        <div class="lux-calendar-wrapper reveal">
+            <div id="calendar"></div>
+            <div class="lux-calendar-legend">
+                <span><span class="legend-dot legend-available"></span> @Localizer["Available"]</span>
+                <span><span class="legend-dot legend-booked"></span> @Localizer["Booked"]</span>
+                <span><span class="legend-dot legend-pending"></span> @Localizer["Pending"]</span>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+@* ══════════════════════════════════════════════════════════════════
+   7. BOOK NOW CTA
+   ══════════════════════════════════════════════════════════════════ *@
+<section class="lux-cta" dir="@dirAttr">
+    @if (!string.IsNullOrEmpty(siteConfig.HeroFallbackImageUrl))
+    {
+        <div class="lux-cta__bg" style="background-image:url('@siteConfig.HeroFallbackImageUrl')" aria-hidden="true"></div>
+    }
+    <div class="lux-cta__content reveal">
+        <span class="lux-eyebrow">@Localizer["ReadyToEscape"]</span>
+        <h2>@Localizer["CTAHeading"]</h2>
+        <p>@Localizer["CTASubtitle"]</p>
+        <a asp-area="" asp-controller="Booking" asp-action="CreateBooking"
+           class="btn-lux-filled btn-lux-filled--lg">
+            @Localizer["Book Your Stay Now"]
+        </a>
+    </div>
+</section>
+
+@* ── Calendar Config ─────────────────────────────────────────────── *@
+<script>
+    window.calendarConfig = {
+        filterEnabled: @((bool)ViewBag.LayoutVM.IsCalendarFilterEnabled ? "true" : "false"),
+        locale: '@calendarLocale',
+        direction: '@(isAr ? "rtl" : "ltr")',
+        translations: {
+            available:           '@Localizer["Available"]',
+            booked:              '@Localizer["Booked"]',
+            pending:             '@Localizer["Pending"]',
+            today:               '@Localizer["Today"]',
+            calendar:            '@Localizer["Calendar"]',
+            list:                '@Localizer["List"]',
+            date:                '@Localizer["Date"]',
+            status:              '@Localizer["Status"]',
+            viewDetails:         '@Localizer["View Details"]',
+            bookNow:             '@Localizer["Book Now"]',
+            chaletDetails:       '@Localizer["Chalet Details"]',
+            errorLoadingCalendar:'@Localizer["Error Loading Calendar"]',
+            failedToLoadData:    '@Localizer["Failed to load availability data. Please try again later."]'
+        }
+    };
+</script>
+
+@section Scripts {
+    <script src="~/js/HomeCalendar.js" asp-append-version="true"></script>
+    <script src="~/js/home.js" asp-append-version="true"></script>
+}

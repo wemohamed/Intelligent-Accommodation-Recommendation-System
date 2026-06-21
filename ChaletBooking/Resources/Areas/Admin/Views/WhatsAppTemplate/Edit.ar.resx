@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Save Changes" xml:space="preserve">
+    <value>حفظ التغييرات</value>
+  </data>
+  <data name="Click to copy" xml:space="preserve">
+    <value>انقر للنسخ</value>
+  </data>
+  <data name="Arabic Version" xml:space="preserve">
+    <value>النسخة العربية</value>
+  </data>
+  <data name="Template Key" xml:space="preserve">
+    <value>مفتاح القالب</value>
+  </data>
+  <data name="Edit Template" xml:space="preserve">
+    <value>تعديل القالب</value>
+  </data>
+  <data name="Available Placeholders" xml:space="preserve">
+    <value>البيانات المتغيرة المتاحة</value>
+  </data>
+  <data name="Back to List" xml:space="preserve">
+    <value>العودة للقائمة</value>
+  </data>
+  <data name="Click a placeholder to copy it to clipboard" xml:space="preserve">
+    <value>انقر على أحد البيانات المتغيرة لنسخه</value>
+  </data>
+  <data name="English Version" xml:space="preserve">
+    <value>النسخة الإنجليزية</value>
+  </data>
+  <data name="copied to clipboard!" xml:space="preserve">
+    <value>تم النسخ إلى الحافظة!</value>
+  </data>
+  <data name="Display Name" xml:space="preserve">
+    <value>اسم العرض</value>
+  </data>
+</root>

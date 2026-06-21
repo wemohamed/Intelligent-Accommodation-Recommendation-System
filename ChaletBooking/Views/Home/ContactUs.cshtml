@@ -1,0 +1,106 @@
+﻿@using System.Globalization
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+@inject ChaletBooking.Web.Services.Interface.ISiteConfigurationService SiteConfigService
+
+@{
+    ViewData["Title"] = @Localizer["Contact Us"];
+    var siteConfig = await SiteConfigService.GetConfigurationAsync();
+    var currentCulture = CultureInfo.CurrentCulture.Name;
+    var locationName = currentCulture == "ar" ? siteConfig.LocationNameAr : siteConfig.LocationName;
+
+    // Get Instagram URL from SocialMedia entities via ViewBag
+    var socialMediaList = ViewBag.LayoutVM?.socialMedia as IEnumerable<ChaletBooking.Core.Entities.SocialMedia>;
+    var instagramUrl = socialMediaList?.FirstOrDefault(s => s.Platform.Contains("Instagram", StringComparison.OrdinalIgnoreCase))?.Url ?? "#";
+    var instagramHandle = socialMediaList?.FirstOrDefault(s => s.Platform.Contains("Instagram", StringComparison.OrdinalIgnoreCase))?.Platform ?? "Instagram";
+}
+
+<!-- Contact Section -->
+<div class="contact-container pb-2" dir="@(System.Threading.Thread.CurrentThread.CurrentCulture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
+    <div class="contact-header">
+        <h1>@Localizer["Contact Us"]</h1>
+        <p>@Localizer["We'd love to hear from you. Send us a message and we'll respond as soon as possible."]</p>
+    </div>
+
+    <div class="contact-content">
+        <!-- Contact Information Column -->
+        <div class="contact-left-column">
+            <!-- Info Grid -->
+            <div class="info-grid">
+                <div class="info-item">
+                    <a href="@siteConfig.GoogleMapsUrl" target="_blank" style="text-decoration:none;">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div class="info-details">
+                            <h2>@Localizer["Visit Us"]</h2>
+                            <p>@(locationName ?? "")</p>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="info-item">
+                    <a href="tel:@ViewBag.LayoutVM.contactInfo.Phone" style="text-decoration:none;">
+                        <i class="fas fa-phone"></i>
+                        <div class="info-details">
+                            <h2>@Localizer["Call Us"]</h2>
+                            <p dir="ltr">@ViewBag.LayoutVM.contactInfo.Phone</p>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="info-item">
+                    <a href="https://api.whatsapp.com/send/?phone=@siteConfig.WhatsAppNumber&text&type=phone_number&app_absent=0" target="_blank" style="text-decoration:none;">
+                        <i class="fa-brands fa-whatsapp"></i>
+                        <div class="info-details">
+                            <h2>@Localizer["Message Us"]</h2>
+                            <p dir="ltr">@ViewBag.LayoutVM.contactInfo.Phone</p>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="info-item">
+                    <a href="@instagramUrl" target="_blank" style="text-decoration:none;">
+                        <i class="fab fa-instagram"></i>
+                        <div class="info-details">
+                            <h2>@Localizer["Follow Us"]</h2>
+                            <p>@instagramHandle</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="contact-map">
+                @if (!string.IsNullOrEmpty(siteConfig.GoogleMapsEmbedUrl))
+                {
+                    <iframe src="@siteConfig.GoogleMapsEmbedUrl"
+                        width="100%"
+                        height="300"
+                        style="border:0;"
+                        allowfullscreen=""
+                        loading="lazy">
+                    </iframe>
+                }
+            </div>
+        </div>
+
+        <!-- Contact Form using Formspree -->
+        <div class="contact-form" style="background-color:#F8F8F8;">
+            <form action="@siteConfig.FormspreeEndpoint" method="POST">
+                <div class="form-group">
+                    <label for="Name">@Localizer["Name"]</label>
+                    <input type="text" id="Name" name="Name" class="form-control" placeholder="@Localizer["Enter your name"]" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="Email">@Localizer["Email"]</label>
+                    <input type="email" id="Email" name="Email" class="form-control" placeholder="@Localizer["Enter your email"]" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="Message">@Localizer["Message"]</label>
+                    <textarea id="Message" name="Message" class="form-control" rows="6" placeholder="@Localizer["Enter your message"]" required></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit">@Localizer["Send Message"]</button>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,27 @@
+﻿@model TermsConditions
+@using System.Globalization
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = Localizer["Terms & Conditions"];
+    var currentCulture = CultureInfo.CurrentCulture.Name;
+    var isArabic = currentCulture.ToLower() == "ar";
+}
+
+<div class="container mt-3" dir="@(isArabic ? "rtl" : "ltr")">
+    <div class="terms-container px-5 py-1" style="background-color:#F8F8F8;">
+        <p>
+            @if (Model != null)
+            {
+                @if (currentCulture.StartsWith("ar"))
+                {
+                    @Html.Raw(Model.ContentAr)
+                }
+                else
+                {
+                    @Html.Raw(Model.Content)
+                }
+            }
+        </p>
+    </div>
+</div>

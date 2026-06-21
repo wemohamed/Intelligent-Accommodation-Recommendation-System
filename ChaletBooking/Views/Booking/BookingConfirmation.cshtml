@@ -1,0 +1,293 @@
+@model BookingVM
+@using System.Globalization
+@using ChaletBooking.Core.Utilities
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    var isCash     = Model.Booking.PaymentMethod == PaymentMethod.CashOnArrival;
+    var isTransfer = Model.Booking.PaymentMethod == PaymentMethod.ManualTransfer;
+    var isAwaiting = Model.Booking.Status == BookingStatus.AwaitingPaymentVerification;
+    ViewData["Title"] = isAwaiting ? Localizer["Receipt Submitted"].Value : Localizer["Booking Confirmed"].Value;
+    // Token for download receipt: confirmed bookings use ConfirmationToken; awaiting use ReviewToken
+    var receiptToken = !string.IsNullOrEmpty(Model.Booking.ConfirmationToken)
+        ? Model.Booking.ConfirmationToken
+        : Model.Booking.ReviewToken;
+    var isArabic = CultureInfo.CurrentCulture.TwoLetterISOLanguageName == "ar";
+    var htmlDir = isArabic ? "rtl" : "ltr";
+    var htmlLang = CultureInfo.CurrentCulture.Name;
+    var isEvening = Model.Booking.BookingMode == BookingMode.EveningSlot;
+}
+
+<div class="confirm-page-wrapper" dir="@htmlDir" lang="@htmlLang">
+    <div class="container">
+        <div class="confirm-card">
+
+            <!-- ── Success / Pending Hero ── -->
+            <div class="confirm-hero @(isAwaiting ? "confirm-hero--pending" : "")">
+                <div class="confirm-checkmark-wrap">
+                    @if (isAwaiting)
+                    {
+                        <i class="bi bi-hourglass-split" style="font-size:3rem;color:#fff;"></i>
+                    }
+                    else
+                    {
+                        <svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="36" cy="36" r="34" stroke="rgba(255,255,255,0.85)" stroke-width="3" fill="none" />
+                            <path d="M20 37 L31 48 L52 26" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                        </svg>
+                    }
+                </div>
+                @if (isAwaiting)
+                {
+                    <h2>@Localizer["Receipt Submitted!"]</h2>
+                    <p>@Localizer["Your payment receipt has been submitted for verification. You will receive a WhatsApp confirmation once approved."]</p>
+                }
+                else if (isCash)
+                {
+                    <h2>@Localizer["Booking Confirmed!"]</h2>
+                    <p>@Localizer["Your booking is confirmed. Please pay the total amount upon arrival."]</p>
+                }
+                else if (Model.Booking.IsPartialPayment)
+                {
+                    <h2>@Localizer["Booking Confirmed!"]</h2>
+                    <p>@Localizer["Your initial payment has been received. Please pay the remaining balance upon arrival."]</p>
+                }
+                else
+                {
+                    <h2>@Localizer["Booking Confirmed!"]</h2>
+                    <p>@Localizer["Thank you for your booking. Your payment has been processed successfully."]</p>
+                }
+                <div class="confirm-ref-block">
+                    <div>
+                        <div class="confirm-ref-label">@Localizer["Booking Reference"]</div>
+                        <div class="confirm-ref-value">#@Model.Booking.Id</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Details Body ── -->
+            <div class="confirm-details-body">
+                <div class="confirm-whatsapp-note">
+                    <i class="bi bi-whatsapp fs-5"></i>
+                    <span>@Localizer["You will recieve a confirmation message in Whatsapp."]</span>
+                </div>
+
+                <div class="confirm-detail-grid">
+                    <div class="confirm-detail-item">
+                        <span class="confirm-detail-label">@Localizer["Name:"]</span>
+                        <span class="confirm-detail-value">@Model.Booking.GuestName</span>
+                    </div>
+                    <div class="confirm-detail-item">
+                        <span class="confirm-detail-label">@Localizer["Phone:"]</span>
+                        <span class="confirm-detail-value" dir="ltr">@Model.Booking.GuestPhone</span>
+                    </div>
+                    <div class="confirm-detail-item">
+                        <span class="confirm-detail-label">@Localizer["Email:"]</span>
+                        <span class="confirm-detail-value">
+                            @if (Model.Booking.GuestEmail != null) { @Model.Booking.GuestEmail } else { <span class="text-muted fst-italic">@Localizer["No Email"]</span> }
+                        </span>
+                    </div>
+                    <div class="confirm-detail-item">
+                        <span class="confirm-detail-label">@Localizer["Number of guests:"]</span>
+                        <span class="confirm-detail-value">@Model.Booking.NumberOfGuests</span>
+                    </div>
+                    <div class="confirm-detail-item">
+                        <span class="confirm-detail-label">@Localizer["Chalet Name:"]</span>
+                        <span class="confirm-detail-value">
+                            @if (Model.Chalet != null)
+                            { @(isArabic ? Model.Chalet.NameAr : Model.Chalet.Name) }
+                            else if (!string.IsNullOrEmpty(Model.PreselectedChaletName))
+                            { @Model.PreselectedChaletName }
+                        </span>
+                    </div>
+                    <div class="confirm-detail-item">
+                        <span class="confirm-detail-label">@Localizer["Booking Type"]</span>
+                        <span class="confirm-detail-value">
+                            @if (isEvening)
+                            { <span class="badge bg-primary">@Localizer["Evening Slot"]</span> }
+                            else
+                            { <span class="badge bg-secondary">@Localizer["Full Day"]</span> }
+                        </span>
+                    </div>
+                    @if (isEvening)
+                    {
+                        <div class="confirm-detail-item">
+                            <span class="confirm-detail-label">@Localizer["Evening Slot Date:"]</span>
+                            <span class="confirm-detail-value" dir="ltr">
+                                @Model.Booking.CheckInDate.ToString("d/M/yyyy", CultureInfo.InvariantCulture)
+                            </span>
+                        </div>
+                        <div class="confirm-detail-item">
+                            <span class="confirm-detail-label">@Localizer["Evening Time:"]</span>
+                            <span class="confirm-detail-value" dir="ltr">
+                                @Model.Booking.CheckInDate.ToString("hh:mm tt", CultureInfo.InvariantCulture) &ndash; @Model.Booking.CheckOutDate.ToString("hh:mm tt", CultureInfo.InvariantCulture)
+                            </span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="confirm-detail-item">
+                            <span class="confirm-detail-label">@Localizer["Check-in Date:"]</span>
+                            <span class="confirm-detail-value" dir="ltr">
+                                @Model.Booking.CheckInDate.ToString("d/M/yyyy", CultureInfo.InvariantCulture)
+                                @if (Model.Chalet != null)
+                                {
+                                    <text> &mdash; @Localizer["Time"]: @Model.Chalet.CheckInTime.ToString("hh:mm tt", CultureInfo.InvariantCulture)</text>
+                                }
+                            </span>
+                        </div>
+                        <div class="confirm-detail-item">
+                            <span class="confirm-detail-label">@Localizer["Check-out Date:"]</span>
+                            <span class="confirm-detail-value" dir="ltr">
+                                @Model.Booking.CheckOutDate.ToString("d/M/yyyy", CultureInfo.InvariantCulture)
+                                @if (Model.Chalet != null)
+                                {
+                                    <text> &mdash; @Localizer["Time"]: @Model.Chalet.CheckOutTime.ToString("hh:mm tt", CultureInfo.InvariantCulture)</text>
+                                }
+                            </span>
+                        </div>
+                    }
+                </div>
+
+                <!-- ── Price Breakdown ── -->
+                <div class="review-price-breakdown mt-3">
+                    <div class="review-price-line">
+                        <span class="review-price-line-label">@Localizer["Chalet Price:"]</span>
+                        <span class="review-price-line-value">@Model.Booking.ChaletBasePrice.ToString("F3", CultureInfo.InvariantCulture) <span class="review-price-line-currency">@Localizer["OMR"]</span></span>
+                    </div>
+                    @if (Model.Booking.MealsTotal > 0)
+                    {
+                        <div class="review-price-line">
+                            <span class="review-price-line-label">@Localizer["Meals Total:"]</span>
+                            <span class="review-price-line-value">@Model.Booking.MealsTotal.ToString("F3", CultureInfo.InvariantCulture) <span class="review-price-line-currency">@Localizer["OMR"]</span></span>
+                        </div>
+                    }
+                    @if (Model.Booking.CouponDiscount > 0)
+                    {
+                        <div class="review-price-line review-price-line-discount">
+                            <span class="review-price-line-label"><i class="bi bi-tag me-1"></i>@Localizer["Discount:"]</span>
+                            <span class="review-price-line-value">&minus;@Model.Booking.CouponDiscount.ToString("F3", CultureInfo.InvariantCulture) <span class="review-price-line-currency">@Localizer["OMR"]</span></span>
+                        </div>
+                    }
+                    @if (Model.Booking.SecurityDepositAmount > 0)
+                    {
+                        <div class="review-price-line">
+                            <span class="review-price-line-label">@Localizer["Security Deposit (Refundable):"]</span>
+                            <span class="review-price-line-value">@Model.Booking.SecurityDepositAmount.ToString("F3", CultureInfo.InvariantCulture) <span class="review-price-line-currency">@Localizer["OMR"]</span></span>
+                        </div>
+                    }
+                    <div class="review-price-line review-price-line-total">
+                        <span class="review-price-line-label">
+                            @if (isCash || isAwaiting)
+                            { @Localizer["Total Amount Due:"] }
+                            else
+                            { @Localizer["Total Amount Paid:"] }
+                        </span>
+                        <span class="review-price-line-value">
+                            <span class="review-price-block-amount">@Model.Booking.TotalPrice.ToString("F3", CultureInfo.InvariantCulture)</span>
+                            <span class="review-price-block-currency">@Localizer["OMR"]</span>
+                        </span>
+                    </div>
+                    @if (Model.Booking.IsPartialPayment)
+                    {
+                        <div class="review-price-line" style="background:#d1fae5;border-radius:8px;padding:0.4rem 0.75rem;margin-top:0.25rem;">
+                            <span class="review-price-line-label" style="color:#065f46;"><i class="bi bi-check-circle me-1"></i>@Localizer["Initial Payment:"]</span>
+                            <span class="review-price-line-value" style="color:#065f46;font-weight:700;">
+                                @Model.Booking.InitialPaymentAmount.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)
+                                <span class="review-price-line-currency">@Localizer["OMR"]</span>
+                            </span>
+                        </div>
+                        @if (Model.Booking.RemainingBalance > 0)
+                        {
+                            <div class="review-price-line" style="background:#fef3c7;border-radius:8px;padding:0.4rem 0.75rem;margin-top:0.25rem;">
+                                <span class="review-price-line-label" style="color:#92400e;"><i class="bi bi-clock me-1"></i>@Localizer["Remaining (On Arrival):"]</span>
+                                <span class="review-price-line-value" style="color:#92400e;font-weight:700;">
+                                    @Model.Booking.RemainingBalance.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)
+                                    <span class="review-price-line-currency">@Localizer["OMR"]</span>
+                                </span>
+                            </div>
+                        }
+                    }
+                </div>
+
+            </div>
+
+            <!-- ── Footer CTA ── -->
+            <div class="confirm-footer">
+                @if (!string.IsNullOrEmpty(receiptToken))
+                {
+                    <a asp-area="" asp-controller="Booking" asp-action="DownloadReceipt"
+                       asp-route-id="@Model.Booking.Id" asp-route-token="@receiptToken"
+                       class="btn-book-secondary no-spinner w-100 d-flex align-items-center justify-content-center gap-2 mb-2">
+                        <i class="bi bi-file-earmark-arrow-down"></i> @Localizer["Download Receipt"]
+                    </a>
+                }
+                <a asp-area="" asp-controller="Home" asp-action="Index"
+                   class="btn-lux-filled w-100 d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-house"></i> @Localizer["Return to Home"]
+                </a>
+            </div>
+
+        </div><!-- /.confirm-card -->
+    </div>
+</div>
+
+@await Html.PartialAsync("_BookingRecovery")
+
+<style>
+    [dir="rtl"] { font-size: 18px; line-height: 1.8; }
+    [dir="rtl"] h1 { font-size: 2.5rem; line-height: 1.4; }
+
+    /* ── Enhanced confirmation card entrance ── */
+    .confirm-card { animation: confirmCardIn 0.55s cubic-bezier(0.22,1,0.36,1) forwards; }
+
+    /* ── Download button hover glow ── */
+    .confirm-footer .btn-book-secondary {
+        border-color: var(--color-brown);
+        color: var(--color-brown);
+    }
+    .confirm-footer .btn-book-secondary:hover {
+        background: var(--color-brown);
+        color: #fff;
+        box-shadow: 0 4px 16px rgba(107,68,35,0.25);
+    }
+
+    /* ── Subtle pulse on the checkmark/hourglass ── */
+    .confirm-checkmark-wrap {
+        animation: heroIconPop 0.6s 0.25s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @@keyframes heroIconPop {
+        from { opacity: 0; transform: scale(0.5); }
+        to   { opacity: 1; transform: scale(1); }
+    }
+
+    /* ── Stagger detail items ── */
+    .confirm-detail-item {
+        animation: fadeSlideUp 0.4s ease both;
+    }
+    .confirm-detail-item:nth-child(1) { animation-delay: 0.35s; }
+    .confirm-detail-item:nth-child(2) { animation-delay: 0.42s; }
+    .confirm-detail-item:nth-child(3) { animation-delay: 0.49s; }
+    .confirm-detail-item:nth-child(4) { animation-delay: 0.56s; }
+    .confirm-detail-item:nth-child(5) { animation-delay: 0.63s; }
+    .confirm-detail-item:nth-child(6) { animation-delay: 0.70s; }
+    @@keyframes fadeSlideUp {
+        from { opacity: 0; transform: translateY(10px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Improved WhatsApp banner ── */
+    .confirm-whatsapp-note {
+        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+        border: 1px solid #86efac;
+        border-radius: 12px;
+    }
+    .confirm-whatsapp-note i { color: #16a34a; flex-shrink: 0; }
+
+    /* ── Price block improvements ── */
+    .review-price-line-total { border-radius: 0 0 8px 8px; }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .confirm-card, .confirm-checkmark-wrap, .confirm-detail-item { animation: none !important; }
+    }
+</style>

@@ -1,0 +1,168 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root xmlns:ns1="urn:schemas-microsoft-com:xml-msdata" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  
+  <xs:schema id="root">
+    <xs:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xs:element name="root" ns1:IsDataSet="true">
+      <xs:complexType>
+        <xs:choice maxOccurs="unbounded">
+          <xs:element name="metadata">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" />
+              </xs:sequence>
+              <xs:attribute name="name" use="required" type="xsd:string" />
+              <xs:attribute name="type" type="xsd:string" />
+              <xs:attribute name="mimetype" type="xsd:string" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="assembly">
+            <xs:complexType>
+              <xs:attribute name="alias" type="xsd:string" />
+              <xs:attribute name="name" type="xsd:string" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="data">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+                <xs:element name="comment" type="xsd:string" minOccurs="0" ns1:Ordinal="2" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" ns1:Ordinal="1" />
+              <xs:attribute name="type" type="xsd:string" ns1:Ordinal="3" />
+              <xs:attribute name="mimetype" type="xsd:string" ns1:Ordinal="4" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="resheader">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" />
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Actions" xml:space="preserve">
+    <value>تحكم</value>
+  </data>
+  <data name="Add New Expense" xml:space="preserve">
+    <value>إضافة نفقة جديدة</value>
+  </data>
+  <data name="Add New Expense Category" xml:space="preserve">
+    <value>إضافة فئة نفقات جديدة</value>
+  </data>
+  <data name="Added By" xml:space="preserve">
+    <value>مضاف بواسطة</value>
+  </data>
+  <data name="All Categories" xml:space="preserve">
+    <value>جميع الفئات</value>
+  </data>
+  <data name="All Chalets" xml:space="preserve">
+    <value>جميع الشاليهات</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>المبلغ</value>
+  </data>
+  <data name="Apply Filter" xml:space="preserve">
+    <value>تطبيق الإختيارات</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>الفئة</value>
+  </data>
+  <data name="Chalet" xml:space="preserve">
+    <value>الشاليه</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
+  <data name="Expenses" xml:space="preserve">
+    <value>المصروفات</value>
+  </data>
+  <data name="Expenses Management" xml:space="preserve">
+    <value>إدارة المصروفات</value>
+  </data>
+  <data name="From Date" xml:space="preserve">
+    <value>من تاريخ</value>
+  </data>
+  <data name="General Expense Items" xml:space="preserve">
+    <value>عدد النفقات العامة</value>
+  </data>
+  <data name="Not linked to chalets" xml:space="preserve">
+    <value>غير مرتبطة بشاليه محددة</value>
+  </data>
+  <data name="Payment" xml:space="preserve">
+    <value>طريقة الدفع</value>
+  </data>
+  <data name="Print Page" xml:space="preserve">
+    <value>طباعة الصفحة</value>
+  </data>
+  <data name="Receipt" xml:space="preserve">
+    <value>الإيصال</value>
+  </data>
+  <data name="Receipt Image" xml:space="preserve">
+    <value>صورة الإيصال</value>
+  </data>
+  <data name="This Month" xml:space="preserve">
+    <value>هذا الشهر</value>
+  </data>
+  <data name="To Date" xml:space="preserve">
+    <value>إلى تاريخ</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>الإجمالي</value>
+  </data>
+  <data name="Total Expense Items" xml:space="preserve">
+    <value>عدد النفقات</value>
+  </data>
+  <data name="Total Expenses" xml:space="preserve">
+    <value>إجمالي النفقات</value>
+  </data>
+<data name="Records" xml_space="preserve">
+    <value>سجلات</value>
+  </data>
+  <data name="Current month" xml_space="preserve">
+    <value>الشهر الحالي</value>
+  </data>
+  <data name="Track and manage all operational expenses" xml_space="preserve">
+    <value>تتبع وإدارة جميع النفقات التشغيلية</value>
+  </data>
+  <data name="All time" xml_space="preserve">
+    <value>كل الوقت</value>
+  </data>
+  <data name="Expense List" xml_space="preserve">
+    <value>قائمة النفقات</value>
+  </data>
+  <data name="Export" xml:space="preserve">
+    <value>تصدير</value>
+  </data>
+  <data name="Export PDF" xml:space="preserve">
+    <value>تصدير PDF</value>
+  </data>
+  <data name="Export Excel" xml:space="preserve">
+    <value>تصدير Excel</value>
+  </data>
+
+</root>

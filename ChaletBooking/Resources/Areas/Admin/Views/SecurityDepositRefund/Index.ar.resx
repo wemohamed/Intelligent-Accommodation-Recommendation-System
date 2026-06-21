@@ -1,0 +1,243 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root xmlns:ns1="urn:schemas-microsoft-com:xml-msdata" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  
+  <xs:schema id="root">
+    <xs:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xs:element name="root" ns1:IsDataSet="true">
+      <xs:complexType>
+        <xs:choice maxOccurs="unbounded">
+          <xs:element name="metadata">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" />
+              </xs:sequence>
+              <xs:attribute name="name" use="required" type="xsd:string" />
+              <xs:attribute name="type" type="xsd:string" />
+              <xs:attribute name="mimetype" type="xsd:string" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="assembly">
+            <xs:complexType>
+              <xs:attribute name="alias" type="xsd:string" />
+              <xs:attribute name="name" type="xsd:string" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="data">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+                <xs:element name="comment" type="xsd:string" minOccurs="0" ns1:Ordinal="2" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" ns1:Ordinal="1" />
+              <xs:attribute name="type" type="xsd:string" ns1:Ordinal="3" />
+              <xs:attribute name="mimetype" type="xsd:string" ns1:Ordinal="4" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="resheader">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" />
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Account" xml:space="preserve">
+    <value>رقم الحساب</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>تحكم</value>
+  </data>
+  <data name="Add any relevant notes about this refund" xml:space="preserve">
+    <value>قم بإضافة أي ملاحظات على هذا المبلغ</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>المبلغ</value>
+  </data>
+  <data name="Bank" xml:space="preserve">
+    <value>البنك</value>
+  </data>
+  <data name="Bank name and account number not provided" xml:space="preserve">
+    <value>لم يتم إدخال البنك أو رقم الحساب</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="Chalet" xml:space="preserve">
+    <value>الشاليه</value>
+  </data>
+  <data name="Check-In" xml:space="preserve">
+    <value>تاريخ الدخول</value>
+  </data>
+  <data name="Check-Out" xml:space="preserve">
+    <value>تاريخ الخروج</value>
+  </data>
+  <data name="Error loading data. Please try refreshing the page." xml:space="preserve">
+    <value>خطأ في تحميل البيانات. يرجى إعادة تحميل الصفحة</value>
+  </data>
+  <data name="Guest" xml:space="preserve">
+    <value>الضيف</value>
+  </data>
+  <data name="ID" xml:space="preserve">
+    <value>الرقم</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>جار التحميل</value>
+  </data>
+  <data name="Loading refunds data" xml:space="preserve">
+    <value>جار تحميل البيانات</value>
+  </data>
+  <data name="Loading..." xml:space="preserve">
+    <value>جار التحميل</value>
+  </data>
+  <data name="No matching records found" xml:space="preserve">
+    <value>لا توجد بيانات مشابهة</value>
+  </data>
+  <data name="No pending refunds found" xml:space="preserve">
+    <value>لا يوجد مبالغ معلقة</value>
+  </data>
+  <data name="Notes (Optional)" xml:space="preserve">
+    <value>ملاحظات - إختياري</value>
+  </data>
+  <data name="Payment Details" xml:space="preserve">
+    <value>تفاصيل الدفع</value>
+  </data>
+  <data name="Pending Security Deposit Refunds" xml:space="preserve">
+    <value>مبالغ التأمين المعلقة</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>رقم الهاتف</value>
+  </data>
+  <data name="Process Security Deposit" xml:space="preserve">
+    <value>إعادة مبلغ التأمين</value>
+  </data>
+  <data name="Processing..." xml:space="preserve">
+    <value>جار المعالجة</value>
+  </data>
+  <data name="Refunded" xml:space="preserve">
+    <value> تم الإسترجاع</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
+  <data name="Security Deposit Refunds" xml:space="preserve">
+    <value>إعادة مبالغ التأمين</value>
+  </data>
+  <data name="Select Status" xml:space="preserve">
+    <value>إختيار الحالة</value>
+  </data>
+  <data name="Unable to fetch" xml:space="preserve">
+    <value>خطأ في تحميل البيانات</value>
+  </data>
+  <data name="Upload Receipt" xml:space="preserve">
+    <value>تحميل الايصال</value>
+  </data>
+  <data name="View History" xml:space="preserve">
+    <value>عرض السجلات</value>
+  </data>
+  <data name="Withheld" xml:space="preserve">
+    <value>تحفظ</value>
+  </data>
+<data name="Please enter a valid refund amount" xml_space="preserve">
+    <value>يرجى إدخال مبلغ استرداد صحيح</value>
+  </data>
+  <data name="Refund amount cannot exceed the deposit amount" xml_space="preserve">
+    <value>مبلغ الاسترداد لا يمكن أن يتجاوز مبلغ التأمين</value>
+  </data>
+  <data name="Bank details not provided. Refund will be processed to original payment method." xml_space="preserve">
+    <value>لم يتم توفير تفاصيل البنك. سيتم معالجة الاسترداد إلى طريقة الدفع الأصلية.</value>
+  </data>
+  <data name="Notes" xml_space="preserve">
+    <value>ملاحظات</value>
+  </data>
+  <data name="Process Refund" xml_space="preserve">
+    <value>معالجة الاسترداد</value>
+  </data>
+  <data name="Refund Amount (OMR)" xml_space="preserve">
+    <value>مبلغ الاسترداد (ر.ع)</value>
+  </data>
+  <data name="Mark as Withheld" xml_space="preserve">
+    <value>تحديد كمحجوز</value>
+  </data>
+  <data name="Are you sure you want to refund" xml_space="preserve">
+    <value>هل أنت متأكد أنك تريد الاسترداد؟</value>
+  </data>
+  <data name="Enter amount" xml_space="preserve">
+    <value>أدخل المبلغ</value>
+  </data>
+  <data name="Add any relevant notes about this refund or withholding" xml_space="preserve">
+    <value>أضف أي ملاحظات ذات صلة حول هذا الاسترداد أو الحجز</value>
+  </data>
+  <data name="Are you sure you want to withhold the security deposit of" xml_space="preserve">
+    <value>هل أنت متأكد أنك تريد حجز تأمين مبلغ</value>
+  </data>
+  <data name="Accepted formats: Images, PDF (Max 5MB)" xml_space="preserve">
+    <value>التنسيقات المقبولة: صور، PDF (بحد أقصى 5 ميجابايت)</value>
+  </data>
+  <data name="Withhold" xml_space="preserve">
+    <value>حجز</value>
+  </data>
+  <data name="Original Deposit Amount" xml_space="preserve">
+    <value>مبلغ التأمين الأصلي</value>
+  </data>
+  <data name="Select Action" xml_space="preserve">
+    <value>اختر الإجراء</value>
+  </data>
+  <data name="Warning" xml_space="preserve">
+    <value>تحذير</value>
+  </data>
+  <data name="withhold" xml_space="preserve">
+    <value>حجز</value>
+  </data>
+  <data name="to the guest's payment method" xml_space="preserve">
+    <value>إلى طريقة دفع الضيف</value>
+  </data>
+  <data name="Keep deposit (damages)" xml_space="preserve">
+    <value>حجز التأمين (أضرار)</value>
+  </data>
+  <data name="refund" xml_space="preserve">
+    <value>استرداد</value>
+  </data>
+  <data name="Return deposit to guest" xml_space="preserve">
+    <value>إرجاع التأمين للضيف</value>
+  </data>
+  <data name="Refund" xml_space="preserve">
+    <value>استرداد</value>
+  </data>
+  <data name="Use Custom Refund Amount (Partial Refund)" xml_space="preserve">
+    <value>استخدام مبلغ استرداد مخصص (استرداد جزئي)</value>
+  </data>
+  <data name="Maximum" xml_space="preserve">
+    <value>الحد الأقصى</value>
+  </data>
+  <data name="File size must be less than 5MB" xml_space="preserve">
+    <value>يجب أن يكون حجم الملف أقل من 5 ميجابايت</value>
+  </data>
+  <data name="Processing" xml_space="preserve">
+    <value>جاري المعالجة</value>
+  </data>
+  <data name="Withholding the deposit means no refund will be processed. This action is typically used when there are damages or violations." xml_space="preserve">
+    <value>حجز التأمين يعني أنه لن يتم معالجة أي استرداد. يستخدم هذا الإجراء عادة عند وجود أضرار أو مخالفات.</value>
+  </data>
+  <data name="Optional" xml_space="preserve">
+    <value>اختياري</value>
+  </data>
+  
+</root>

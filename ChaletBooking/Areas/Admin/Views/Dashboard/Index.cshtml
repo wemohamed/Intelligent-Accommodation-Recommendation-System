@@ -1,0 +1,342 @@
+@using ChaletBooking.Core.Utilities
+@model DashboardViewModel
+
+@using System.Globalization
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = @Localizer["Dashboard"];
+    var dateToday = DateTime.Now.ToString("dddd, MMMM dd, yyyy");
+    var isArabic = CultureInfo.CurrentCulture.Name.StartsWith("ar");
+}
+
+<!-- Page Header -->
+<div class="admin-page-header">
+    <div class="admin-page-header-left">
+        <h2 class="admin-page-title">@Localizer["Welcome back"], @User.Identity?.Name?.Split('@')[0] 👋</h2>
+        <p class="admin-page-subtitle">@Localizer["Today is"] @dateToday</p>
+    </div>
+    <div class="admin-page-header-actions">
+        @if (User.IsInRole(SD.Role_Administrator) || User.IsInRole(SD.Role_GeneralWorker))
+        {
+            <a asp-area="Admin" asp-controller="ChaletInspection" asp-action="Index"
+               class="btn btn-primary btn-sm d-flex align-items-center gap-2">
+                <i class="bi bi-house-gear"></i>
+                <span>@Localizer["Chalet Inspection Update"]</span>
+            </a>
+        }
+        <a asp-area="Admin" asp-controller="Dashboard" asp-action="TodaysBookings"
+           class="btn btn-outline-success btn-sm d-flex align-items-center gap-2">
+            <i class="bi bi-house"></i>
+            <span>@Localizer["Todays Bookings"]</span>
+        </a>
+        <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2" onclick="window.print()">
+            <i class="bi bi-printer"></i>
+            <span>@Localizer["Print Report"]</span>
+        </button>
+    </div>
+</div>
+
+@* ── Pending Receipt Reviews Alert ── *@
+@if (Model.PendingReceiptReviews > 0)
+{
+    <div class="alert alert-warning d-flex align-items-center gap-3 mb-4 border-0 shadow-sm" style="border-radius:12px;">
+        <div class="flex-shrink-0" style="font-size:1.8rem;">
+            <i class="bi bi-clock-history text-warning"></i>
+        </div>
+        <div class="flex-grow-1">
+            <strong>@Model.PendingReceiptReviews @Localizer["payment receipt(s) awaiting review"]</strong><br />
+            <small class="text-muted">@Localizer["Guests have submitted payment receipts for manual transfer bookings. Please review and approve or reject them."]</small>
+        </div>
+        <a asp-area="Admin" asp-controller="BookingManagement" asp-action="Index"
+           asp-route-statusFilter="AwaitingPaymentVerification"
+           class="btn btn-warning btn-sm flex-shrink-0 d-flex align-items-center gap-1">
+            <i class="bi bi-eye"></i> @Localizer["Review Now"]
+        </a>
+    </div>
+}
+
+<!-- ========== STAT CARDS ========== -->
+<div class="row g-4 mb-4">
+    @if (User.IsInRole(SD.Role_Administrator))
+    {
+        <!-- Total Bookings -->
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card h-100">
+                <div class="stat-card-icon indigo">
+                    <i class="bi bi-calendar3"></i>
+                </div>
+                <div class="stat-card-content">
+                    <div class="stat-card-label">@Localizer["Total Bookings"]</div>
+                    <div class="stat-card-value">@Model.TotalBookings</div>
+                    <div class="stat-card-sub">
+                        <span class="text-success fw-semibold">@Model.ConfirmedReservations</span>
+                        @Localizer["Confirmed"]
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Revenue -->
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card h-100">
+                <div class="stat-card-icon emerald">
+                    <i class="bi bi-currency-dollar"></i>
+                </div>
+                <div class="stat-card-content">
+                    <div class="stat-card-label">@Localizer["Total Revenue"]</div>
+                    <div class="stat-card-value" style="font-size:1.25rem;">@Localizer["OMR"] @Model.TotalRevenue.ToString("N0")</div>
+                    <div class="stat-card-sub">
+                        @Localizer["From"] @Model.CompletedReservations @Localizer["bookings"]
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Available Chalets -->
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card h-100">
+            <div class="stat-card-icon cyan">
+                <i class="bi bi-house"></i>
+            </div>
+            <div class="stat-card-content">
+                <div class="stat-card-label">@Localizer["Available Chalets"]</div>
+                <div class="stat-card-value">@Model.AvailableChalets<span style="font-size:1rem;font-weight:600;color:var(--admin-text-muted);">/@Model.TotalChalets</span></div>
+                <div class="stat-card-sub">
+                    <span class="text-warning fw-semibold">@Model.UpcomingCheckIns</span>
+                    @Localizer["check-ins this week"]
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Actions -->
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card h-100">
+            <div class="stat-card-icon amber">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+            <div class="stat-card-content">
+                <div class="stat-card-label">@Localizer["Pending Actions"]</div>
+                <div class="stat-card-value">@Model.PendingReservations</div>
+                <div class="stat-card-sub">
+                    <span class="text-danger fw-semibold">@Model.ExpiringPendingBookings.Count</span>
+                    @Localizer["expiring soon"]
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== MAIN CONTENT ROW ========== -->
+<div class="row g-4">
+    <!-- Recent Bookings Table (left, 8/12) -->
+    <div class="col-xl-8">
+        <div class="card border-0 h-100">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h6>
+                    <i class="bi bi-clock-history me-2" style="color:var(--admin-primary);"></i>
+                    @Localizer["Recent Reservations"]
+                </h6>
+                <a class="btn btn-sm btn-outline-primary" asp-area="Admin" asp-action="Index" asp-controller="BookingManagement">
+                    @Localizer["View All"]
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table mb-0" id="recentBookingsTable">
+                        <thead>
+                            <tr>
+                                <th>@Localizer["ID"]</th>
+                                <th>@Localizer["Guest"]</th>
+                                <th>@Localizer["Chalet"]</th>
+                                <th>@Localizer["Dates"]</th>
+                                <th>@Localizer["Total"]</th>
+                                <th>@Localizer["Status"]</th>
+                                <th>@Localizer["Action"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var booking in Model.RecentBookings)
+                            {
+                                <tr>
+                                    <td><span class="fw-semibold text-muted">#@booking.Id</span></td>
+                                    <td>
+                                        <div class="fw-semibold" style="font-size:.84rem;">@booking.GuestName</div>
+                                        <div class="text-muted" style="font-size:.76rem;">@booking.GuestPhone</div>
+                                    </td>
+                                    <td style="font-size:.84rem;">@(isArabic && !string.IsNullOrEmpty(booking.Chalet.NameAr) ? booking.Chalet.NameAr : booking.Chalet.Name)</td>
+                                    <td>
+                                        <div style="font-size:.84rem;">@booking.CheckInDate.ToString("MMM dd")</div>
+                                        <div class="text-muted" style="font-size:.76rem;">→ @booking.CheckOutDate.ToString("MMM dd, yyyy")</div>
+                                    </td>
+                                    <td style="font-size:.84rem;">
+                                        @if (!User.IsInRole(SD.Role_GeneralWorker))
+                                        {
+                                            <span class="fw-semibold">@booking.TotalPrice.ToString("N0")</span>
+                                            <span class="text-muted" style="font-size:.75rem;"> @Localizer["OMR"]</span>
+                                        }
+                                        else { <span>--</span> }
+                                    </td>
+                                    <td>
+                                        @{
+                                            string badgeClass = booking.Status switch
+                                            {
+                                                BookingStatus.Confirmed  => "bg-success",
+                                                BookingStatus.Pending    => "bg-warning text-dark",
+                                                BookingStatus.Cancelled  => "bg-danger",
+                                                BookingStatus.Completed  => "bg-info",
+                                                _                        => "bg-secondary"
+                                            };
+                                        }
+                                        <span class="badge @badgeClass">@booking.Status</span>
+                                    </td>
+                                    <td>
+                                        @if (!User.IsInRole(SD.Role_GeneralWorker))
+                                        {
+                                            <a class="btn btn-sm btn-outline-primary"
+                                               asp-area="Admin" asp-action="Details" asp-controller="BookingManagement"
+                                               asp-route-bookingId="@booking.Id">
+                                                @Localizer["View"]
+                                            </a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column (4/12) -->
+    <div class="col-xl-4 d-flex flex-column gap-4">
+
+        <!-- Expiring Pending Bookings -->
+        <div class="card border-0">
+            <div class="card-header">
+                <h6>
+                    <i class="bi bi-exclamation-triangle-fill me-2" style="color:var(--admin-warning);"></i>
+                    @Localizer["Expiring Pending Bookings"]
+                </h6>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.ExpiringPendingBookings.Any() && User.IsInRole(SD.Role_Administrator))
+                {
+                    <div class="list-group list-group-flush rounded-3">
+                        @foreach (var booking in Model.ExpiringPendingBookings)
+                        {
+                            <div class="list-group-item border-0 px-4 py-3">
+                                <div class="d-flex justify-content-between align-items-start mb-1">
+                                    <span class="fw-semibold" style="font-size:.85rem;">@booking.GuestName</span>
+                                    <span class="badge bg-danger">@Localizer["Expiring"]</span>
+                                </div>
+                                <div class="text-muted mb-2" style="font-size:.78rem;">
+                                    @(isArabic && !string.IsNullOrEmpty(booking.Chalet.NameAr) ? booking.Chalet.NameAr : booking.Chalet.Name) &nbsp;·&nbsp; @booking.CheckInDate.ToString("MMM dd") – @booking.CheckOutDate.ToString("MMM dd")
+                                </div>
+                                <a asp-area="Admin" asp-action="Details" asp-controller="BookingManagement"
+                                   asp-route-bookingId="@booking.Id"
+                                   class="btn btn-sm btn-primary w-100">@Localizer["View Details"]</a>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4">
+                        <i class="bi bi-check-circle text-success" style="font-size:1.8rem;"></i>
+                        <p class="text-muted mt-2 mb-0" style="font-size:.83rem;">@Localizer["No pending bookings expiring soon."]</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        @if (!User.IsInRole(SD.Role_GeneralWorker))
+        {
+            <!-- Quick Actions -->
+            <div class="card border-0">
+                <div class="card-header">
+                    <h6>
+                        <i class="bi bi-lightning-charge-fill me-2" style="color:var(--admin-gold);"></i>
+                        @Localizer["Quick Actions"]
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-column gap-2">
+                        <a asp-area="Admin" asp-action="Index" asp-controller="BookingManagement"
+                           class="btn btn-outline-primary d-flex align-items-center gap-2 py-2">
+                            <i class="bi bi-calendar-date"></i>
+                            <span>@Localizer["View Bookings"]</span>
+                        </a>
+                        <a asp-area="Admin" asp-action="ManualBooking" asp-controller="BookingManagement"
+                           class="btn btn-success d-flex align-items-center gap-2 py-2">
+                            <i class="bi bi-calendar-plus"></i>
+                            <span>@Localizer["New Booking"]</span>
+                        </a>
+                        <a asp-area="Admin" asp-action="Index" asp-controller="Chalet"
+                           class="btn btn-outline-primary d-flex align-items-center gap-2 py-2">
+                            <i class="bi bi-house-door"></i>
+                            <span>@Localizer["View Chalets"]</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Top Performing Chalets -->
+        <div class="card border-0">
+            <div class="card-header">
+                <h6>
+                    <i class="bi bi-trophy-fill me-2" style="color:var(--admin-gold);"></i>
+                    @Localizer["Top Performing Chalets"]
+                </h6>
+            </div>
+            <div class="card-body">
+                @if (Model.TopChalets.Any())
+                {
+                    <div class="d-flex flex-column gap-3">
+                        @foreach (var chalet in Model.TopChalets.Take(5))
+                        {
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-semibold" style="font-size:.84rem;">@chalet.ChaletName</span>
+                                    <span class="badge" style="background:rgba(99,102,241,.12);color:var(--admin-primary);">
+                                        @chalet.BookingsCount @Localizer["bookings"]
+                                    </span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress flex-grow-1" style="height:6px;border-radius:10px;background:#e2e8f0;">
+                                        <div class="progress-bar" role="progressbar"
+                                             style="width:@chalet.OccupancyRate.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)%;background:linear-gradient(90deg,var(--admin-primary),var(--admin-primary-dark));border-radius:10px;"></div>
+                                    </div>
+                                    <small class="text-muted fw-semibold" style="font-size:.72rem;white-space:nowrap;">
+                                        @chalet.OccupancyRate.ToString("0")%
+                                    </small>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted mb-0" style="font-size:.83rem;">@Localizer["No chalet performance data available."]</p>
+                }
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#recentBookingsTable').DataTable({
+                pageLength: 10,
+                lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "All"]],
+                order: [[0, 'desc']]
+            });
+        });
+    </script>
+}

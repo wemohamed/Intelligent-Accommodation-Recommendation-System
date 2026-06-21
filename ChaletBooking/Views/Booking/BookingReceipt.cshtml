@@ -1,0 +1,716 @@
+@model BookingVM
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+@using System.Globalization
+@using ChaletBooking.Core.Utilities
+@using ChaletBooking.Core.Entities
+
+@{
+    Layout = null; // Standalone page — no site navbar/footer
+    ViewData["Title"] = Localizer["Booking Receipt"].Value;
+    var isArabic = CultureInfo.CurrentCulture.TwoLetterISOLanguageName == "ar";
+    var htmlDir = isArabic ? "rtl" : "ltr";
+    var htmlLang = CultureInfo.CurrentCulture.Name;
+    var booking = Model.Booking;
+    var isEvening = booking.BookingMode == BookingMode.EveningSlot;
+    var isCash = booking.PaymentMethod == PaymentMethod.CashOnArrival;
+    var isTransfer = booking.PaymentMethod == PaymentMethod.ManualTransfer;
+    var isAwaiting = booking.Status == BookingStatus.AwaitingPaymentVerification;
+    var chaletName = isArabic && Model.Chalet != null ? Model.Chalet.NameAr : (Model.Chalet?.Name ?? Model.PreselectedChaletName ?? "—");
+    string paymentMethodLabel = booking.PaymentMethod switch {
+        PaymentMethod.CashOnArrival  => Localizer["Cash on Arrival"].Value,
+        PaymentMethod.ManualTransfer => Localizer["Bank Transfer"].Value,
+        _                            => Localizer["Online Payment"].Value
+    };
+    string statusLabel = isAwaiting
+        ? Localizer["Awaiting Payment Verification"].Value
+        : Localizer["Confirmed"].Value;
+
+    // Site configuration for branding and colors
+    var config       = ViewBag.SiteConfig as SiteConfiguration;
+    var primaryColor = !string.IsNullOrEmpty(config?.PrimaryColor)   ? config.PrimaryColor   : "#2c3e50";
+    var accentColor  = !string.IsNullOrEmpty(config?.SecondaryColor) ? config.SecondaryColor : "#6b4423";
+    var siteName     = isArabic && !string.IsNullOrEmpty(config?.SiteNameAr) ? config.SiteNameAr
+                       : (!string.IsNullOrEmpty(config?.SiteName) ? config.SiteName : null);
+    var logoUrl      = config?.LogoUrl;
+    var contactPhone = config?.ContactPhone;
+    var contactEmail = config?.ContactEmail;
+}
+<!DOCTYPE html>
+<html lang="@htmlLang" dir="@htmlDir">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — #@booking.Id</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* ── Reset & Base ── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { font-size: 14px; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f0ebe3;
+            color: #1a1a2e;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem 1rem 1.5rem;
+        }
+        /* ── Receipt Wrapper ── */
+        .receipt-wrapper {
+            width: 100%;
+            max-width: 680px;
+        }
+        /* ── Screen-only toolbar ── */
+        .receipt-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .receipt-back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: @accentColor;
+            text-decoration: none;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            transition: color 0.2s;
+        }
+        .receipt-back-link:hover { color: @primaryColor; }
+        .receipt-print-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.4rem;
+            background: @accentColor;
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .receipt-print-btn:hover { background: @primaryColor; transform: translateY(-1px); }
+
+        /* ── Main Receipt Card ── */
+        .receipt-card {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 8px 40px rgba(44, 62, 80, 0.12);
+            overflow: hidden;
+        }
+
+        /* ── Header Band ── */
+        .receipt-header {
+            background: linear-gradient(135deg, @primaryColor 0%, @primaryColor 100%);
+            padding: 1.5rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .receipt-header::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.04);
+        }
+        .receipt-header::after {
+            content: '';
+            position: absolute;
+            bottom: -30px;
+            left: -30px;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.08);
+        }
+        .receipt-header-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+        .receipt-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.02em;
+            line-height: 1.2;
+        }
+        .receipt-brand-sub {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.65rem;
+            font-weight: 500;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-top: 0.2rem;
+        }
+        .receipt-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.35rem 0.9rem;
+            border-radius: 20px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .receipt-status-badge.confirmed {
+            background: rgba(22,163,74,0.18);
+            color: #4ade80;
+            border: 1px solid rgba(74,222,128,0.25);
+        }
+        .receipt-status-badge.pending {
+            background: rgba(251,146,60,0.18);
+            color: #fb923c;
+            border: 1px solid rgba(251,146,60,0.25);
+        }
+        .receipt-ref-row {
+            margin-top: 0.9rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            position: relative;
+            z-index: 1;
+            flex-wrap: wrap;
+        }
+        .receipt-ref-item { display: flex; flex-direction: column; gap: 0.2rem; }
+        .receipt-ref-label {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.6rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.45);
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+        .receipt-ref-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        .receipt-ref-value.mono {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            letter-spacing: 0.05em;
+        }
+
+        /* ── Decorative Divider ── */
+        .receipt-perforation {
+            position: relative;
+            height: 0;
+            border: none;
+            margin: 0;
+        }
+        .receipt-perforation::before,
+        .receipt-perforation::after {
+            content: '';
+            position: absolute;
+            top: -16px;
+            width: 32px;
+            height: 32px;
+            background: #f0ebe3;
+            border-radius: 50%;
+            z-index: 2;
+        }
+        .receipt-perforation::before { left: -16px; }
+        .receipt-perforation::after { right: -16px; }
+        .receipt-perforation-line {
+            margin: 0 1.5rem;
+            border-top: 2px dashed #e8ddd5;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── Body ── */
+        .receipt-body { padding: 1.25rem 2rem; }
+
+        /* ── Section ── */
+        .receipt-section { margin-bottom: 1.1rem; }
+        .receipt-section-title {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: @accentColor;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .receipt-section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e8ddd5;
+        }
+
+        /* ── Info Grid ── */
+        .receipt-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.6rem;
+        }
+        .receipt-info-item { display: flex; flex-direction: column; gap: 0.15rem; }
+        .receipt-info-label {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.63rem;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .receipt-info-value {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        /* ── Date Chips ── */
+        .receipt-date-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .receipt-date-chip {
+            flex: 1;
+            min-width: 130px;
+            background: #faf8f5;
+            border: 1px solid #e8ddd5;
+            border-radius: 10px;
+            padding: 0.5rem 0.85rem;
+        }
+        .receipt-date-chip-lbl {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.6rem;
+            font-weight: 700;
+            color: @accentColor;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.25rem;
+        }
+        .receipt-date-chip-val {
+            font-family: 'Playfair Display', serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        .receipt-date-chip-day {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.68rem;
+            color: #6b7280;
+            margin-top: 0.1rem;
+        }
+
+        /* ── Price Breakdown ── */
+        .receipt-price-table {
+            border: 1px solid #e8ddd5;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .receipt-price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.65rem 1.1rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            border-bottom: 1px solid #f5ede5;
+        }
+        .receipt-price-row:last-child { border-bottom: none; }
+        .receipt-price-row-label { color: #374151; }
+        .receipt-price-row-value { font-weight: 600; color: #1f2937; }
+        .receipt-price-row-discount .receipt-price-row-label { color: #16a34a; }
+        .receipt-price-row-discount .receipt-price-row-value { color: #16a34a; }
+        .receipt-price-row-total {
+            background: linear-gradient(135deg, @primaryColor, @primaryColor);
+            padding: 0.75rem 1.1rem;
+        }
+        .receipt-price-row-total .receipt-price-row-label {
+            color: rgba(255,255,255,0.65);
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-weight: 700;
+        }
+        .receipt-total-amount {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1;
+        }
+        .receipt-total-currency {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: rgba(255,255,255,0.7);
+            margin-inline-start: 0.3rem;
+        }
+
+        /* ── Payment Method Row ── */
+        .receipt-payment-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.85rem 1.1rem;
+            background: #faf8f5;
+            border: 1px solid #e8ddd5;
+            border-radius: 10px;
+        }
+        .receipt-payment-icon {
+            width: 36px; height: 36px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, @accentColor, @accentColor);
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 1rem; flex-shrink: 0;
+        }
+        .receipt-payment-label {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.63rem;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .receipt-payment-value {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+        .receipt-payment-awaiting {
+            margin-inline-start: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.25rem 0.7rem;
+            background: rgba(251,146,60,0.1);
+            color: #c2410c;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        /* ── Footer ── */
+        .receipt-footer {
+            background: #faf8f5;
+            border-top: 1px solid #e8ddd5;
+            padding: 0.85rem 2rem;
+            text-align: center;
+        }
+        .receipt-footer-note {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.72rem;
+            color: #6b7280;
+            line-height: 1.6;
+        }
+        .receipt-footer-note strong { color: @accentColor; }
+
+        /* ── Watermark (print only) ── */
+        @@media print {
+            .receipt-toolbar { display: none !important; }
+            body { background: #fff; padding: 0; }
+            .receipt-card { border-radius: 0; box-shadow: none; }
+            .receipt-perforation::before,
+            .receipt-perforation::after { background: #fff; }
+            html { font-size: 12px; }
+        }
+
+        /* ── RTL ── */
+        [dir="rtl"] .receipt-toolbar { flex-direction: row-reverse; }
+        [dir="rtl"] { font-size: 16px; line-height: 1.9; }
+        [dir="rtl"] .receipt-info-value { font-size: 0.95rem; color: #111827; }
+        [dir="rtl"] .receipt-info-label { font-size: 0.68rem; color: #4b5563; }
+        [dir="rtl"] .receipt-price-row { font-size: 0.92rem; }
+        [dir="rtl"] .receipt-price-row-label { color: #374151; }
+        [dir="rtl"] .receipt-price-row-value { color: #111827; }
+        [dir="rtl"] .receipt-payment-value { font-size: 0.95rem; color: #111827; }
+        [dir="rtl"] .receipt-date-chip-val { font-size: 1rem; color: #111827; }
+        [dir="rtl"] .receipt-footer-note { font-size: 0.78rem; color: #4b5563; }
+        @@media (max-width: 575px) {
+            .receipt-header { padding: 1.5rem; }
+            .receipt-body { padding: 1.25rem 1.5rem; }
+            .receipt-footer { padding: 1rem 1.5rem; }
+            .receipt-info-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="receipt-wrapper">
+
+    <!-- ── Screen toolbar (hidden on print) ── -->
+    <div class="receipt-toolbar">
+        <a href="javascript:history.back()" class="receipt-back-link">
+            &#8592; @Localizer["Back"]
+        </a>
+        <button class="receipt-print-btn" onclick="window.print()">
+            &#x1F5A8; @Localizer["Print / Save as PDF"]
+        </button>
+    </div>
+
+    <!-- ── Receipt Card ── -->
+    <div class="receipt-card">
+
+        <!-- Header -->
+        <div class="receipt-header">
+            <div class="receipt-header-top">
+                <div class="d-flex align-items-center gap-3">
+                    @if (!string.IsNullOrEmpty(logoUrl))
+                    {
+                        <img src="@logoUrl" alt="@siteName" style="height:44px;width:auto;object-fit:contain;flex-shrink:0;" />
+                    }
+                    <div>
+                        @if (!string.IsNullOrEmpty(siteName))
+                        {
+                            <div class="receipt-brand">@siteName</div>
+                            <div class="receipt-brand-sub">@Localizer["Booking Receipt"] &mdash; @Localizer["Official Reservation Confirmation"]</div>
+                        }
+                        else
+                        {
+                            <div class="receipt-brand">@Localizer["Booking Receipt"]</div>
+                            <div class="receipt-brand-sub">@Localizer["Official Reservation Confirmation"]</div>
+                        }
+                    </div>
+                </div>
+                <span class="receipt-status-badge @(isAwaiting ? "pending" : "confirmed")">
+                    @if (isAwaiting)
+                    {
+                        <text>&#9203; @Localizer["Awaiting Verification"]</text>
+                    }
+                    else
+                    {
+                        <text>&#10003; @Localizer["Confirmed"]</text>
+                    }
+                </span>
+            </div>
+            <div class="receipt-ref-row">
+                <div class="receipt-ref-item">
+                    <span class="receipt-ref-label">@Localizer["Booking Reference"]</span>
+                    <span class="receipt-ref-value">#@booking.Id</span>
+                </div>
+                <div class="receipt-ref-item">
+                    <span class="receipt-ref-label">@Localizer["Issued On"]</span>
+                    <span class="receipt-ref-value mono" dir="ltr">
+                        @booking.CreatedAt.ToString("d MMM yyyy", CultureInfo.CurrentCulture)
+                    </span>
+                </div>
+                <div class="receipt-ref-item">
+                    <span class="receipt-ref-label">@Localizer["Chalet"]</span>
+                    <span class="receipt-ref-value mono">@chaletName</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Perforation -->
+        <div class="receipt-perforation">
+            <div class="receipt-perforation-line"></div>
+        </div>
+
+        <!-- Body -->
+        <div class="receipt-body">
+
+            <!-- Guest Details -->
+            <div class="receipt-section">
+                <div class="receipt-section-title">@Localizer["Guest Details"]</div>
+                <div class="receipt-info-grid">
+                    <div class="receipt-info-item">
+                        <span class="receipt-info-label">@Localizer["Name"]</span>
+                        <span class="receipt-info-value">@booking.GuestName</span>
+                    </div>
+                    <div class="receipt-info-item">
+                        <span class="receipt-info-label">@Localizer["Phone"]</span>
+                        <span class="receipt-info-value" dir="ltr">@booking.GuestPhone</span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(booking.GuestEmail))
+                    {
+                        <div class="receipt-info-item">
+                            <span class="receipt-info-label">@Localizer["Email"]</span>
+                            <span class="receipt-info-value">@booking.GuestEmail</span>
+                        </div>
+                    }
+                    <div class="receipt-info-item">
+                        <span class="receipt-info-label">@Localizer["Guests"]</span>
+                        <span class="receipt-info-value">@booking.NumberOfGuests</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stay Details -->
+            <div class="receipt-section">
+                <div class="receipt-section-title">@Localizer["Stay Details"]</div>
+                @if (isEvening)
+                {
+                    <div class="receipt-date-row">
+                        <div class="receipt-date-chip">
+                            <div class="receipt-date-chip-lbl">@Localizer["Evening Slot Date"]</div>
+                            <div class="receipt-date-chip-val">@booking.CheckInDate.ToString("d MMM yyyy", CultureInfo.CurrentCulture)</div>
+                            <div class="receipt-date-chip-day">@booking.CheckInDate.ToString("dddd", CultureInfo.CurrentCulture)</div>
+                        </div>
+                        <div class="receipt-date-chip">
+                            <div class="receipt-date-chip-lbl">@Localizer["Evening Time"]</div>
+                            <div class="receipt-date-chip-val" dir="ltr">
+                                @booking.CheckInDate.ToString("hh:mm tt", CultureInfo.CurrentCulture) &ndash; @booking.CheckOutDate.ToString("hh:mm tt", CultureInfo.CurrentCulture)
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="receipt-date-row">
+                        <div class="receipt-date-chip">
+                            <div class="receipt-date-chip-lbl">@Localizer["Check-in"]</div>
+                            <div class="receipt-date-chip-val">@booking.CheckInDate.ToString("d MMM yyyy", CultureInfo.CurrentCulture)</div>
+                            <div class="receipt-date-chip-day">@booking.CheckInDate.ToString("dddd", CultureInfo.CurrentCulture)</div>
+                        </div>
+                        <div class="receipt-date-chip">
+                            <div class="receipt-date-chip-lbl">@Localizer["Check-out"]</div>
+                            <div class="receipt-date-chip-val">@booking.CheckOutDate.ToString("d MMM yyyy", CultureInfo.CurrentCulture)</div>
+                            <div class="receipt-date-chip-day">@booking.CheckOutDate.ToString("dddd", CultureInfo.CurrentCulture)</div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Price Breakdown -->
+            <div class="receipt-section">
+                <div class="receipt-section-title">@Localizer["Price Breakdown"]</div>
+                <div class="receipt-price-table">
+                    <div class="receipt-price-row">
+                        <span class="receipt-price-row-label">@Localizer["Chalet Price"]</span>
+                        <span class="receipt-price-row-value">@booking.ChaletBasePrice.ToString("F3", CultureInfo.CurrentCulture) @Localizer["OMR"]</span>
+                    </div>
+                    @if (booking.MealsTotal > 0)
+                    {
+                        <div class="receipt-price-row">
+                            <span class="receipt-price-row-label">@Localizer["Meals"]</span>
+                            <span class="receipt-price-row-value">@booking.MealsTotal.ToString("F3", CultureInfo.CurrentCulture) @Localizer["OMR"]</span>
+                        </div>
+                    }
+                    @if (booking.CouponDiscount > 0)
+                    {
+                        <div class="receipt-price-row receipt-price-row-discount">
+                            <span class="receipt-price-row-label">&#8722; @Localizer["Discount"]</span>
+                            <span class="receipt-price-row-value">&minus;@booking.CouponDiscount.ToString("F3", CultureInfo.CurrentCulture) @Localizer["OMR"]</span>
+                        </div>
+                    }
+                    @if (booking.SecurityDepositAmount > 0)
+                    {
+                        <div class="receipt-price-row">
+                            <span class="receipt-price-row-label">@Localizer["Security Deposit (Refundable)"]</span>
+                            <span class="receipt-price-row-value">@booking.SecurityDepositAmount.ToString("F3", CultureInfo.CurrentCulture) @Localizer["OMR"]</span>
+                        </div>
+                    }
+                    <div class="receipt-price-row receipt-price-row-total">
+                        <span class="receipt-price-row-label">
+                            @(isCash || isAwaiting ? Localizer["Total Amount Due"].Value : Localizer["Total Amount Paid"].Value)
+                        </span>
+                        <span>
+                            <span class="receipt-total-amount">@booking.TotalPrice.ToString("F3", CultureInfo.CurrentCulture)</span>
+                            <span class="receipt-total-currency">@Localizer["OMR"]</span>
+                        </span>
+                    </div>
+                    @if (booking.IsPartialPayment)
+                    {
+                        <div class="receipt-price-row" style="background:#f0fdf4;">
+                            <span class="receipt-price-row-label" style="color:#15803d;font-weight:600;">@Localizer["Initial Payment:"]</span>
+                            <span class="receipt-price-row-value" style="color:#15803d;">@booking.InitialPaymentAmount.ToString("F3", CultureInfo.CurrentCulture) @Localizer["OMR"]</span>
+                        </div>
+                        <div class="receipt-price-row" style="background:#fffbeb;">
+                            <span class="receipt-price-row-label" style="color:#92400e;font-weight:600;">@Localizer["Remaining (On Arrival):"]</span>
+                            <span class="receipt-price-row-value" style="color:#92400e;">@booking.RemainingBalance.ToString("F3", CultureInfo.CurrentCulture) @Localizer["OMR"]</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="receipt-section" style="margin-bottom:0;">
+                <div class="receipt-section-title">@Localizer["Payment"]</div>
+                <div class="receipt-payment-row">
+                    @{
+                        string pmIcon = booking.PaymentMethod switch {
+                            PaymentMethod.CashOnArrival  => "&#x1F4B5;",
+                            PaymentMethod.ManualTransfer => "&#x1F3E6;",
+                            _                            => "&#x1F4B3;"
+                        };
+                    }
+                    <div class="receipt-payment-icon">@Html.Raw(pmIcon)</div>
+                    <div>
+                        <div class="receipt-payment-label">@Localizer["Payment Method"]</div>
+                        <div class="receipt-payment-value">
+                            @paymentMethodLabel
+                            @if (booking.IsPartialPayment)
+                            {
+                                <span style="display:inline-block;margin-inline-start:0.4rem;padding:0.15rem 0.5rem;background:rgba(234,179,8,0.15);color:#854d0e;border-radius:6px;font-size:0.65rem;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;">@Localizer["Partial Payment"]</span>
+                            }
+                        </div>
+                    </div>
+                    @if (isAwaiting)
+                    {
+                        <span class="receipt-payment-awaiting">&#9203; @Localizer["Pending Verification"]</span>
+                    }
+                </div>
+            </div>
+
+        </div><!-- /receipt-body -->
+
+        <!-- Footer -->
+        <div class="receipt-footer">
+            <p class="receipt-footer-note">
+                @Localizer["This is your official booking receipt. Please present it upon arrival."]
+                <br />
+                <strong>@Localizer["Thank you for choosing us — we look forward to welcoming you!"]</strong>
+            </p>
+            @if (!string.IsNullOrEmpty(contactPhone) || !string.IsNullOrEmpty(contactEmail))
+            {
+                <p class="receipt-footer-note mt-2" style="border-top:1px solid #e8ddd5;padding-top:0.75rem;">
+                    @if (!string.IsNullOrEmpty(siteName)) { <strong>@siteName</strong> <text> &nbsp;|&nbsp; </text> }
+                    @if (!string.IsNullOrEmpty(contactPhone)) { <text>&#128222; @contactPhone &nbsp;</text> }
+                    @if (!string.IsNullOrEmpty(contactEmail)) { <text>&#9993; @contactEmail</text> }
+                </p>
+            }
+        </div>
+
+    </div><!-- /receipt-card -->
+</div><!-- /receipt-wrapper -->
+
+<script>
+    // Auto-print when arriving from a "download" intent
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('print') === '1') {
+        window.addEventListener('load', () => setTimeout(() => window.print(), 400));
+    }
+</script>
+
+</body>
+</html>

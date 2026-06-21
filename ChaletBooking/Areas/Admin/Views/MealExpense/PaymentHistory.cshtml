@@ -1,0 +1,477 @@
+@model ChaletBooking.Web.ViewModels.MealPaymentHistoryVM
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+@{
+    ViewData["Title"] = @Localizer["Meal Payment History"];
+}
+
+<!-- Page Header -->
+<div class="admin-page-header">
+    <div class="admin-page-header-left">
+        <h2 class="admin-page-title">@Localizer["Meal Payment History"]</h2>
+        <p class="admin-page-subtitle">@Localizer["View and search past meal expense payments"]</p>
+    </div>
+    <div class="admin-page-header-actions">
+        <a href="@Url.Action("Index")" class="btn btn-outline-secondary d-flex align-items-center gap-2">
+            <i class="fas fa-arrow-left"></i> @Localizer["Back to Tracking"]
+        </a>
+    </div>
+</div>
+
+<!-- Main Card -->
+<div class="card border-0">
+    <div class="card-header d-flex align-items-center">
+        <h6>
+            <i class="fas fa-history me-2" style="color:var(--admin-primary);"></i>
+            @Localizer["Payment History"]
+        </h6>
+    </div>
+    <div class="card-body">
+                    <!-- Filters Section -->
+                    <form id="historyFilterForm">
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-3">
+                                <label for="ChaletId" class="form-label">@Localizer["Chalet"]</label>
+                                <select id="ChaletId" name="ChaletId" class="form-select">
+                                    <option value="">@Localizer["All Chalets"]</option>
+                                    @if (Model.ChaletList != null)
+                                    {
+                                        @foreach (var chalet in Model.ChaletList)
+                                        {
+                                            <option value="@chalet.Value">@chalet.Text</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="Source" class="form-label">@Localizer["Source"]</label>
+                                <select id="Source" name="Source" class="form-select">
+                                    @if (Model.SourceList != null)
+                                    {
+                                        @foreach (var source in Model.SourceList)
+                                        {
+                                            <option value="@source.Value" selected="@(source.Value == Model.Source)">@source.Text</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="StartDate" class="form-label">@Localizer["Start Date"]</label>
+                                <input type="date" id="StartDate" name="StartDate" class="form-control" value="@($"{Model.StartDate:yyyy-MM-dd}")" />
+                            </div>
+                            <div class="col-md-2">
+                                <label for="EndDate" class="form-label">@Localizer["End Date"]</label>
+                                <input type="date" id="EndDate" name="EndDate" class="form-control" value="@($"{Model.EndDate:yyyy-MM-dd}")" />
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="button" id="applyHistoryFilters" class="btn btn-success w-100">
+                                    <i class="fas fa-search me-2"></i>@Localizer["Search"]
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Payment History Table -->
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>@Localizer["Payment Date"]</th>
+                                    <th>@Localizer["Payment Amount"]</th>
+                                    <th>@Localizer["Payment Method"]</th>
+                                    <th>@Localizer["Added By"]</th>
+                                    <th>@Localizer["Receipt"]</th>
+                                    <th>@Localizer["Created Date"]</th>
+                                    <th>@Localizer["Actions"]</th>
+                                </tr>
+                            </thead>
+                            <tbody id="paymentHistoryTableBody">
+                                <!-- Data will be populated via AJAX -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    <nav aria-label="Payment history pagination" id="paginationContainer" style="display: none;">
+                        <ul class="pagination justify-content-center" id="paginationList">
+                            <!-- Pagination will be populated via JavaScript -->
+                        </ul>
+                        <div class="text-center mt-2">
+                            <small class="text-muted" id="paginationInfo"></small>
+                        </div>
+                    </nav>
+
+                    <!-- No Data Message -->
+                    <div id="noDataMessage" class="text-center py-5" style="display: none;">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">@Localizer["No payment history found"]</h5>
+                        <p class="text-muted">@Localizer["Try adjusting your filter criteria"]</p>
+                    </div>
+    </div>
+</div>
+
+<!-- Payment Details Modal -->
+<div class="modal fade" id="paymentDetailsModal" tabindex="-1" aria-labelledby="paymentDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="paymentDetailsModalLabel">
+                    <i class="fas fa-receipt me-2"></i>@Localizer["Payment Details"]
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="paymentDetailsContent">
+                    <!-- Content will be loaded via AJAX -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@Localizer["Close"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Receipt Image Modal -->
+<div class="modal fade" id="receiptImageModal" tabindex="-1" aria-labelledby="receiptImageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="receiptImageModalLabel">@Localizer["Receipt Image"]</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="receiptImageContent" src="" class="img-fluid" alt="Receipt" style="max-height: 70vh;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Spinner -->
+<div id="loadingSpinner" class="text-center py-5" style="display: none;">
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">@Localizer["Loading..."]</span>
+    </div>
+    <p class="mt-2">@Localizer["Loading payment history..."]</p>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            let currentPage = 1;
+            const pageSize = 10;
+
+            // Load payment history
+            function loadPaymentHistory(page = 1) {
+                $('#loadingSpinner').show();
+                $('#paymentHistoryTableBody').hide();
+                $('#paginationContainer').hide();
+                $('#noDataMessage').hide();
+
+                const params = {
+                    chaletId: $('#ChaletId').val(),
+                    source: $('#Source').val(),
+                    startDate: $('#StartDate').val(),
+                    endDate: $('#EndDate').val(),
+                    page: page,
+                    pageSize: pageSize
+                };
+
+                $.get('@Url.Action("GetPaymentHistory")', params)
+                    .done(function (response) {
+                        $('#loadingSpinner').hide();
+
+                        // DEBUG LOGGING
+                        console.log('Full response:', response);
+                        console.log('MetaData:', response.metaData);
+
+                        if (response.error) {
+                            toastr.error(response.error);
+                            $('#noDataMessage').show();
+                            return;
+                        }
+
+                        if (response.payments && response.payments.length > 0) {
+                            renderPaymentHistory(response.payments);
+
+                            if (response.metaData) {
+                                console.log('PageCount:', response.metaData.PageCount);
+                                console.log('TotalItemCount:', response.metaData.TotalItemCount);
+                                renderPagination(response.metaData);
+                                $('#paginationContainer').show();
+                            } else {
+                                console.warn('No metadata received from server');
+                                $('#paginationContainer').hide();
+                            }
+                            $('#paymentHistoryTableBody').show();
+                        } else {
+                            $('#noDataMessage').show();
+                        }
+                    })
+                    .fail(function () {
+                        $('#loadingSpinner').hide();
+                        toastr.error(document.documentElement.lang === 'ar' ? 'فشل تحميل سجل المدفوعات.' : 'Failed to load payment history.');
+                        $('#noDataMessage').show();
+                    });
+            }
+
+            // Render payment history table
+            function renderPaymentHistory(payments) {
+                let html = '';
+                payments.forEach(function (payment) {
+                    html += `
+                        <tr>
+                            <td>${new Date(payment.paymentDate).toLocaleDateString()}</td>
+                            <td class="text-end">
+                                <strong>${parseFloat(payment.paymentAmount).toFixed(3)}</strong>
+                            </td>
+                            <td>
+                                <span class="badge ${getPaymentMethodBadgeClass(payment.paymentMethod)}">${payment.paymentMethod}</span>
+                            </td>
+                            <td>${payment.addedBy || 'Unknown'}</td>
+                            <td class="text-center">
+                                ${payment.receiptImagePath
+                                    ? `<button class="btn btn-sm btn-outline-info view-receipt" data-image="${payment.receiptImagePath}">
+                                         <i class="fas fa-image"></i>
+                                       </button>`
+                                    : '<span class="text-muted">-</span>'}
+                            </td>
+                            <td>${new Date(payment.createdDate).toLocaleDateString()}</td>
+                            <td>
+                                 <button class="btn btn-sm btn-outline-primary view-payment-details" data-payment-id="${payment.id}">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                $('#paymentHistoryTableBody').html(html);
+            }
+
+            // Render pagination
+            function renderPagination(metaData) {
+                if (!metaData || !metaData.pageCount || metaData.pageCount <= 1) {
+                    $('#paginationContainer').hide();
+                    return;
+                }
+
+                let paginationHtml = '';
+                const currentPage = metaData.pageNumber || 1; 
+                const totalPages = metaData.pageCount || 1;    
+
+                // Previous button
+                paginationHtml += `
+                    <li class="page-item ${currentPage <= 1 ? 'disabled' : ''}">
+                        <a class="page-link" href="#" data-page="${currentPage - 1}">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+                `;
+
+                // Page numbers
+                const startPage = Math.max(1, currentPage - 2);
+                const endPage = Math.min(totalPages, currentPage + 2);
+
+                for (let i = startPage; i <= endPage; i++) {
+                    paginationHtml += `
+                        <li class="page-item ${i === currentPage ? 'active' : ''}">
+                            <a class="page-link" href="#" data-page="${i}">${i}</a>
+                        </li>
+                    `;
+                }
+
+                // Next button
+                paginationHtml += `
+                    <li class="page-item ${currentPage >= totalPages ? 'disabled' : ''}">
+                        <a class="page-link" href="#" data-page="${currentPage + 1}">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                `;
+
+                $('#paginationList').html(paginationHtml);
+
+                // Pagination info - use lowercase property names
+                const pageSize = metaData.pageSize || 10;           
+                const totalItems = metaData.totalItemCount || 0;      
+                const startItem = Math.max(1, (currentPage - 1) * pageSize + 1);
+                const endItem = Math.min(currentPage * pageSize, totalItems);
+
+                if (totalItems > 0) {
+                    $('#paginationInfo').text(`Showing ${startItem}-${endItem} of ${totalItems} payments`);
+                } else {
+                    $('#paginationInfo').text('No payments found');
+                }
+            }
+
+            // Get payment method badge class
+            function getPaymentMethodBadgeClass(method) {
+                switch (method?.toLowerCase()) {
+                    case 'cash': return 'bg-success';
+                    case 'card': return 'bg-primary';
+                    case 'bank_transfer': return 'bg-info';
+                    case 'check': return 'bg-warning';
+                    default: return 'bg-secondary';
+                }
+            }
+
+            // Get category badge class
+            function getCategoryBadgeClass(category) {
+                switch (category?.toLowerCase()) {
+                    case 'breakfast': return 'bg-primary';
+                    case 'dinner': return 'bg-secondary';
+                    case 'addon': return 'bg-success';
+                    default: return 'bg-dark';
+                }
+            }
+
+            // Load payment details
+            function loadPaymentDetails(paymentId) {
+                $('#paymentDetailsContent').html(`
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Loading payment details...</p>
+                    </div>
+                `);
+
+                $.get('@Url.Action("GetPaymentDetails")', { paymentId: paymentId })
+                    .done(function (response) {
+                        if (response.error) {
+                            $('#paymentDetailsContent').html(`
+                                <div class="alert alert-danger">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>${response.error}
+                                </div>
+                            `);
+                            return;
+                        }
+
+                        renderPaymentDetails(response);
+                    })
+                    .fail(function () {
+                        $('#paymentDetailsContent').html(`
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-triangle me-2"></i>Failed to load payment details.
+                            </div>
+                        `);
+                    });
+            }
+
+            // Render payment details
+            function renderPaymentDetails(data) {
+                const payment = data.payment;
+                const items = data.items || [];
+
+                const breakfastItems = items.filter(i => i.itemCategory === 'Breakfast');
+                const dinnerItems = items.filter(i => i.itemCategory === 'Dinner');
+                const addOnItems = items.filter(i => i.itemCategory === 'AddOn');
+
+                let html = `
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card border-primary">
+                                <div class="card-header bg-primary text-white">
+                                    <h6 class="mb-0"><i class="fas fa-credit-card me-2"></i>Payment Information</h6>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-sm table-borderless">
+                                        <tr><td><strong>Payment ID:</strong></td><td>${payment.id}</td></tr>
+                                        <tr><td><strong>Payment Date:</strong></td><td>${new Date(payment.paymentDate).toLocaleDateString()}</td></tr>
+                                        <tr><td><strong>Payment Method:</strong></td><td><span class="badge ${getPaymentMethodBadgeClass(payment.paymentMethod)}">${payment.paymentMethod}</span></td></tr>
+                                        <tr><td><strong>Total Amount:</strong></td><td class="text-success"><strong>${parseFloat(payment.paymentAmount).toFixed(3)}</strong></td></tr>
+                                        <tr><td><strong>Added By:</strong></td><td>${payment.addedBy}</td></tr>
+                                        <tr><td><strong>Created:</strong></td><td>${new Date(payment.createdDate).toLocaleDateString()}</td></tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card border-info">
+                                <div class="card-header bg-info text-white">
+                                    <h6 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Payment Summary</h6>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-sm table-borderless mb-2">
+                                        <tr><td><strong>Total Items:</strong></td><td>${data.totalItems}</td></tr>
+                                        <tr><td><strong>Breakfasts:</strong></td><td><span class="badge bg-primary">${breakfastItems.length}</span></td></tr>
+                                        <tr><td><strong>Dinners:</strong></td><td><span class="badge bg-secondary">${dinnerItems.length}</span></td></tr>
+                                        <tr><td><strong>Add-Ons:</strong></td><td><span class="badge bg-success">${addOnItems.length}</span></td></tr>
+                                        <tr><td><strong>Total Expense:</strong></td><td class="text-primary"><strong>${parseFloat(data.totalExpense).toFixed(3)}</strong></td></tr>
+                                    </table>
+                                    ${payment.receiptImagePath ? `<button class="btn btn-sm btn-outline-info view-receipt mt-2" data-image="${payment.receiptImagePath}"><i class="fas fa-image me-2"></i>View Receipt</button>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    ${payment.paymentNotes ? `<div class="mb-4"><div class="card border-warning"><div class="card-header bg-warning"><h6 class="mb-0"><i class="fas fa-sticky-note me-2"></i>Payment Notes</h6></div><div class="card-body"><p class="mb-0">${payment.paymentNotes}</p></div></div></div>` : ''}
+                    <div class="card">
+                        <div class="card-header bg-secondary text-white">
+                            <h6 class="mb-0"><i class="fas fa-list me-2"></i>Paid Items (${items.length})</h6>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-striped mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Date</th><th>Category</th><th>Chalet</th><th>Guest</th><th>Item Name</th><th>Source</th>
+                                            <th class="text-end">Unit Price</th><th class="text-center">Qty</th><th class="text-end">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>`;
+
+                items.forEach(function (item) {
+                    html += `
+                        <tr>
+                            <td>${new Date(item.date).toLocaleDateString()}</td>
+                            <td><span class="badge ${getCategoryBadgeClass(item.itemCategory)}">${item.itemCategory}</span></td>
+                            <td>${item.chaletName}</td>
+                            <td>${item.guestName}</td>
+                            <td>${item.itemName}</td>
+                            <td><span class="badge ${item.itemSource === 'restaurant' ? 'bg-warning text-dark' : 'bg-info'}">${item.itemSourceDisplay || (item.itemSource === 'restaurant' ? 'Restaurant' : 'Chalet')}</span></td>
+                            <td class="text-end">${parseFloat(item.expensePerUnit).toFixed(3)}</td>
+                            <td class="text-center">${item.quantity}</td>
+                            <td class="text-end"><strong>${parseFloat(item.totalExpense).toFixed(3)}</strong></td>
+                        </tr>`;
+                });
+
+                html += `</tbody><tfoot class="table-light"><tr><th colspan="8" class="text-end">Total:</th><th class="text-end text-success">${parseFloat(data.totalExpense).toFixed(3)}</th></tr></tfoot></table></div></div></div>`;
+                $('#paymentDetailsContent').html(html);
+            }
+
+            // Event Handlers
+            $('#applyHistoryFilters').click(function () {
+                currentPage = 1;
+                loadPaymentHistory(currentPage);
+            });
+
+            $(document).on('click', '.page-link', function (e) {
+                e.preventDefault();
+                const page = parseInt($(this).data('page'));
+                if (page && page !== currentPage) {
+                    currentPage = page;
+                    loadPaymentHistory(currentPage);
+                }
+            });
+
+            $(document).on('click', '.view-payment-details', function () {
+                const paymentId = $(this).data('payment-id');
+                loadPaymentDetails(paymentId);
+                $('#paymentDetailsModal').modal('show');
+            });
+
+            $(document).on('click', '.view-receipt', function () {
+                const imagePath = $(this).data('image');
+                $('#receiptImageContent').attr('src', imagePath);
+                $('#receiptImageModal').modal('show');
+            });
+
+            // Load initial data
+            loadPaymentHistory(1);
+
+            // Auto-refresh every 60 seconds
+            setInterval(function () {
+                loadPaymentHistory(currentPage);
+            }, 60000);
+        });
+    </script>
+}

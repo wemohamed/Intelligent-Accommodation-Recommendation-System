@@ -1,0 +1,131 @@
+@model AddOn
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = Model.Id != 0 ? Localizer["Update Add-On"] : Localizer["Create Add-On"];
+}
+
+<div class="card shadow border-0 my-4">
+    <div class="card-header bg-secondary bg-gradient ml-0 py-3">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="text-white py-2">@(Model.Id != 0 ? Localizer["Update"] : Localizer["Create"]) @Localizer["Add-On"]</h2>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-4">
+        <form method="post" class="row" enctype="multipart/form-data">
+            <input asp-for="Id" hidden />
+            <input asp-for="ImageUrl" hidden />
+            <input asp-for="CreatedDate" hidden />
+
+            <div class="row">
+                <div class="col-10">
+                    <div class="border p-3">
+                        <!-- Basic Information -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating py-2">
+                                    <input asp-for="Name" class="form-control border-0 shadow" />
+                                    <label asp-for="Name" class="ms-2">@Localizer["Name"]</label>
+                                    <span asp-validation-for="Name" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating py-2">
+                                    <input asp-for="NameAr" class="form-control border-0 shadow" />
+                                    <label asp-for="NameAr" class="ms-2">@Localizer["Name in Arabic"]</label>
+                                    <span asp-validation-for="NameAr" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pricing and Source -->
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-floating py-2">
+                                    <input asp-for="Price" type="number" step="0.01" min="0" class="form-control border-0 shadow" />
+                                    <label asp-for="Price" class="ms-2">@Localizer["Price"]</label>
+                                    <span asp-validation-for="Price" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating py-2">
+                                    <input asp-for="ExpensePerUnit" type="number" step="0.01" min="0" class="form-control border-0 shadow" />
+                                    <label asp-for="ExpensePerUnit" class="ms-2">@Localizer["Cost Per Unit"]</label>
+                                    <span asp-validation-for="ExpensePerUnit" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating py-2">
+                                    <select asp-for="Source" class="form-select border-0 shadow">
+                                        <option value="">@Localizer["Select Source"]</option>
+                                        <option value="restaurant">🍽️ @Localizer["Restaurant"]</option>
+                                        <option value="chalet">🏡 @Localizer["Chalet"]</option>
+                                    </select>
+                                    <label asp-for="Source" class="ms-2">@Localizer["Source"]</label>
+                                    <span asp-validation-for="Source" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Image Upload and Status -->
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="py-2">
+                                    <label for="addOnImage" class="ms-2">@Localizer["Add-On Image"]</label>
+                                    <input type="file" name="addOnImage" class="form-control border-0 shadow" accept="image/*" />
+                                    <div class="form-text">@Localizer["Upload an image for this add-on (optional)"]</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="py-2">
+                                    <div class="form-check form-switch mt-3">
+                                        <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+                                        <label asp-for="IsActive" class="form-check-label">@Localizer["Is Active"]</label>
+                                    </div>
+                                    <div class="form-text">@Localizer["Enable this add-on for bookings"]</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="row pt-3">
+                            <div class="col-6 col-md-3">
+                                <button type="submit" class="btn btn-primary form-control">
+                                    <i class="bi bi-@(Model.Id != 0 ? "check" : "plus")-lg"></i>
+                                    @(Model.Id != 0 ? Localizer["Update"] : Localizer["Create"])
+                                </button>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <a asp-controller="AddOn" asp-action="Index" class="btn btn-secondary border form-control">
+                                    <i class="bi bi-arrow-left"></i>
+                                    @Localizer["Back to List"]
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Image Preview -->
+                <div class="col-2">
+                    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                    {
+                        <img src="@Model.ImageUrl" width="100%" alt="@Localizer["Add-On Image"]"
+                             style="border-radius:5px; border:1px solid #bbb9b9" />
+                    }
+                    else
+                    {
+                        <div class="bg-light d-flex align-items-center justify-content-center" style="width: 100%; height: 150px; border-radius: 5px; border: 1px solid #bbb9b9;">
+                            <i class="bi bi-plus-lg text-muted" style="font-size: 2rem;"></i>
+                        </div>
+                    }
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

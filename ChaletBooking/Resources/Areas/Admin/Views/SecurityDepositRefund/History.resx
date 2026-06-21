@@ -1,0 +1,237 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root xmlns:ns1="urn:schemas-microsoft-com:xml-msdata" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  
+  <xs:schema id="root">
+    <xs:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xs:element name="root" ns1:IsDataSet="true">
+      <xs:complexType>
+        <xs:choice maxOccurs="unbounded">
+          <xs:element name="metadata">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" />
+              </xs:sequence>
+              <xs:attribute name="name" use="required" type="xsd:string" />
+              <xs:attribute name="type" type="xsd:string" />
+              <xs:attribute name="mimetype" type="xsd:string" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="assembly">
+            <xs:complexType>
+              <xs:attribute name="alias" type="xsd:string" />
+              <xs:attribute name="name" type="xsd:string" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="data">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+                <xs:element name="comment" type="xsd:string" minOccurs="0" ns1:Ordinal="2" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" ns1:Ordinal="1" />
+              <xs:attribute name="type" type="xsd:string" ns1:Ordinal="3" />
+              <xs:attribute name="mimetype" type="xsd:string" ns1:Ordinal="4" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="resheader">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" />
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Amount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="Booking ID" xml:space="preserve">
+    <value>Booking ID</value>
+  </data>
+  <data name="Chalet" xml:space="preserve">
+    <value>Chalet</value>
+  </data>
+  <data name="End Date" xml:space="preserve">
+    <value>End Date</value>
+  </data>
+  <data name="Filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="Guest" xml:space="preserve">
+    <value>Guest</value>
+  </data>
+  <data name="items" xml:space="preserve">
+    <value>items</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="No refund history found with the current filters" xml:space="preserve">
+    <value>No refund history found with the current filters</value>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="of" xml:space="preserve">
+    <value>of</value>
+  </data>
+  <data name="Pending Refunds" xml:space="preserve">
+    <value>Pending Refunds</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="Processed By" xml:space="preserve">
+    <value>Processed By</value>
+  </data>
+  <data name="Processed Date" xml:space="preserve">
+    <value>Processed Date</value>
+  </data>
+  <data name="Receipt" xml:space="preserve">
+    <value>Receipt</value>
+  </data>
+  <data name="Refunded" xml:space="preserve">
+    <value>Refunded</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Search by chalet, guest, or processor" xml:space="preserve">
+    <value>Search by chalet, guest, or processor</value>
+  </data>
+  <data name="Security Deposit Refund History" xml:space="preserve">
+    <value>Security Deposit Refund History</value>
+  </data>
+  <data name="Showing" xml:space="preserve">
+    <value>Showing</value>
+  </data>
+  <data name="Start Date" xml:space="preserve">
+    <value>Start Date</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="to" xml:space="preserve">
+    <value>to</value>
+  </data>
+  <data name="View Image" xml:space="preserve">
+    <value>View Image</value>
+  </data>
+  <data name="View PDF" xml:space="preserve">
+    <value>View PDF</value>
+  </data>
+  <data name="Withheld" xml:space="preserve">
+    <value>Withheld</value>
+  </data>
+<data name="Failed Attempts" xml_space="preserve">
+  <value>Failed Attempts</value>
+  </data>
+  <data name="Date" xml_space="preserve">
+  <value>Date</value>
+  </data>
+  <data name="Total Withheld" xml_space="preserve">
+  <value>Total Withheld</value>
+  </data>
+  <data name="Refunded Amount" xml_space="preserve">
+  <value>Refunded Amount</value>
+  </data>
+  <data name="View" xml_space="preserve">
+  <value>View</value>
+  </data>
+  <data name="View PDF Receipt" xml_space="preserve">
+  <value>View PDF Receipt</value>
+  </data>
+  <data name="Deposit" xml_space="preserve">
+  <value>Deposit</value>
+  </data>
+  <data name="No refund history found" xml_space="preserve">
+  <value>No refund history found</value>
+  </data>
+  <data name="Refund Details" xml_space="preserve">
+  <value>Refund Details</value>
+  </data>
+  <data name="SIPG Response" xml_space="preserve">
+  <value>SIPG Response</value>
+  </data>
+  <data name="Loading" xml_space="preserve">
+  <value>Loading</value>
+  </data>
+  <data name="Error loading details. Please try again." xml_space="preserve">
+  <value>Error loading details. Please try again.</value>
+  </data>
+  <data name="Try adjusting your filters" xml_space="preserve">
+  <value>Try adjusting your filters</value>
+  </data>
+  <data name="Close" xml_space="preserve">
+  <value>Close</value>
+  </data>
+  <data name="Deposit Amount" xml_space="preserve">
+  <value>Deposit Amount</value>
+  </data>
+  <data name="All Statuses" xml_space="preserve">
+  <value>All Statuses</value>
+  </data>
+  <data name="Clear" xml_space="preserve">
+  <value>Clear</value>
+  </data>
+  <data name="Details" xml_space="preserve">
+  <value>Details</value>
+  </data>
+  <data name="Filters" xml_space="preserve">
+  <value>Filters</value>
+  </data>
+  <data name="Guest name, phone, booking ID" xml_space="preserve">
+  <value>Guest name, phone, booking ID</value>
+  </data>
+  <data name="ID" xml_space="preserve">
+  <value>ID</value>
+  </data>
+  <data name="Total Refunded" xml_space="preserve">
+  <value>Total Refunded</value>
+  </data>
+  <data name="Basic Information" xml_space="preserve">
+  <value>Basic Information</value>
+  </data>
+  <data name="SIPG Status" xml_space="preserve">
+  <value>SIPG Status</value>
+  </data>
+  <data name="Partially Refunded" xml_space="preserve">
+  <value>Partially Refunded</value>
+  </data>
+  <data name="Failed" xml_space="preserve">
+  <value>Failed</value>
+  </data>
+  <data name="Error Code" xml_space="preserve">
+  <value>Error Code</value>
+  </data>
+  <data name="View Receipt Image" xml_space="preserve">
+  <value>View Receipt Image</value>
+  </data>
+  <data name="Apply Filters" xml_space="preserve">
+  <value>Apply Filters</value>
+  </data>
+  <data name="SIPG Refund Reference" xml_space="preserve">
+  <value>SIPG Refund Reference</value>
+  </data>
+  <data name="Payment Gateway Details" xml_space="preserve">
+  <value>Payment Gateway Details</value>
+  </data>
+  
+</root>

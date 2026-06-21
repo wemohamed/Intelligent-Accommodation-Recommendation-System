@@ -1,0 +1,489 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+@using System.Globalization
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    var currentCulture = CultureInfo.CurrentCulture.Name;
+    var toggleCulture = currentCulture == "ar" ? "en" : "ar";
+    var toggleLabel = currentCulture == "ar" ? "English" : "العربية";
+
+    var isAdmin = User.IsInRole(SD.Role_Administrator);
+    var isWorker = User.IsInRole(SD.Role_GeneralWorker);
+    var isMarketer = User.IsInRole(SD.Role_Marketer);
+    var isCoordinator = User.IsInRole(SD.Role_BookingCoordinator);
+}
+
+<!DOCTYPE html>
+<html lang="@currentCulture" dir="@(CultureInfo.CurrentCulture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - @Localizer["ChaletBooking"]</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    @if (CultureInfo.CurrentCulture.TextInfo.IsRightToLeft)
+    {
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
+    }
+    else
+    {
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    }
+    <!-- Global admin styles (must come after bootstrap) -->
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ChaletBooking.Web.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="//cdn.datatables.net/2.1.5/css/dataTables.dataTables.min.css" />
+    <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+</head>
+<body>
+
+    <!-- Sidebar Backdrop (Mobile) -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- ===================== SIDEBAR ===================== -->
+    <nav class="admin-sidebar" id="admin-sidebar">
+
+        <!-- Brand -->
+        <a href="~/Admin/Dashboard" class="sidebar-brand">
+            <div class="sidebar-brand-icon">
+                <i class="bi bi-house-heart-fill"></i>
+            </div>
+            <div>
+                <div class="sidebar-brand-text">@Localizer["Chalet Booking"]</div>
+                <div class="sidebar-brand-sub">@Localizer["Admin Panel"]</div>
+            </div>
+        </a>
+
+        <!-- Navigation -->
+        <ul class="nav flex-column mb-4 mt-1">
+
+            <span class="sidebar-section-label">@Localizer["Control Panel"]</span>
+            <li class="nav-item">
+                <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>@Localizer["Dashboard"]</span>
+                </a>
+            </li>
+
+            @if (isAdmin)
+            {
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="BookingManagement" asp-action="Index">
+                        <i class="bi bi-calendar-check-fill"></i>
+                        <span>@Localizer["Bookings"]</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Expense" asp-action="Index">
+                        <i class="bi bi-cash-coin"></i>
+                        <span>@Localizer["Expenses Management"]</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="FinancialReports" asp-action="Index">
+                        <i class="bi bi-bar-chart-line"></i>
+                        <span>@Localizer["Financial Reports"]</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="MealExpense" asp-action="Index">
+                        <i class="bi bi-receipt"></i>
+                        <span>@Localizer["Meal Expenses"]</span>
+                    </a>
+                </li>
+
+                <span class="sidebar-section-label">@Localizer["Content Management"]</span>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Chalet" asp-action="Index">
+                        <i class="bi bi-house-door-fill"></i>
+                        <span>@Localizer["Chalets"]</span>
+                    </a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
+                       data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                        <i class="bi bi-grid-3x3-gap-fill"></i>
+                        <span>@Localizer["Meals & Add-ons"]</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li>
+                            <a class="dropdown-item" asp-area="Admin" asp-controller="MealType" asp-action="Index">
+                                <i class="bi bi-egg-fried"></i> @Localizer["Meals"]
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" asp-area="Admin" asp-controller="AddOn" asp-action="Index">
+                                <i class="bi bi-plus-circle"></i> @Localizer["Add-ons"]
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" asp-area="Admin" asp-controller="ChaletMealConfig" asp-action="Index">
+                                <i class="bi bi-gear"></i> @Localizer["Meal Configurations"]
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Coupon" asp-action="Index">
+                        <i class="bi bi-tag-fill"></i>
+                        <span>@Localizer["Coupons"]</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="MainAmenity" asp-action="Index">
+                        <i class="bi bi-star-fill"></i>
+                        <span>@Localizer["Main Amenities"]</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Amenity" asp-action="Index">
+                        <i class="bi bi-list-check"></i>
+                        <span>@Localizer["Amenities"]</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Review" asp-action="Index">
+                        <i class="bi bi-star"></i>
+                        <span>@Localizer["Reviews"]</span>
+                    </a>
+                </li>
+
+                <span class="sidebar-section-label">@Localizer["Static Content"]</span>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="SocialMedia" asp-action="Index">
+                        <i class="bi bi-share-fill"></i>
+                        <span>@Localizer["Social Media Links"]</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="ContactInfo" asp-action="Index">
+                        <i class="bi bi-person-lines-fill"></i>
+                        <span>@Localizer["Contact Information"]</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="TermsConditions" asp-action="Index">
+                        <i class="bi bi-file-earmark-text-fill"></i>
+                        <span>@Localizer["Terms & Conditions"]</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="PartyCoordinator" asp-action="Details">
+                        <i class="fa-solid fa-champagne-glasses"></i>
+                        <span>@Localizer["Party Coordinator"]</span>
+                    </a>
+                </li>
+                
+                <span class="sidebar-section-label">@Localizer["User Management"]</span>
+                <li class="nav-item">
+                    <a class="nav-link" href="/Identity/Account/Register">
+                        <i class="bi bi-person-plus-fill"></i>
+                        <span>@Localizer["Add User"]</span>
+                    </a>
+                </li>
+
+                <span class="sidebar-section-label">@Localizer["Settings"]</span>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
+                       data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                        <i class="bi bi-gear-fill"></i>
+                        <span>@Localizer["Configurations"]</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li>
+                            <a class="dropdown-item" asp-area="Admin" asp-controller="SiteConfiguration" asp-action="Index">
+                                <i class="bi bi-sliders"></i> @Localizer["Site Configuration"]
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" asp-area="Admin" asp-controller="WhatsAppTemplate" asp-action="Index">
+                                <i class="bi bi-whatsapp"></i> @Localizer["WhatsApp Templates"]
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" asp-area="Admin" asp-controller="PriceAdjustment" asp-action="Index">
+                                <i class="bi bi-currency-dollar"></i> @Localizer["Price Adjustments"]
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            }
+            else if (isWorker)
+            {
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="ChaletInspection" asp-action="Index">
+                        <i class="bi bi-house-gear-fill"></i>
+                        <span>@Localizer["Chalet Inspection"]</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="TodaysBookings">
+                        <i class="bi bi-calendar-day-fill"></i>
+                        <span>@Localizer["Todays Bookings"]</span>
+                    </a>
+                </li>
+            }
+            else if (isMarketer)
+            {
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="BookingManagement" asp-action="Index">
+                        <i class="bi bi-calendar-check-fill"></i>
+                        <span>@Localizer["Bookings"]</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Expense" asp-action="Index">
+                        <i class="bi bi-cash-coin"></i>
+                        <span>@Localizer["Expenses Management"]</span>
+                    </a>
+                </li>
+                <span class="sidebar-section-label">@Localizer["Content Management"]</span>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Coupon" asp-action="Index">
+                        <i class="bi bi-tag-fill"></i>
+                        <span>@Localizer["Coupons"]</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Chalet" asp-action="Index">
+                        <i class="bi bi-house-door-fill"></i>
+                        <span>@Localizer["Chalets"]</span>
+                    </a>
+                </li>
+            }
+            else if (isCoordinator)
+            {
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="BookingManagement" asp-action="Index">
+                        <i class="bi bi-calendar-check-fill"></i>
+                        <span>@Localizer["Bookings"]</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Expense" asp-action="Index">
+                        <i class="bi bi-cash-coin"></i>
+                        <span>@Localizer["Expenses Management"]</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="MealExpense" asp-action="Index">
+                        <i class="bi bi-receipt"></i>
+                        <span>@Localizer["Meal Expenses"]</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </nav>
+
+    <!-- ===================== MAIN AREA ===================== -->
+    <div class="admin-main" id="admin-main">
+
+        <!-- Topbar -->
+        <header class="admin-topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button id="admin-sidebar-toggle" class="btn btn-sm border-0 p-1"
+                        style="background:transparent;color:var(--admin-text-secondary);">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+                <h1 class="page-title">@ViewData["Title"]</h1>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <!-- Language form -->
+                <form id="language-form-toggle" asp-area="" asp-controller="Language" asp-action="SetLanguage" method="post" style="display:none;">
+                    <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                    <input type="hidden" name="culture" value="@toggleCulture" />
+                </form>
+
+                <a href="#" class="lang-toggle no-spinner"
+                   onclick="event.preventDefault(); document.getElementById('language-form-toggle').submit();">
+                    <i class="fas fa-globe"></i>
+                    <span class="d-none d-sm-inline">@toggleLabel</span>
+                </a>
+
+                <a href="/" class="btn-viewsite d-none d-sm-flex no-spinner">
+                    <i class="bi bi-box-arrow-up-right" style="font-size:.75rem;"></i>
+                    @Localizer["View Site"]
+                </a>
+
+                @{
+                    var u = await UserManager.GetUserAsync(User);
+                    var roles = await UserManager.GetRolesAsync(u);
+                    var roleList = roles.Any() ? string.Join(", ", roles) : "None";
+                    var userName = UserManager.GetUserName(User) ?? "";
+                    var initials = userName.Length > 0 ? userName[0].ToString().ToUpper() : "A";
+                }
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    <div class="dropdown">
+                        <button class="user-dropdown-btn dropdown-toggle" type="button"
+                                id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="user-avatar">@initials</div>
+                            <span class="d-none d-sm-inline">@userName</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-3 py-2 mt-1"
+                            style="min-width:200px;">
+                            <li class="px-3 py-1">
+                                <div class="fw-semibold" style="font-size:.85rem;">@userName</div>
+                                <div class="text-muted" style="font-size:.75rem;">@roleList</div>
+                            </li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2" href="~/Identity/Account/Manage"
+                                   style="font-size:.84rem;">
+                                    <i class="bi bi-gear"></i> @Localizer["Manage Account"]
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li>
+                                <form class="dropdown-item p-0" asp-area="Identity"
+                                      asp-page="/Account/Logout"
+                                      asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                                    <button type="submit"
+                                            class="btn btn-link text-danger w-100 text-start ps-3 d-flex align-items-center gap-2"
+                                            style="font-size:.84rem; text-decoration:none;">
+                                        <i class="bi bi-box-arrow-right"></i> @Localizer["Logout"]
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <a class="btn btn-primary btn-sm" asp-area="Identity" asp-page="/Account/Login">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>
+                        <span class="d-none d-sm-inline">@Localizer["Login"]</span>
+                    </a>
+                }
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <div class="admin-content">
+            <partial name="_Notification" />
+            @RenderBody()
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>
+    <script>
+        @if (CultureInfo.CurrentCulture.TextInfo.IsRightToLeft)
+        {
+            <text>toastr.options.positionClass = 'toast-top-left'; toastr.options.rtl = true;</text>
+        }
+    </script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="//cdn.datatables.net/2.1.5/js/dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.tiny.cloud/1/iswpx0hxt9wacl2mlns7xp95pagh5bpoemwq0jh3ix69lwy2/tinymce/7/tinymce.min.js" referrerpolicy="origin"></script>
+    <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <!-- Global Spinner -->
+    <div id="global-spinner" class="d-none position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+         style="z-index:1050;">
+        <div class="spinner-border" role="status" style="color: var(--admin-primary); width:2.5rem; height:2.5rem;">
+            <span class="visually-hidden">@Localizer["Loading..."]</span>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function () {
+            // Mobile sidebar toggle
+            $('#admin-sidebar-toggle').on('click', function () {
+                $('#admin-sidebar').toggleClass('show');
+                $('#sidebar-backdrop').toggleClass('show');
+            });
+
+            $('#sidebar-backdrop').on('click', function () {
+                $('#admin-sidebar').removeClass('show');
+                $('#sidebar-backdrop').removeClass('show');
+            });
+
+            $('#admin-sidebar .nav-link:not(.dropdown-toggle)').on('click', function () {
+                if ($(window).width() < 768) {
+                    $('#admin-sidebar').removeClass('show');
+                    $('#sidebar-backdrop').removeClass('show');
+                }
+            });
+
+            $(window).on('resize', function () {
+                if ($(window).width() >= 768) {
+                    $('#admin-sidebar').removeClass('show');
+                    $('#sidebar-backdrop').removeClass('show');
+                }
+            });
+
+            // Spinner
+            function showSpinner() { $('#global-spinner').removeClass('d-none'); }
+
+            $('form').on('submit', function () {
+                if (!this.checkValidity()) {
+                    $('#global-spinner').addClass('d-none');
+                    return;
+                }
+                showSpinner();
+            });
+
+            $('a').on('click', function () {
+                var link = $(this).attr('href');
+                if (link && link.charAt(0) !== '#' && !$(this).hasClass('no-spinner') && !link.startsWith('http')) {
+                    showSpinner();
+                }
+            });
+
+            $(window).on('beforeunload', function () {
+                showSpinner();
+                // If this is a file download the page stays alive — hide spinner after 3s
+                setTimeout(function () { $('#global-spinner').addClass('d-none'); }, 3000);
+            });
+
+            // Active nav highlighting
+            $('#admin-sidebar .nav-link').removeClass('active');
+            const currentPath = window.location.pathname.toLowerCase();
+
+            $('#admin-sidebar .nav-link').each(function () {
+                const href = $(this).attr('href');
+                if (!href) return;
+                const linkPath = href.toLowerCase();
+                if (linkPath === '/' && currentPath !== '/') return;
+
+                const pathParts = currentPath.split('/');
+                const linkParts = linkPath.split('/');
+
+                if (pathParts.length >= 3 && linkParts.length >= 3) {
+                    if (pathParts[1] === linkParts[1] && pathParts[2] === linkParts[2]) {
+                        $(this).addClass('active');
+                    }
+                } else if (currentPath === linkPath) {
+                    $(this).addClass('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $("#Expense_Amount").on('change', function () {
+                var val = parseFloat($(this).val());
+                if (!isNaN(val)) $(this).val(val.toFixed(2));
+            });
+        });
+    </script>
+}

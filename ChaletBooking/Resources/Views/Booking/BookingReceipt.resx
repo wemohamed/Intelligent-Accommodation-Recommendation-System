@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="Booking Receipt" xml:space="preserve"><value>Booking Receipt</value></data>
+  <data name="Official Reservation Confirmation" xml:space="preserve"><value>Official Reservation Confirmation</value></data>
+  <data name="Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Print / Save as PDF" xml:space="preserve"><value>Print / Save as PDF</value></data>
+  <data name="Booking Reference" xml:space="preserve"><value>Booking Reference</value></data>
+  <data name="Issued On" xml:space="preserve"><value>Issued On</value></data>
+  <data name="Chalet" xml:space="preserve"><value>Chalet</value></data>
+  <data name="Awaiting Verification" xml:space="preserve"><value>Awaiting Verification</value></data>
+  <data name="Confirmed" xml:space="preserve"><value>Confirmed</value></data>
+  <data name="Guest Details" xml:space="preserve"><value>Guest Details</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Guests" xml:space="preserve"><value>Guests</value></data>
+  <data name="Stay Details" xml:space="preserve"><value>Stay Details</value></data>
+  <data name="Check-in" xml:space="preserve"><value>Check-in</value></data>
+  <data name="Check-out" xml:space="preserve"><value>Check-out</value></data>
+  <data name="Evening Slot Date" xml:space="preserve"><value>Evening Slot Date</value></data>
+  <data name="Evening Time" xml:space="preserve"><value>Evening Time</value></data>
+  <data name="Price Breakdown" xml:space="preserve"><value>Price Breakdown</value></data>
+  <data name="Chalet Price" xml:space="preserve"><value>Chalet Price</value></data>
+  <data name="Meals" xml:space="preserve"><value>Meals</value></data>
+  <data name="Discount" xml:space="preserve"><value>Discount</value></data>
+  <data name="Security Deposit (Refundable)" xml:space="preserve"><value>Security Deposit (Refundable)</value></data>
+  <data name="Total Amount Due" xml:space="preserve"><value>Total Amount Due</value></data>
+  <data name="Total Amount Paid" xml:space="preserve"><value>Total Amount Paid</value></data>
+  <data name="OMR" xml:space="preserve"><value>OMR</value></data>
+  <data name="Payment" xml:space="preserve"><value>Payment</value></data>
+  <data name="Payment Method" xml:space="preserve"><value>Payment Method</value></data>
+  <data name="Cash on Arrival" xml:space="preserve"><value>Cash on Arrival</value></data>
+  <data name="Bank Transfer" xml:space="preserve"><value>Bank Transfer</value></data>
+  <data name="Online Payment" xml:space="preserve"><value>Online Payment</value></data>
+  <data name="Awaiting Payment Verification" xml:space="preserve"><value>Awaiting Payment Verification</value></data>
+  <data name="Pending Verification" xml:space="preserve"><value>Pending Verification</value></data>
+  <data name="This is your official booking receipt. Please present it upon arrival." xml:space="preserve"><value>This is your official booking receipt. Please present it upon arrival.</value></data>
+  <data name="Thank you for choosing us — we look forward to welcoming you!" xml:space="preserve"><value>Thank you for choosing us — we look forward to welcoming you!</value></data>
+  <data name="Initial Payment:" xml:space="preserve"><value>Initial Payment:</value></data>
+  <data name="Remaining (On Arrival):" xml:space="preserve"><value>Remaining (On Arrival):</value></data>
+  <data name="Partial Payment" xml:space="preserve"><value>Partial Payment</value></data>
+</root>

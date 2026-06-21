@@ -1,0 +1,336 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Account Number" xml:space="preserve">
+    <value>Account Number</value>
+  </data>
+  <data name="Add-ons" xml:space="preserve">
+    <value>Add-ons</value>
+  </data>
+  <data name="Additional Information" xml:space="preserve">
+    <value>Additional Information</value>
+  </data>
+  <data name="Bank Name" xml:space="preserve">
+    <value>Bank Name</value>
+  </data>
+  <data name="Booking Dates" xml:space="preserve">
+    <value>Booking Dates</value>
+  </data>
+  <data name="Breakfast" xml:space="preserve">
+    <value>Breakfast</value>
+  </data>
+  <data name="Chalet Information" xml:space="preserve">
+    <value>Chalet Information</value>
+  </data>
+  <data name="Chalet:" xml:space="preserve">
+    <value>Chalet:</value>
+  </data>
+  <data name="Check-in Date:" xml:space="preserve">
+    <value>Check-in Date:</value>
+  </data>
+  <data name="Check-out Date:" xml:space="preserve">
+    <value>Check-out Date:</value>
+  </data>
+  <data name="Continue to Payment" xml:space="preserve">
+    <value>Continue to Payment</value>
+  </data>
+  <data name="Dinner" xml:space="preserve">
+    <value>Dinner</value>
+  </data>
+  <data name="Dinner Options" xml:space="preserve">
+    <value>Dinner Options</value>
+  </data>
+  <data name="Edit Booking" xml:space="preserve">
+    <value>Edit Booking</value>
+  </data>
+  <data name="Email:" xml:space="preserve">
+    <value>Email:</value>
+  </data>
+  <data name="Guest Information" xml:space="preserve">
+    <value>Guest Information</value>
+  </data>
+  <data name="ID Image:" xml:space="preserve">
+    <value>ID Image:</value>
+  </data>
+  <data name="ID Number:" xml:space="preserve">
+    <value>ID Number:</value>
+  </data>
+  <data name="Meals Summary" xml:space="preserve">
+    <value>Meals Summary</value>
+  </data>
+  <data name="Name:" xml:space="preserve">
+    <value>Name:</value>
+  </data>
+  <data name="No dinner options selected." xml:space="preserve">
+    <value>No dinner options selected.</value>
+  </data>
+  <data name="No Email" xml:space="preserve">
+    <value>No Email</value>
+  </data>
+  <data name="Not Selected" xml:space="preserve">
+    <value>Not Selected</value>
+  </data>
+  <data name="Not Uploaded" xml:space="preserve">
+    <value>Not Uploaded</value>
+  </data>
+  <data name="Number of Guests:" xml:space="preserve">
+    <value>Number of Guests:</value>
+  </data>
+  <data name="OMR" xml:space="preserve">
+    <value>OMR</value>
+  </data>
+  <data name="Phone Number:" xml:space="preserve">
+    <value>Phone Number:</value>
+  </data>
+  <data name="Price Summary" xml:space="preserve">
+    <value>Price Summary</value>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="Review Your Booking" xml:space="preserve">
+    <value>Review Your Booking</value>
+  </data>
+  <data name="Selected breakfast not found" xml:space="preserve">
+    <value>Selected breakfast not found</value>
+  </data>
+  <data name="Selected dinner not found" xml:space="preserve">
+    <value>Selected dinner not found</value>
+  </data>
+  <data name="Total Price:" xml:space="preserve">
+    <value>Total Price:</value>
+  </data>
+  <data name="We only accept payments through Thawani Card" xml:space="preserve">
+    <value>We only accept payments through Thawani Card</value>
+  </data>
+  <data name="Book" xml:space="preserve">
+    <value>Book</value>
+  </data>
+  <data name="Review" xml:space="preserve">
+    <value>Review</value>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="Chalet &amp; Dates" xml:space="preserve">
+    <value>Chalet &amp; Dates</value>
+  </data>
+  <data name="Chalet" xml:space="preserve">
+    <value>Chalet</value>
+  </data>
+  <data name="Check-in" xml:space="preserve">
+    <value>Check-in</value>
+  </data>
+  <data name="Check-out" xml:space="preserve">
+    <value>Check-out</value>
+  </data>
+  <data name="Please verify your details before proceeding to payment" xml:space="preserve">
+    <value>Please verify your details before proceeding to payment</value>
+  </data>
+  <data name="Total Price" xml:space="preserve">
+    <value>Total Price</value>
+  </data>
+  <data name="discount applied" xml:space="preserve">
+    <value>discount applied</value>
+  </data>
+  <data name="Not selected" xml:space="preserve">
+    <value>Not selected</value>
+  </data>
+  <data name="Chalet Price:" xml:space="preserve">
+    <value>Chalet Price:</value>
+  </data>
+  <data name="Meals Total:" xml:space="preserve">
+    <value>Meals Total:</value>
+  </data>
+  <data name="Security Deposit (Refundable):" xml:space="preserve">
+    <value>Security Deposit (Refundable):</value>
+  </data>
+  <data name="Discount:" xml:space="preserve">
+    <value>Discount:</value>
+  </data>
+  <data name="Booking Type" xml:space="preserve">
+    <value>Booking Type</value>
+  </data>
+  <data name="Full Day" xml:space="preserve">
+    <value>Full Day</value>
+  </data>
+  <data name="Evening Slot" xml:space="preserve">
+    <value>Evening Slot</value>
+  </data>
+  <data name="Evening Time:" xml:space="preserve">
+    <value>Evening Time:</value>
+  </data>
+  <data name="Bank or wallet transfer — upload your receipt" xml:space="preserve">
+    <value>Bank or wallet transfer — upload your receipt</value>
+  </data>
+  <data name="Cash on Arrival" xml:space="preserve">
+    <value>Cash on Arrival</value>
+  </data>
+  <data name="Chalet &amp; Dates" xml:space="preserve">
+    <value>Chalet &amp; Dates</value>
+  </data>
+  <data name="Confirm Booking" xml:space="preserve">
+    <value>Confirm Booking</value>
+  </data>
+  <data name="Manual Transfer" xml:space="preserve">
+    <value>Manual Transfer</value>
+  </data>
+  <data name="Online Payment" xml:space="preserve">
+    <value>Online Payment</value>
+  </data>
+  <data name="Pay securely online with card" xml:space="preserve">
+    <value>Pay securely online with card</value>
+  </data>
+  <data name="Pay when you arrive at the chalet" xml:space="preserve">
+    <value>Pay when you arrive at the chalet</value>
+  </data>
+  <data name="Payment Instructions Preview" xml:space="preserve">
+    <value>Payment Instructions Preview</value>
+  </data>
+  <data name="Please select a payment method." xml:space="preserve">
+    <value>Please select a payment method.</value>
+  </data>
+  <data name="Please wait..." xml:space="preserve">
+    <value>Please wait...</value>
+  </data>
+  <data name="Select Payment Method" xml:space="preserve">
+    <value>Select Payment Method</value>
+  </data>
+  <data name="View Payment Instructions" xml:space="preserve">
+    <value>View Payment Instructions</value>
+  </data>
+  <data name="Chalet &amp; Dates" xml:space="preserve">
+    <value>Chalet &amp; Dates</value>
+  </data>
+  <data name="Choose Payment Amount" xml:space="preserve">
+    <value>Choose Payment Amount</value>
+  </data>
+  <data name="Pay Full Amount" xml:space="preserve">
+    <value>Pay Full Amount</value>
+  </data>
+  <data name="Pay Initial Amount" xml:space="preserve">
+    <value>Pay Initial Amount</value>
+  </data>
+  <data name="Remaining" xml:space="preserve">
+    <value>Remaining</value>
+  </data>
+  <data name="on arrival" xml:space="preserve">
+    <value>on arrival</value>
+  </data>
+</root>

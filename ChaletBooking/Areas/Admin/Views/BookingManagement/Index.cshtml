@@ -1,0 +1,425 @@
+@model BookingManagementVM
+
+@using System.Globalization
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = @Localizer["Booking Management"];
+    var isAdmin = User.IsInRole(SD.Role_Administrator);
+}
+
+<!-- Page Header -->
+<div class="admin-page-header">
+    <div class="admin-page-header-left">
+        <h2 class="admin-page-title">@Localizer["Booking Management"]</h2>
+        <p class="admin-page-subtitle">@Localizer["Manage and track all reservations"]</p>
+    </div>
+    <div class="admin-page-header-actions">
+        <a asp-area="Admin" asp-action="ManualBooking" asp-controller="BookingManagement"
+           class="btn btn-success d-flex align-items-center gap-2">
+            <i class="bi bi-plus-circle"></i>
+            @Localizer["Add new Booking"]
+        </a>
+        <a asp-area="Admin" asp-action="Index" asp-controller="SecurityDepositRefund"
+           class="btn btn-primary d-flex align-items-center gap-2">
+            <i class="bi bi-cash-coin"></i>
+            @Localizer["Booking Deposit Refund"]
+        </a>
+    </div>
+</div>
+
+<!-- Stat Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card h-100">
+            <div class="stat-card-icon indigo">
+                <i class="bi bi-journal-check"></i>
+            </div>
+            <div class="stat-card-content">
+                <div class="stat-card-label">@Localizer["Total Bookings"]</div>
+                <div class="stat-card-value" id="totalBookingsValue">--</div>
+                <div class="stat-card-sub">@Localizer["All Bookings"]</div>
+            </div>
+        </div>
+    </div>
+
+    @if (isAdmin)
+    {
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card h-100">
+                <div class="stat-card-icon emerald">
+                    <i class="bi bi-currency-dollar"></i>
+                </div>
+                <div class="stat-card-content">
+                    <div class="stat-card-label">@Localizer["Total Revenue"]</div>
+                    <div class="stat-card-value" id="totalRevenueValue" style="font-size:1.2rem;">OMR --</div>
+                    <div class="stat-card-sub">@Localizer["Confirmed & Completed"]</div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card h-100">
+            <div class="stat-card-icon amber">
+                <i class="bi bi-calendar-event"></i>
+            </div>
+            <div class="stat-card-content">
+                <div class="stat-card-label">@Localizer["Bookings This Month"] (<span class="month-name">@(DateTime.Now.ToString("MMMM"))</span>)</div>
+                <div class="stat-card-value" id="monthlyBookingsValue">--</div>
+                <div class="stat-card-sub">@Localizer["All Bookings"]</div>
+            </div>
+        </div>
+    </div>
+
+    @if (isAdmin)
+    {
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card h-100">
+                <div class="stat-card-icon rose">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+                <div class="stat-card-content">
+                    <div class="stat-card-label">@Localizer["Monthly Revenue"] (<span class="month-name">@(DateTime.Now.ToString("MMMM"))</span>)</div>
+                    <div class="stat-card-value" id="monthlyRevenueValue" style="font-size:1.2rem;">OMR --</div>
+                    <div class="stat-card-sub">@Localizer["Confirmed & Completed"]</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@* ── Pending Receipt Reviews Alert ── *@
+@if (Model.PendingReceiptReviews > 0)
+{
+    <div class="alert alert-warning d-flex align-items-center gap-3 mb-4 border-0 shadow-sm" style="border-radius:12px;">
+        <div class="flex-shrink-0" style="font-size:1.8rem;">
+            <i class="bi bi-clock-history text-warning"></i>
+        </div>
+        <div class="flex-grow-1">
+            <strong>@Model.PendingReceiptReviews @Localizer["payment receipt(s) awaiting review"]</strong><br />
+            <small class="text-muted">@Localizer["Review and approve or reject submitted payment receipts."]</small>
+        </div>
+        <a asp-area="Admin" asp-controller="BookingManagement" asp-action="Index"
+           asp-route-statusFilter="AwaitingPaymentVerification"
+           class="btn btn-warning btn-sm flex-shrink-0 d-flex align-items-center gap-1">
+            <i class="bi bi-eye"></i> @Localizer["Review Now"]
+        </a>
+    </div>
+}
+
+<!-- Filter Bar -->
+<div class="filter-bar mb-4">
+    <form id="filterForm">
+        <div class="row g-3 align-items-end mb-2">
+            <div class="col-md-2">
+                <label class="form-label">@Localizer["Status"]</label>
+                <select id="statusFilter" name="statusFilter" class="form-select">
+                    <option value="">@Localizer["All"]</option>
+                    @foreach (var option in Model.StatusOptions)
+                    {
+                        <option value="@option.Value" selected="@(option.Value == Model.SelectedStatus)">
+                            @Localizer[option.Text]
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">@Localizer["Payment Status"]</label>
+                <select id="paymentStatusFilter" name="paymentStatusFilter" class="form-select">
+                    <option value="">@Localizer["All"]</option>
+                    <option value="paid">@Localizer["Paid"]</option>
+                    <option value="unpaid">@Localizer["Unpaid"]</option>
+                    <option value="initiated">@Localizer["Initiated"]</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">@Localizer["Payment Method"]</label>
+                <select id="paymentMethodFilter" name="paymentMethodFilter" class="form-select">
+                    <option value="">@Localizer["All"]</option>
+                    <option value="OnlineGateway">@Localizer["Online Gateway"]</option>
+                    <option value="CashOnArrival">@Localizer["Cash on Arrival"]</option>
+                    <option value="ManualTransfer">@Localizer["Manual Transfer"]</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">@Localizer["Booking Mode"]</label>
+                <select id="bookingModeFilter" name="bookingModeFilter" class="form-select">
+                    <option value="">@Localizer["All"]</option>
+                    <option value="FullDay">@Localizer["Full Day"]</option>
+                    <option value="EveningSlot">@Localizer["Evening Slot"]</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">@Localizer["Created By"]</label>
+                <select id="createdByFilter" name="createdByFilter" class="form-select">
+                    <option value="">@Localizer["All"]</option>
+                    <option value="admin">@Localizer["Admin"]</option>
+                    <option value="user">@Localizer["Guest"]</option>
+                </select>
+            </div>
+        </div>
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">@Localizer["Start Date"]</label>
+                <input type="date" id="startDate" name="startDate" class="form-control"
+                       value="@Model.StartDate?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">@Localizer["End Date"]</label>
+                <input type="date" id="endDate" name="endDate" class="form-control"
+                       value="@Model.EndDate?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">@Localizer["Payment Amount"]</label>
+                <select id="paymentAmountFilter" name="paymentAmountFilter" class="form-select">
+                    <option value="">@Localizer["All"]</option>
+                    <option value="full">@Localizer["Full Payment"]</option>
+                    <option value="partialDue">@Localizer["Partial - Balance Due"]</option>
+                    <option value="partialCollected">@Localizer["Partial - Collected"]</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="button" id="applyFilters" class="btn btn-primary w-100">
+                    <i class="bi bi-funnel me-1"></i> @Localizer["Apply Filters"]
+                </button>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <div class="btn-group w-100">
+                    <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="bi bi-download me-1"></i> @Localizer["Export"]
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item export-btn" data-format="pdf" href="#">
+                            <i class="bi bi-file-earmark-pdf me-2 text-danger"></i> @Localizer["Export PDF"]
+                        </a></li>
+                        <li><a class="dropdown-item export-btn" data-format="xlsx" href="#">
+                            <i class="bi bi-file-earmark-spreadsheet me-2 text-success"></i> @Localizer["Export Excel"]
+                        </a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Table Card -->
+<div class="card border-0">
+    <div class="card-header d-flex align-items-center">
+        <h6>
+            <i class="bi bi-list-task me-2" style="color:var(--admin-primary);"></i>
+            @Localizer["Booking List"]
+        </h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table id="tblBookings" class="table mb-0 w-100">
+                <thead>
+                    <tr>
+                        <th>@Localizer["ID"]</th>
+                        <th>@Localizer["Chalet"]</th>
+                        <th>@Localizer["Guest Name"]</th>
+                        <th>@Localizer["Guest Phone"]</th>
+                        <th>@Localizer["Dates"]</th>
+                        <th>@Localizer["Mode"]</th>
+                        <th>@Localizer["Status"]</th>
+                        <th>@Localizer["Pay Method"]</th>
+                        <th>@Localizer["Payment"]</th>
+                        <th>@Localizer["Total Price"]</th>
+                        <th>@Localizer["Actions"]</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var dataTable;
+        $(document).ready(function () {
+            loadDataTable();
+            updateStatsCards();
+            $('#applyFilters').click(function () {
+                dataTable.ajax.reload();
+                updateStatsCards();
+            });
+        });
+
+        function updateStatsCards() {
+            var statusFilter = $('#statusFilter').val();
+            var paymentStatusFilter = $('#paymentStatusFilter').val();
+            var startDate = $('#startDate').val();
+            var endDate = $('#endDate').val();
+            var createdByFilter = $('#createdByFilter').val();
+
+            var spinner = '<span class="spinner-border spinner-border-sm text-muted"></span>';
+            $('#totalBookingsValue, #totalRevenueValue, #monthlyBookingsValue, #monthlyRevenueValue').html(spinner);
+
+            $.ajax({
+                url: "/Admin/BookingManagement/GetBookingStats",
+                type: "GET",
+                data: { statusFilter, paymentStatusFilter, startDate, endDate, createdByFilter },
+                success: function (data) {
+                    $('#totalBookingsValue').text(data.totalBookings);
+                    $('#totalRevenueValue').text('OMR ' + data.totalRevenue.toFixed(2));
+                    $('#monthlyBookingsValue').text(data.bookingsThisMonth);
+                    $('#monthlyRevenueValue').text('OMR ' + data.revenueThisMonth.toFixed(2));
+                    $('.month-name').text(data.currentMonth);
+                },
+                error: function () {
+                    $('#totalBookingsValue').text("--");
+                    $('#totalRevenueValue').text("OMR --");
+                    $('#monthlyBookingsValue').text("--");
+                    $('#monthlyRevenueValue').text("OMR --");
+                }
+            });
+        }
+
+        function loadDataTable() {
+            dataTable = $('#tblBookings').DataTable({
+                "processing": true,
+                "serverSide": true,
+                "pageLength": 25,
+                "ajax": {
+                    "url": "@Url.Action("GetBookingsJson", "BookingManagement", new { area = "Admin" })",
+                    "type": "POST",
+                    "datatype": "json",
+                    "data": function (d) {
+                        d.statusFilter = $('#statusFilter').val();
+                        d.paymentStatusFilter = $('#paymentStatusFilter').val();
+                        d.paymentMethodFilter = $('#paymentMethodFilter').val();
+                        d.bookingModeFilter = $('#bookingModeFilter').val();
+                        d.startDate = $('#startDate').val();
+                        d.endDate = $('#endDate').val();
+                        d.createdByFilter = $('#createdByFilter').val();
+                        d.paymentAmountFilter = $('#paymentAmountFilter').val();
+                        if (d.order && d.order.length > 0) {
+                            d.sortColumn = mapColumnToProperty(d.columns[d.order[0].column].data);
+                            d.sortDirection = d.order[0].dir;
+                        }
+                        if (d.search && d.search.value) d.searchValue = d.search.value;
+                    },
+                    "error": function (xhr, error) { console.log("DataTables AJAX error:", error); }
+                },
+                "columns": [
+                    { "data": "id", "width": "4%", "name": "id" },
+                    { "data": "chaletName", "width": "13%", "name": "chaletName" },
+                    { "data": "guestName", "width": "13%", "name": "guestName" },
+                    { "data": "guestPhone", "width": "10%", "name": "guestPhone" },
+                    {
+                        "data": "checkInDate", "width": "14%", "name": "checkInDate",
+                        "render": function (data, type, row) {
+                            if (row.bookingMode === 'EveningSlot') {
+                                return `<div style="font-size:.82rem;">${row.checkInDate}</div>
+                                        <div class="text-muted" style="font-size:.75rem;">${row.checkInTime} – ${row.checkOutTime}</div>`;
+                            }
+                            return `<div style="font-size:.82rem;">${row.checkInDate}</div>
+                                    <div class="text-muted" style="font-size:.75rem;">→ ${row.checkOutDate}</div>`;
+                        }
+                    },
+                    {
+                        "data": "bookingMode", "width": "7%", "name": "bookingMode", "orderable": false,
+                        "render": function (data) {
+                            if (data === 'EveningSlot')
+                                return '<span class="badge bg-primary" style="font-size:.7rem;">@Localizer["Evening Slot"]</span>';
+                            return '<span class="badge bg-secondary" style="font-size:.7rem;">@Localizer["Full Day"]</span>';
+                        }
+                    },
+                    {
+                        "data": "status", "width": "7%", "name": "status",
+                        "render": function (data) {
+                            const statusMap = {
+                                'Pending':                     { label: '@Localizer["Pending"]',               cls: 'bg-warning text-dark' },
+                                'Confirmed':                   { label: '@Localizer["Confirmed"]',             cls: 'bg-success' },
+                                'Cancelled':                   { label: '@Localizer["Cancelled"]',             cls: 'bg-danger' },
+                                'Completed':                   { label: '@Localizer["Completed"]',             cls: 'bg-info text-dark' },
+                                'PaymentProcessing':           { label: '@Localizer["Processing"]',            cls: 'bg-primary' },
+                                'PaymentFailed':               { label: '@Localizer["Payment Failed"]',        cls: 'bg-danger' },
+                                'PaymentPending':              { label: '@Localizer["Payment Pending"]',       cls: 'bg-warning text-dark' },
+                                'AwaitingPaymentVerification': { label: '@Localizer["Awaiting Verification"]', cls: 'bg-warning text-dark' },
+                            };
+                            const s = statusMap[data] || { label: data, cls: 'bg-secondary' };
+                            return `<span class="badge ${s.cls}" style="font-size:.7rem;">${s.label}</span>`;
+                        }
+                    },
+                    {
+                        "data": "paymentMethod", "width": "7%", "name": "paymentMethod", "orderable": false,
+                        "render": function (data) {
+                            if (data === 'CashOnArrival')
+                                return '<span class="badge badge-payment-cash" style="font-size:.7rem;">@Localizer["Cash"]</span>';
+                            if (data === 'ManualTransfer')
+                                return '<span class="badge badge-payment-transfer" style="font-size:.7rem;">@Localizer["Transfer"]</span>';
+                            return '<span class="badge badge-payment-online" style="font-size:.7rem;">@Localizer["Online"]</span>';
+                        }
+                    },
+                    {
+                        "data": "paymentStatus", "width": "8%", "name": "paymentStatus", "orderable": false,
+                        "render": function (data, type, row) {
+                            const isAr = document.documentElement.lang === 'ar';
+                            let html = '';
+                            if (!data) html = '<span class="badge bg-secondary" style="font-size:.7rem;">@Localizer["No Payment"]</span>';
+                            else {
+                                const lower = data.toLowerCase();
+                                if (lower === 'paid') html = '<span class="badge bg-success" style="font-size:.7rem;">@Localizer["Paid"]</span>';
+                                else if (lower === 'cashdue') html = '<span class="badge bg-info text-dark" style="font-size:.7rem;">@Localizer["Cash Due"]</span>';
+                                else if (lower === 'awaitingreview') html = '<span class="badge bg-warning text-dark" style="font-size:.7rem;">@Localizer["Awaiting Review"]</span>';
+                                else if (lower === 'rejected') html = '<span class="badge bg-danger" style="font-size:.7rem;">@Localizer["Rejected"]</span>';
+                                else if (lower === 'initiated') html = '<span class="badge bg-warning text-dark" style="font-size:.7rem;">@Localizer["Initiated"]</span>';
+                                else html = '<span class="badge bg-danger" style="font-size:.7rem;">' + data + '</span>';
+                            }
+                            if (row.isPartialPayment) {
+                                const collected = row.remainingPaymentCollectedAt != null;
+                                const partialBadge = collected
+                                    ? `<span class="badge bg-success" style="font-size:.7rem;">${isAr ? 'جزئي - محصّل' : 'Partial - Collected'}</span>`
+                                    : `<span class="badge bg-warning text-dark" style="font-size:.7rem;">${isAr ? 'جزئي - متبقي' : 'Partial - Due'}</span>`;
+                                html += ' ' + partialBadge;
+                            }
+                            return html;
+                        }
+                    },
+                    { "data": "totalPrice", "render": $.fn.dataTable.render.number(',', '.', 2), "width": "8%", "name": "totalPrice" },
+                    {
+                        "data": "id",
+                        "render": function (data) {
+                            return `<a href="/Admin/BookingManagement/Details?bookingId=${data}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>`;
+                        },
+                        "width": "6%",
+                        "orderable": false
+                    }
+                ],
+                "order": [[0, 'desc']],
+                "language": { "emptyTable": "@Localizer["No bookings found"]", "processing": "@Localizer["Loading..."]", "zeroRecords": "@Localizer["No matching records found"]" },
+                "searching": true
+            });
+        }
+
+        function mapColumnToProperty(columnName) {
+            const map = { "id": "Id", "chaletName": "ChaletName", "guestName": "GuestName", "guestPhone": "GuestPhone", "checkInDate": "CheckInDate", "status": "Status", "totalPrice": "TotalPrice" };
+            return map[columnName] || "CreatedAt";
+        }
+        // Export buttons
+        var exportUrls = {
+            pdf: '@Url.Action("ExportPdf", "BookingManagement", new { area = "Admin" })',
+            xlsx: '@Url.Action("ExportExcel", "BookingManagement", new { area = "Admin" })'
+        };
+        document.querySelectorAll('.export-btn').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                var format = this.getAttribute('data-format');
+                var params = new URLSearchParams();
+                var statusFilter = document.getElementById('statusFilter').value;
+                var paymentStatusFilter = document.getElementById('paymentStatusFilter').value;
+                var createdByFilter = document.getElementById('createdByFilter').value;
+                var startDate = document.getElementById('startDate').value;
+                var endDate = document.getElementById('endDate').value;
+                if (statusFilter) params.set('statusFilter', statusFilter);
+                if (paymentStatusFilter) params.set('paymentStatusFilter', paymentStatusFilter);
+                if (createdByFilter) params.set('createdByFilter', createdByFilter);
+                if (startDate) params.set('startDate', startDate);
+                if (endDate) params.set('endDate', endDate);
+                window.location.href = exportUrls[format] + '?' + params.toString();
+            });
+        });
+    </script>
+}

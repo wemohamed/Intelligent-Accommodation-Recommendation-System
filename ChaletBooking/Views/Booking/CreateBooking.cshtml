@@ -1,0 +1,1700 @@
+@model BookingVM
+
+@using System.Globalization
+@using ChaletBooking.Core.Utilities
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = @Localizer["Book Your Stay"];
+    var currentCulture = CultureInfo.CurrentCulture.Name;
+}
+
+<div class="booking-page-wrapper" dir="@(System.Threading.Thread.CurrentThread.CurrentCulture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
+    <div class="container py-4">
+
+        <!-- ── Step Progress ── -->
+        <div class="book-progress">
+            <div class="book-progress-step is-active">
+                <div class="book-progress-dot">1</div>
+                <span class="book-progress-label">@Localizer["Book"]</span>
+            </div>
+            <div class="book-progress-step">
+                <div class="book-progress-dot">2</div>
+                <span class="book-progress-label">@Localizer["Review"]</span>
+            </div>
+            <div class="book-progress-step">
+                <div class="book-progress-dot">3</div>
+                <span class="book-progress-label">@Localizer["Confirm"]</span>
+            </div>
+        </div>
+
+        <!-- Pricing data for JS -->
+        <input type="hidden" id="chaletWeekdayPrice" value="@Model.Chalet.WeekdayPrice" />
+        <input type="hidden" id="chaletWeekendPrice" value="@Model.Chalet.WeekendPrice" />
+        <input type="hidden" id="isEdit" value="@(ViewBag.IsEdit?.ToString().ToLower() ?? "false")" />
+
+        <form id="bookingForm" class="no-spinner" asp-area="" asp-controller="Booking" asp-action="ReviewBooking" method="post" enctype="multipart/form-data">
+            <div class="row g-4">
+
+                <!-- ═══════════════════════════════════
+                     FORM COLUMN
+                ═══════════════════════════════════ -->
+                <div class="col-lg-8">
+                    <div class="booking-form-card">
+                        <div class="booking-form-header">
+                            <h2>@Localizer["Book Your Stay"]</h2>
+                        </div>
+                        <div class="booking-form-body">
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                            <input type="hidden" asp-for="Booking.Id" />
+                            <input type="hidden" asp-for="CouponCode" id="hiddenCouponCode" />
+                            @if (Model.Chalet?.Id > 0)
+                            {
+                                <div style="display:none!important;position:absolute;width:0;height:0;overflow:hidden">
+                                    <input type="hidden" name="Chalet.Id" value="@Model.Chalet.Id" />
+                                    <input type="hidden" name="Booking.ChaletId" value="@Model.Chalet.Id" />
+                                </div>
+                            }
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" asp-for="Booking.BookingMode" id="Booking_BookingMode" />
+
+                            <!-- ── SECTION 01: Chalet & Dates ── -->
+                            <div class="mb-5">
+                                <div class="book-section-header">
+                                    <div class="book-section-number">01</div>
+                                    <div>
+                                        <h4 class="book-section-title">@Localizer["Chalet & Dates"]</h4>
+                                        <p class="book-section-sub">@Localizer["Select your chalet and stay period"]</p>
+                                    </div>
+                                </div>
+
+                                @if (Model.Chalet?.Id > 0)
+                                {
+                                    <div class="book-chalet-banner mb-3">
+                                        <div class="book-chalet-banner-icon"><i class="bi bi-house-heart-fill"></i></div>
+                                        <div>
+                                            <p class="book-chalet-banner-sub">@Localizer["Selected Chalet"]</p>
+                                            <p class="book-chalet-banner-name">@Model.PreselectedChaletName</p>
+                                        </div>
+                                    </div>
+                                    <div id="chaletCapacityNote" class="small text-muted mt-0" style="display: none;"></div>
+                                }
+                                else
+                                {
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Chalet.Id" class="form-label">@Localizer["Select Chalet"]</label>
+                                        <select id="Booking_ChaletId" asp-for="Chalet.Id" asp-items="Model.ChaletList"
+                                                class="form-select form-select-lg" required onchange="updateChaletPricing(this)">
+                                            <option selected disabled value="">@Localizer["-- Choose Chalet --"]</option>
+                                        </select>
+                                        <span asp-validation-for="Chalet.Id" class="text-danger small"></span>
+                                    </div>
+                                    <div id="chaletCapacityNote" class="small text-muted mt-0" style="display: none;"></div>
+                                }
+
+                                @{
+                                    bool serverKnowsChalet = Model.Chalet?.Id > 0;
+                                    bool showModeSection = serverKnowsChalet && Model.Chalet!.SupportsEveningSlot;
+                                }
+                                <!-- Mode selector (JS shows/hides this for non-pre-selected chalets) -->
+                                <div id="bookingModeSection" class="mb-3 mt-2" style="@(showModeSection ? "" : "display:none;")">
+                                    <p class="text-muted mb-2" style="font-family:'Montserrat',sans-serif;font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">@Localizer["Booking Type"]</p>
+                                    <div class="d-flex gap-3 flex-wrap">
+                                        <label class="booking-mode-card" for="modeFullDay" id="modeFullDayOption" style="@(serverKnowsChalet && !Model.Chalet!.SupportsFullDay ? "display:none;" : "")">
+                                            <input class="visually-hidden" type="radio" name="bookingModeRadio" id="modeFullDay" value="0" checked onchange="onBookingModeChange(0)" />
+                                            <i class="bi bi-moon-stars-fill booking-mode-icon"></i>
+                                            <div>
+                                                <div class="booking-mode-title">@Localizer["Full Day"]</div>
+                                                <div class="booking-mode-sub">@Localizer["Overnight stay · Multiple nights"]</div>
+                                            </div>
+                                        </label>
+                                        <label class="booking-mode-card" for="modeEvening" id="modeEveningOption" style="@(showModeSection ? "" : "display:none;")">
+                                            <input class="visually-hidden" type="radio" name="bookingModeRadio" id="modeEvening" value="1" onchange="onBookingModeChange(1)" />
+                                            <i class="bi bi-moon-fill booking-mode-icon"></i>
+                                            <div>
+                                                <div class="booking-mode-title">@Localizer["Half Day / Evening"]</div>
+                                                <div class="booking-mode-sub" id="eveningSlotTimeLabel">
+                                                    @if (showModeSection && Model.Chalet!.EveningSlotStart != null)
+                                                    {
+                                                        @($"{Model.Chalet.EveningSlotStart.Value:hh:mm tt} – {Model.Chalet.EveningSlotEnd?.ToString("hh:mm tt")}")
+                                                    }
+                                                    else
+                                                    {
+                                                        @Localizer["Single evening slot"]
+                                                    }
+                                                </div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Full Day date pickers -->
+                                <div id="fullDayDates" class="row g-3 mt-1">
+                                    <div class="col-md-6">
+                                        <div class="book-date-card">
+                                            <div class="book-date-card-label">
+                                                <i class="bi bi-box-arrow-in-right"></i> @Localizer["Check-in Date"]
+                                            </div>
+                                            <input asp-for="Booking.CheckInDate" type="text"
+                                                   id="Booking_CheckInDate"
+                                                   class="form-control"
+                                                   data-val="true"
+                                                   data-val-required="@Localizer["The Check-in Date field is required."]"
+                                                   value="@Model.Booking.CheckInDate.ToString("yyyy-MM-dd")"
+                                                   required>
+                                            <span asp-validation-for="Booking.CheckInDate" class="text-danger small"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="book-date-card">
+                                            <div class="book-date-card-label">
+                                                <i class="bi bi-box-arrow-right"></i> @Localizer["Check-out Date"]
+                                            </div>
+                                            <input asp-for="Booking.CheckOutDate" type="text"
+                                                   id="Booking_CheckOutDate"
+                                                   class="form-control"
+                                                   data-val="true"
+                                                   data-val-required="@Localizer["The Check-out Date field is required."]"
+                                                   value="@Model.Booking.CheckOutDate.ToString("yyyy-MM-dd")"
+                                                   required>
+                                            <span asp-validation-for="Booking.CheckOutDate" class="text-danger small"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Evening Slot date picker -->
+                                <div id="eveningSlotDates" class="row g-3 mt-1" style="display:none;">
+                                    <div class="col-md-6">
+                                        <div class="book-date-card">
+                                            <div class="book-date-card-label">
+                                                <i class="bi bi-calendar-event me-1"></i> @Localizer["Date"]
+                                            </div>
+                                            <input type="text" id="eveningSlotDate" class="form-control" placeholder="YYYY-MM-DD" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 d-flex align-items-center">
+                                        <div id="eveningSlotInfo" class="evening-slot-status w-100">
+                                            <span id="eveningSlotInfoText"><i class="bi bi-calendar2-check me-1 opacity-50"></i>@Localizer["Select a date to check availability"]</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ── SECTION 02: Guest Information ── -->
+                            <div class="mb-5">
+                                <div class="book-section-header">
+                                    <div class="book-section-number">02</div>
+                                    <div>
+                                        <h4 class="book-section-title">@Localizer["Guest Information"]</h4>
+                                        <p class="book-section-sub">@Localizer["Your contact and booking details"]</p>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label asp-for="Booking.GuestName" class="form-label">@Localizer["Full Name"]</label>
+                                            <input asp-for="Booking.GuestName" id="Booking_GuestName" placeholder="@Localizer["Enter your full name"]" class="form-control" required>
+                                            <span asp-validation-for="Booking.GuestName" class="text-danger small"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label asp-for="Booking.GuestEmail" class="form-label">
+                                                @Localizer["Email"]
+                                                <small class="text-muted">(@Localizer["Optional"])</small>
+                                            </label>
+                                            <input asp-for="Booking.GuestEmail" placeholder="example@gmail.com" type="email" class="form-control">
+                                            <span asp-validation-for="Booking.GuestEmail" class="text-danger small"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label">@Localizer["Phone Number - WhatsApp Activated"]</label>
+                                            <input type="tel" id="phoneVisibleInput" class="form-control" autocomplete="tel" />
+                                            <input asp-for="Booking.GuestPhone" type="hidden" id="Booking_GuestPhone" />
+                                            <small class="text-muted">
+                                                @Localizer["Please provide a working phone number."]
+                                            </small>
+                                            <span asp-validation-for="Booking.GuestPhone" class="text-danger small"></span>
+                                            <span id="phoneError" class="text-danger small" style="display:none;">@Localizer["Please enter a valid phone number."]</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label asp-for="Booking.NumberOfGuests" class="form-label">@Localizer["Number of Guests"]</label>
+                                            <input asp-for="Booking.NumberOfGuests" id="booking_numberOfGuests" type="number" min="1" max="@(Model.Chalet?.NumberOfGuests ?? 4)"
+                                                   class="form-control" required>
+                                            <span asp-validation-for="Booking.NumberOfGuests" class="text-danger small"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label asp-for="Booking.NumberOfChildren" class="form-label">
+                                                @Localizer["Number of Children"]
+                                                <small class="text-muted">(@Localizer["Optional"])</small>
+                                            </label>
+                                            <input asp-for="Booking.NumberOfChildren" type="number" min="0" max="3" class="form-control" id="Booking_NumberOfChildren" />
+                                            <small class="text-muted">@Localizer["Only Children Aged 5 and under"]</small>
+                                            <span asp-validation-for="Booking.NumberOfChildren" class="text-danger small"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <div class="alert alert-info py-2 mb-2">
+                                            <i class="bi bi-info-circle-fill me-2"></i>
+                                            @Localizer["If your phone number is not activated for bank transfer purposes to refund the security deposit, kindly provide your bank name and account number"].
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label asp-for="Booking.BankName" class="form-label">
+                                                @Localizer["Bank Name"]
+                                                <small class="text-muted">(@Localizer["Optional"])</small>
+                                            </label>
+                                            <input asp-for="Booking.BankName"
+                                                   id="Booking_BankName"
+                                                   class="form-control"
+                                                   placeholder="@Localizer["Enter your bank name"]" />
+                                            <span asp-validation-for="Booking.BankName" class="text-danger small"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label asp-for="Booking.BankAccountNumber" class="form-label">
+                                                @Localizer["Account Number"]
+                                                <small class="text-muted">(@Localizer["Optional"])</small>
+                                            </label>
+                                            <input asp-for="Booking.BankAccountNumber"
+                                                   id="Booking_BankAccountNumber"
+                                                   class="form-control"
+                                                   placeholder="@Localizer["Enter your bank account number"]" />
+                                            <span asp-validation-for="Booking.BankAccountNumber" class="text-danger small"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ── SECTION 03: ID Verification ── -->
+                            <div class="mb-5">
+                                <div class="book-section-header">
+                                    <div class="book-section-number">03</div>
+                                    <div>
+                                        <h4 class="book-section-title">@Localizer["Additional Information"]</h4>
+                                        <p class="book-section-sub">@Localizer["Required for booking verification"]</p>
+                                    </div>
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label asp-for="Booking.IdNumber" class="form-label">@Localizer["ID Number"]</label>
+                                            <input asp-for="Booking.IdNumber" placeholder="@Localizer["National ID Number"]" class="form-control" required>
+                                            <span asp-validation-for="Booking.IdNumber" class="text-danger small"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label asp-for="Booking.IdImageUrl" class="form-label">
+                                                @Localizer["ID Image Upload"] <span class="text-danger">*</span>
+                                            </label>
+                                            <input type="file" id="idImageUpload" name="idImage" class="form-control"
+                                                   accept="image/jpeg, image/png, image/webp"
+                                                   @(string.IsNullOrEmpty(Model.Booking.IdImageUrl) ? "required" : "")>
+                                            <span asp-validation-for="Booking.IdImageUrl" class="text-danger small"></span>
+                                            <div id="imagePreview" class="mt-2"></div>
+                                            <small class="mx-1 form-text text-danger">
+                                                @Localizer["Upload a **clear** photo of your national ID (JPEG, PNG, or WebP, max 5MB)."]
+                                            </small><br />
+                                            <span id="fileError" class="text-danger small"></span>
+                                            @if (!string.IsNullOrEmpty(Model.Booking.IdImageUrl))
+                                            {
+                                                <div class="mt-2 mb-2">
+                                                    <img src="@Model.Booking.IdImageUrl" alt="@Localizer["Current ID Image"]" class="img-thumbnail" style="max-width: 150px;" />
+                                                    <span><small>@Localizer["Current ID Image Uploaded. Upload a new image to replace it."]</small></span>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ── SECTION 04: Meal Selection ── -->
+                            <div class="mb-5">
+                                <div class="book-section-header">
+                                    <div class="book-section-number">04</div>
+                                    <div>
+                                        <h4 class="book-section-title">@Localizer["Meal Selection"]</h4>
+                                        <p class="book-section-sub">@Localizer["Select meals for each day of your stay"]</p>
+                                    </div>
+                                </div>
+
+                                <!-- Meal Trigger Card -->
+                                <div class="book-meal-trigger" onclick="openMealSelectionModal()">
+                                    <span class="book-meal-trigger-icon"><i class="bi bi-egg-fried"></i></span>
+                                    <p>@Localizer["Click to choose your breakfast, dinner, and add-ons for each day"]</p>
+                                    <span class="btn btn-book-now btn-sm">
+                                        <i class="bi bi-plus-circle me-1"></i> @Localizer["Select Meals"]
+                                    </span>
+                                </div>
+
+                                <!-- Selected Meals Summary -->
+                                <div id="selectedMealsSummary" class="selected-meals-container mt-3"></div>
+
+                                <!-- Hidden fields for form submission -->
+                                <div id="mealSelectionHiddenFields">
+                                    @if (Model.MealSelection != null)
+                                    {
+                                        <input type="hidden" asp-for="MealSelection.UseNewMealSystem" value="true" />
+                                        @for (int i = 0; i < Model.MealSelection.DailySelections.Count; i++)
+                                        {
+                                            <input type="hidden" asp-for="MealSelection.DailySelections[i].Date" />
+                                            <input type="hidden" asp-for="MealSelection.DailySelections[i].SelectedBreakfastId" />
+                                            <input type="hidden" asp-for="MealSelection.DailySelections[i].SelectedDinnerId" />
+
+                                            @for (int j = 0; j < Model.MealSelection.DailySelections[i].SelectedAddOns.Count; j++)
+                                            {
+                                                <input type="hidden" asp-for="MealSelection.DailySelections[i].SelectedAddOns[j].AddOnId" />
+                                                <input type="hidden" asp-for="MealSelection.DailySelections[i].SelectedAddOns[j].Quantity" />
+                                                <input type="hidden" asp-for="MealSelection.DailySelections[i].SelectedAddOns[j].Name" />
+                                            }
+                                        }
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- ── SECTION 05: Party Coordinator ── -->
+                            <div class="mb-5">
+                                <div class="book-section-header">
+                                    <div class="book-section-number">05</div>
+                                    <div>
+                                        <h4 class="book-section-title">@Localizer["We also provide a party coordinator!"]</h4>
+                                        <p class="book-section-sub">@Localizer["Optional event planning service"]</p>
+                                    </div>
+                                </div>
+                                <div class="card border-0" style="border-radius:12px;overflow:hidden;background:var(--color-background);">
+                                    <div class="card-body p-3">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-4 text-center position-relative">
+                                                @if (Model.PartyCoordinator != null && Model.PartyCoordinator.ImageUrls != null && Model.PartyCoordinator.ImageUrls.Any())
+                                                {
+                                                    <div id="coordinatorCarousel" class="carousel slide">
+                                                        <div class="carousel-inner">
+                                                            @foreach (var imageUrl in Model.PartyCoordinator.ImageUrls)
+                                                            {
+                                                                <div class="carousel-item @(imageUrl == Model.PartyCoordinator.ImageUrls.First() ? "active" : "")">
+                                                                    <div class="position-relative">
+                                                                        <img src="@imageUrl" class="d-block w-100" alt="Coordinator Image" style="height: 200px; object-fit: cover; border-radius: 8px;">
+                                                                        <div class="position-absolute bottom-0 start-0 end-0 p-2" style="background: linear-gradient(to top, rgba(0,0,0,0.8), rgba(0,0,0,0)); border-bottom-left-radius: 8px; border-bottom-right-radius: 8px;">
+                                                                            @if (currentCulture.StartsWith("ar"))
+                                                                            {
+                                                                                <h6 class="fw-bold text-white mb-0">@Model.PartyCoordinator?.NameAr</h6>
+                                                                                <p class="text-white-50 small mb-0">@Model.PartyCoordinator?.TitleAr</p>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <h6 class="fw-bold text-white mb-0">@Model.PartyCoordinator?.Name</h6>
+                                                                                <p class="text-white-50 small mb-0">@Model.PartyCoordinator?.Title</p>
+                                                                            }
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            }
+                                                        </div>
+                                                        <button class="carousel-control-prev" type="button" data-bs-target="#coordinatorCarousel" data-bs-slide="prev">
+                                                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                                            <span class="visually-hidden">Previous</span>
+                                                        </button>
+                                                        <button class="carousel-control-next" type="button" data-bs-target="#coordinatorCarousel" data-bs-slide="next">
+                                                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                                            <span class="visually-hidden">Next</span>
+                                                        </button>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <div class="position-relative">
+                                                        <img src="/images/default-coordinator.jpg" class="img-fluid rounded" alt="Default Coordinator" style="height: 200px; width: 100%; object-fit: cover;">
+                                                        <div class="position-absolute bottom-0 start-0 end-0 p-2" style="background: linear-gradient(to top, rgba(0,0,0,0.8), rgba(0,0,0,0)); border-bottom-left-radius: 8px; border-bottom-right-radius: 8px;">
+                                                            @if (currentCulture.StartsWith("ar"))
+                                                            {
+                                                                <h6 class="fw-bold text-white mb-0">@Model.PartyCoordinator?.NameAr</h6>
+                                                                <p class="text-white-50 small mb-0">@Model.PartyCoordinator?.TitleAr</p>
+                                                            }
+                                                            else
+                                                            {
+                                                                <h6 class="fw-bold text-white mb-0">@Model.PartyCoordinator?.Name</h6>
+                                                                <p class="text-white-50 small mb-0">@Model.PartyCoordinator?.Title</p>
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                }
+                                            </div>
+                                            <div class="col-md-8">
+                                                @if (currentCulture.StartsWith("ar"))
+                                                {
+                                                    <p>@Model.PartyCoordinator?.DescriptionAr</p>
+                                                    <div class="mt-3">
+                                                        @if (Model.PartyCoordinator?.Services != null)
+                                                        {
+                                                            <div class="row">
+                                                                @foreach (var service in Model.PartyCoordinator.ServicesAr)
+                                                                {
+                                                                    <div class="col-md-6 mb-2">
+                                                                        <div class="d-flex align-items-center">
+                                                                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                                                            <span>@service</span>
+                                                                        </div>
+                                                                    </div>
+                                                                }
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <p>@Model.PartyCoordinator?.Description</p>
+                                                    <div class="mt-3">
+                                                        @if (Model.PartyCoordinator?.Services != null)
+                                                        {
+                                                            <div class="row">
+                                                                @foreach (var service in Model.PartyCoordinator.Services)
+                                                                {
+                                                                    <div class="col-md-6 mb-2">
+                                                                        <div class="d-flex align-items-center">
+                                                                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                                                            <span>@service</span>
+                                                                        </div>
+                                                                    </div>
+                                                                }
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                }
+                                                <div class="mt-3 p-2 rounded" style="background-color: #fff;">
+                                                    <p class="fw-bold mb-1">@Localizer["Contact Us:"]</p>
+                                                    <div class="d-flex align-items-center">
+                                                        <i class="bi bi-telephone-fill text-primary me-2"></i>
+                                                        <a href="tel:@Model.PartyCoordinator?.Phone" class="text-decoration-none " dir="ltr">
+                                                            @Model.PartyCoordinator?.Phone
+                                                        </a>
+                                                        @if (!string.IsNullOrEmpty(Model.PartyCoordinator?.Phone2))
+                                                        {
+                                                            @: <span class="mx-2">@Localizer["or"]</span>
+                                                            <a href="tel:@Model.PartyCoordinator.Phone2" class="text-decoration-none" dir="ltr">
+                                                                @Model.PartyCoordinator.Phone2
+                                                            </a>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ── Price Summary ── -->
+                            <div class="book-price-card mb-4">
+                                <div class="book-price-card-header">
+                                    <h6><i class="bi bi-receipt me-2"></i>@Localizer["Price Summary"]</h6>
+                                </div>
+                                <div class="book-price-card-body">
+                                    <dl class="row mb-0">
+                                        <dt class="col-6">@Localizer["Chalet Price:"]</dt>
+                                        <dd class="col-6 text-end" id="chaletPrice" style="margin-inline-start: 0px;"> OMR 0.00</dd>
+
+                                        <div class="col-12 mb-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="showCouponSection">
+                                                <label class="form-check-label" for="showCouponSection">
+                                                    @Localizer["I have a coupon code"]
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 m-3 d-none" id="couponSection">
+                                            <div id="couponForm" class="input-group mb-3">
+                                                <input type="text" class="form-control" id="couponCode" placeholder="@Localizer["Entercouponcode"]">
+                                                <button type="button" class="btn btn-book-now" id="applyCoupon">@Localizer["Apply Coupon"]</button>
+                                            </div>
+                                            <div id="activeCoupon" class="d-none">
+                                                <span class="badge bg-success p-2 mb-3">
+                                                    <span id="couponName"></span>
+                                                    <button type="button" class="btn-close btn-close-white ms-2" id="removeCoupon" aria-label="Remove" style="font-size: 0.65rem;"></button>
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <dt class="col-6 d-none" id="discountLabel">@Localizer["Discount"]:</dt>
+                                        <dd class="col-6 text-end text-success d-none" id="discountAmount" style="margin-inline-start: 0px;"></dd>
+
+                                        <div class="col-12">
+                                            <hr class="my-3">
+                                        </div>
+
+                                        <dt class="col-6">@Localizer["Meals Total:"]</dt>
+                                        <dd class="col-6 text-end" id="mealsTotal" style="margin-inline-start: 0px;"> OMR 0.00</dd>
+
+                                        <dt class="col-6">@Localizer["Security Deposit - Refundable"]:</dt>
+                                        <dd class="col-6 text-end" id="securityDepositAmount" style="margin-inline-start: 0px;"> OMR 0.00</dd>
+                                    </dl>
+
+                                    <div class="book-price-total-block mt-3">
+                                        <div class="book-price-total-label">@Localizer["Total Estimated Price:"]</div>
+                                        <div class="book-price-total-amount fw-bold" id="totalPrice"></div>
+                                    </div>
+
+                                    <input type="hidden" id="hiddenCouponCode" name="Booking.CouponCode" value="">
+                                </div>
+                            </div>
+
+                            <!-- ── Terms & Submit ── -->
+                            <div class="form-group mb-4">
+                                <div class="form-check">
+                                    <input asp-for="Booking.AgreeToTerms" class="form-check-input" type="checkbox" required />
+                                    <label class="form-check-label" for="Booking_AgreeToTerms">
+                                        @Localizer["I agree to the"]
+                                        <a asp-area="" asp-action="Terms" asp-controller="Home" target="_blank" class="text-decoration-none">@Localizer["Terms and Conditions"]</a>
+                                        @Localizer["and"]
+                                        <a asp-area="" asp-action="Privacy" asp-controller="Home" target="_blank" class="text-decoration-none">@Localizer["Privacy Policy"]</a>
+                                    </label>
+                                </div>
+                                <span asp-validation-for="Booking.AgreeToTerms" class="text-danger small"></span>
+                            </div>
+
+                            <div class="d-grid gap-2 mt-2 mb-2">
+                                <button type="submit" class="btn btn-home btn-lg" id="mainSubmitBtn">
+                                    <i class="bi bi-check2-circle me-2"></i>@Localizer["Review Booking"]
+                                </button>
+                            </div>
+
+                        </div><!-- /.booking-form-body -->
+                    </div><!-- /.booking-form-card -->
+                </div><!-- /.col-lg-8 -->
+
+                <!-- ═══════════════════════════════════
+                     DESKTOP STICKY SIDEBAR
+                ═══════════════════════════════════ -->
+                <div class="col-lg-4 d-none d-lg-block">
+                    <div class="book-price-sidebar">
+                        <div class="book-price-card">
+                            <div class="book-price-card-header">
+                                <h6><i class="bi bi-receipt me-2"></i>@Localizer["Price Summary"]</h6>
+                            </div>
+                            <div class="book-price-card-body">
+                                <div class="book-price-row">
+                                    <span class="label">@Localizer["Chalet Price:"]</span>
+                                    <span class="value" id="sidebarChaletPrice">—</span>
+                                </div>
+                                <div class="book-price-row" id="sidebarDiscountRow" style="display:none;">
+                                    <span class="label">@Localizer["Discount"]:</span>
+                                    <span class="value book-price-discount" id="sidebarDiscountAmt"></span>
+                                </div>
+                                <div class="book-price-row">
+                                    <span class="label">@Localizer["Meals Total:"]</span>
+                                    <span class="value" id="sidebarMealsTotal">—</span>
+                                </div>
+                                <div class="book-price-row">
+                                    <span class="label">@Localizer["Security Deposit:"]</span>
+                                    <span class="value" id="sidebarDeposit">—</span>
+                                </div>
+                                <div class="book-price-total-block">
+                                    <div class="book-price-total-label">@Localizer["Total Estimated Price"]</div>
+                                    <div class="book-price-total-amount" id="sidebarTotalPrice">—</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- /.col-lg-4 sidebar -->
+
+            </div><!-- /.row -->
+        </form><!-- /#bookingForm -->
+
+    </div><!-- /.container -->
+
+    <!-- ── Mobile Sticky Bottom Bar ── -->
+    <div class="book-mobile-bar">
+        <div class="book-mobile-bar-total">
+            <span class="book-mobile-bar-label">@Localizer["Total"]</span>
+            <span class="book-mobile-bar-amount" id="mobileTotalDisplay">—</span>
+        </div>
+        <button type="button" class="btn btn-home d-flex align-items-center gap-2"
+                onclick="document.getElementById('mainSubmitBtn').click()">
+            <i class="bi bi-check2-circle"></i> @Localizer["Review Booking"]
+        </button>
+    </div>
+
+</div><!-- /.booking-page-wrapper -->
+
+@await Html.PartialAsync("_BookingRecovery")
+
+<!-- ═══════════════════════════════════════════════════
+     Meal Selection Modal
+═══════════════════════════════════════════════════ -->
+<div class="modal fade" id="mealSelectionModal" tabindex="-1" aria-labelledby="mealSelectionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="mealSelectionModalLabel">
+                    <i class="bi bi-egg-fried"></i> @Localizer["Select Meals for Your Stay"]
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="modalMealDays" class="accordion">
+                    <!-- Dynamic content will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@Localizer["Cancel"]</button>
+                <button type="button" class="btn btn-primary" id="saveMealSelections">@Localizer["Save Selections"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@19.5.6/build/css/intlTelInput.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" />
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@19.5.6/build/js/intlTelInput.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+    <script src="~/js/CreateBookingFormValidation.js"></script>
+
+    <script>
+        @if (Model.MealSelection != null && Model.MealSelection.UseNewMealSystem)
+        {
+            <text>
+                    window.mealSelectionModelData = @Html.Raw(Json.Serialize(Model.MealSelection));
+            </text>
+        }
+        else
+        {
+            <text>
+                    window.mealSelectionModelData = null;
+            </text>
+        }
+    </script>
+
+    <!-- Function to update hidden form fields for submission -->
+    <script>
+        function updateHiddenFormFields() {
+            const container = document.getElementById('mealSelectionHiddenFields');
+            container.innerHTML = '';
+
+            // Use new meal system flag
+            const usesNewSystemInput = document.createElement('input');
+            usesNewSystemInput.type = 'hidden';
+            usesNewSystemInput.name = 'MealSelection.UseNewMealSystem';
+            usesNewSystemInput.value = 'true';
+            container.appendChild(usesNewSystemInput);
+
+            // Create hidden fields for each day's selections
+            mealSelectionData.dailySelections.forEach((day, index) => {
+                // Date
+                const dateInput = document.createElement('input');
+                dateInput.type = 'hidden';
+                dateInput.name = `MealSelection.DailySelections[${index}].Date`;
+                dateInput.value = day.date.toISOString().split('T')[0];
+                container.appendChild(dateInput);
+
+                // Breakfast selection
+                const breakfastInput = document.createElement('input');
+                breakfastInput.type = 'hidden';
+                breakfastInput.name = `MealSelection.DailySelections[${index}].SelectedBreakfastId`;
+                breakfastInput.value = day.selectedBreakfastId || '';
+                container.appendChild(breakfastInput);
+
+                // Dinner selection
+                const dinnerInput = document.createElement('input');
+                dinnerInput.type = 'hidden';
+                dinnerInput.name = `MealSelection.DailySelections[${index}].SelectedDinnerId`;
+                dinnerInput.value = day.selectedDinnerId || '';
+                container.appendChild(dinnerInput);
+
+                // Add-ons
+                day.selectedAddOns.forEach((addon, addonIndex) => {
+                    const addonIdInput = document.createElement('input');
+                    addonIdInput.type = 'hidden';
+                    addonIdInput.name = `MealSelection.DailySelections[${index}].SelectedAddOns[${addonIndex}].AddOnId`;
+                    addonIdInput.value = addon.addOnId;
+                    container.appendChild(addonIdInput);
+
+                    const addonQtyInput = document.createElement('input');
+                    addonQtyInput.type = 'hidden';
+                    addonQtyInput.name = `MealSelection.DailySelections[${index}].SelectedAddOns[${addonIndex}].Quantity`;
+                    addonQtyInput.value = addon.quantity;
+                    container.appendChild(addonQtyInput);
+
+                    const addonNameInput = document.createElement('input');
+                    addonNameInput.type = 'hidden';
+                    addonNameInput.name = `MealSelection.DailySelections[${index}].SelectedAddOns[${addonIndex}].Name`;
+                    addonNameInput.value = addon.name || '';
+                    container.appendChild(addonNameInput);
+                });
+            });
+        }
+    </script>
+
+@*  To be moved to CreateBookingFormValidation later *@
+    <script>
+        window.currentCulture = '@currentCulture';
+        window.isArabic = @(currentCulture.StartsWith("ar") ? "true" : "false");
+
+        // New Logic for Modal Meal Selection System
+        let pendingSelections = null; // Holds unsaved modal selections until user clicks Save
+
+        // Clone dailySelections preserving Date objects (JSON.stringify would convert Dates to strings)
+        function cloneDailySelections(selections) {
+            return selections.map(day => ({
+                ...day,
+                date: day.date instanceof Date ? new Date(day.date) : day.date,
+                selectedAddOns: (day.selectedAddOns || []).map(a => ({ ...a }))
+            }));
+        }
+
+        let mealSelectionData = {
+            dailySelections: [],
+            availableBreakfasts: [],
+            availableDinners: [],
+            availableAddOns: []
+        };
+
+        // Initialize meal selection data from the server model
+        function initializeMealSelectionData() {
+            if (window.mealSelectionModelData) {
+                setMealSelectionModelData(window.mealSelectionModelData);
+
+                // Update UI immediately for edit mode
+                updateMainFormSummary();
+                updateTotalPrice();
+            } else {
+                // Initialize with empty data if no server data
+                mealSelectionData = {
+                    dailySelections: [],
+                    availableBreakfasts: [],
+                    availableDinners: [],
+                    availableAddOns: []
+                };
+            }
+        }
+
+        // Open meal selection modal
+        function openMealSelectionModal() {
+            const checkInDate = document.getElementById('Booking_CheckInDate').value;
+            const checkOutDate = document.getElementById('Booking_CheckOutDate').value;
+
+
+            if (!checkInDate || !checkOutDate) {
+                Swal.fire('Error', 'Please select check-in and check-out dates first.', 'error');
+                return;
+            }
+
+            // Ensure data is initialized
+            if (!mealSelectionData.availableBreakfasts || !Array.isArray(mealSelectionData.availableBreakfasts)) {
+                console.error('Meal data not properly initialized');
+                initializeMealSelectionData();
+            }
+
+            // Update meal selection dates if booking dates changed
+            updateMealSelectionDates(checkInDate, checkOutDate);
+
+            // Snapshot current selections — modal works on this until Save is clicked
+            pendingSelections = cloneDailySelections(mealSelectionData.dailySelections);
+
+            // Populate modal content
+            populateModalContent();
+
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('mealSelectionModal'));
+            modal.show();
+        }
+
+        // Update meal selection dates to match booking dates
+        function updateMealSelectionDates(checkInDate, checkOutDate) {
+            const startDate = new Date(checkInDate);
+            const endDate = new Date(checkOutDate);
+            const newDailySelections = [];
+
+            // Generate new daily selections based on booking dates
+            for (let d = new Date(startDate); d < endDate; d.setDate(d.getDate() + 1)) {
+                const dateKey = formatDateKey(d);
+
+                // Find existing selection for this date
+                const existingSelection = Array.isArray(mealSelectionData.dailySelections)
+                    ? mealSelectionData.dailySelections.find(s => s.dateKey === dateKey)
+                    : null;
+
+                newDailySelections.push({
+                    date: new Date(d),
+                    dateKey: dateKey,
+                    dayOfWeek: d.toLocaleDateString('en-US', { weekday: 'long' }),
+                    formattedDate: d.toLocaleDateString(),
+                    selectedBreakfastId: existingSelection?.selectedBreakfastId || null,
+                    selectedDinnerId: existingSelection?.selectedDinnerId || null,
+                    selectedAddOns: existingSelection?.selectedAddOns || []
+                });
+            }
+
+            mealSelectionData.dailySelections = newDailySelections;
+
+            // Update the main form summary and pricing immediately
+            updateMainFormSummary();
+            updateTotalPrice();
+        }
+
+        // Format date for consistent key generation
+        function formatDateKey(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        // Populate modal with meal selection content
+        function populateModalContent() {
+            const container = document.getElementById('modalMealDays');
+            container.innerHTML = '';
+
+            pendingSelections.forEach((day, index) => {
+                const dayCard = createDayCard(day, index);
+                container.appendChild(dayCard);
+            });
+        }
+
+        // Create individual day card for modal
+        function createDayCard(day, index) {
+            const card = document.createElement('div');
+            card.className = 'accordion-item';
+
+            const breakfastLabel = window.localizedStrings?.breakfastOptions || 'Breakfast Options';
+            const dinnerLabel = window.localizedStrings?.dinnerOptions || 'Dinner Options';
+            const addOnsLabel = window.localizedStrings?.addOnsOptional || 'Add-ons (Optional)';
+            const daySummaryLabel = window.localizedStrings?.daySummary || 'Day Summary:';
+            const selectedLabel = window.localizedStrings?.selected || 'selected';
+
+            const isEveningMode = parseInt(document.getElementById('Booking_BookingMode')?.value) === 1;
+            const breakfastColStyle = isEveningMode ? 'style="display:none"' : '';
+            const dinnerColClass = isEveningMode ? 'col-md-12' : 'col-md-6';
+
+            card.innerHTML = `
+                <h2 class="accordion-header">
+                    <button class="accordion-button ${index === 0 ? '' : 'collapsed'}" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#day${index}"
+                            aria-expanded="${index === 0}" aria-controls="day${index}">
+                        <i class="bi bi-calendar-day me-2"></i>
+                        ${formatDayAndDate(day.date)}
+                        <span class="badge bg-success ms-auto me-2 ${getSelectionCount(day) > 0 ? '' : 'd-none'}" id="dayBadge${index}">
+                            ${getSelectionCount(day)} ${selectedLabel}
+                        </span>
+                    </button>
+                </h2>
+                <div id="day${index}" class="accordion-collapse collapse ${index === 0 ? 'show' : ''}"
+                     data-bs-parent="#modalMealDays">
+                    <div class="accordion-body">
+                        <div class="row">
+                            <div class="col-md-6" ${breakfastColStyle}>
+                                <h6 class="border-bottom pb-2 mb-3">
+                                    <i class="bi bi-sunrise"></i> ${breakfastLabel}
+                                </h6>
+                                <div id="breakfastOptions${index}">
+                                    ${createMealOptions('breakfast', day, index)}
+                                </div>
+                            </div>
+                            <div class="${dinnerColClass}">
+                                <h6 class="border-bottom pb-2 mb-3">
+                                    <i class="bi bi-moon"></i> ${dinnerLabel}
+                                </h6>
+                                <div id="dinnerOptions${index}">
+                                    ${createMealOptions('dinner', day, index)}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <h6 class="border-bottom pb-2 mb-3">
+                                    <i class="bi bi-plus-circle"></i> ${addOnsLabel}
+                                </h6>
+                                <div id="addOnContainer${index}" class="${day.selectedDinnerId ? '' : 'addons-section-hidden'}">
+                                    <div id="addOnOptions${index}">
+                                        ${createAddOnOptions(day, index)}
+                                    </div>
+                                </div>
+                                <div id="addOnWarning${index}" class="alert alert-warning ${day.selectedDinnerId ? 'd-none' : ''}">
+                                    <i class="bi bi-exclamation-triangle"></i> ${window.localizedStrings?.selectDinnerFirst || 'Please select a dinner option first to enable add-ons.'}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="day-summary mt-3">
+                            <h6>${daySummaryLabel}</h6>
+                            <div id="daySummary${index}">
+                                ${createDaySummary(day)}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            return card;
+        }
+        // Updated function with localization and new styling
+        function createMealOptions(type, day, dayIndex) {
+            const meals = type === 'breakfast' ? mealSelectionData.availableBreakfasts : mealSelectionData.availableDinners;
+
+            if (!Array.isArray(meals)) {
+                return `<p class="text-danger">Error loading ${type} options. Please refresh the page and try again.</p>`;
+            }
+
+            const selectedId = type === 'breakfast' ? day.selectedBreakfastId : day.selectedDinnerId;
+            let html = '';
+
+            // None option - using simple text - No Localizer in JS
+            const noneLabel = window.isArabic ?
+                (type === 'breakfast' ? 'بدون إفطار' : 'بدون عشاء') :
+                `No ${type.charAt(0).toUpperCase() + type.slice(1)}`;
+            const skipLabel = window.isArabic ?
+                (type === 'breakfast' ? 'تخطي الإفطار لهذا اليوم' : 'تخطي العشاء لهذا اليوم') :
+                `Skip ${type} for this day`;
+
+            html += `
+                <div class="meal-modal-card ${selectedId === null ? 'selected' : ''}" onclick="selectMeal(${dayIndex}, '${type}', null)">
+                    <div class="meal-card-content">
+                        <div class="meal-info-row">
+                            <div class="form-check">
+                                <input type="radio" class="form-check-input" name="${type}${dayIndex}" data-meal-id="null" ${selectedId === null ? 'checked' : ''}>
+                            </div>
+                            <div class="meal-details">
+                                <div class="meal-name">${noneLabel}</div>
+                                <div class="meal-description">${skipLabel}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Meal options
+            meals.forEach(meal => {
+                const mealName = window.isArabic ? (meal.nameAr || meal.name) : meal.name;
+                const mealDesc = window.isArabic ? (meal.descriptionAr || meal.description) : meal.description;
+                const personsLabel = window.isArabic ? 'أشخاص' : 'persons';
+                const currency = window.isArabic ? 'ر.ع' : 'OMR';
+
+                html += `
+                    <div class="meal-modal-card ${selectedId === meal.id ? 'selected' : ''}" onclick="selectMeal(${dayIndex}, '${type}', ${meal.id})">
+                        <div class="meal-card-content">
+                            <div class="meal-info-row">
+                                <div class="form-check">
+                                    <input type="radio" class="form-check-input" name="${type}${dayIndex}" data-meal-id="${meal.id}" ${selectedId === meal.id ? 'checked' : ''}>
+                                </div>
+                                ${meal.imageUrl ? `<img src="${meal.imageUrl}" alt="${mealName}" class="meal-image">` : ''}
+                                <div class="meal-details">
+                                    <div class="meal-name">${mealName}</div>
+                                    ${mealDesc ? `<div class="meal-description">${mealDesc}</div>` : ''}
+                                    <div class="meal-meta">
+                                        <div class="meal-price-badge">${meal.price.toFixed(2)} ${currency}</div>
+                                        ${meal.servingSize ? `<small class="serving-size">(${meal.servingSize} ${personsLabel})</small>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            return html;
+        }
+
+        // Updated createAddOnOptions function with compact design and localization
+        function createAddOnOptions(day, dayIndex) {
+            if (!Array.isArray(mealSelectionData.availableAddOns)) {
+                return '<div class="row"><div class="col-12"><p class="text-danger">Error loading add-on options.</p></div></div>';
+            }
+
+            let html = '<div class="row">';
+
+            mealSelectionData.availableAddOns.forEach(addon => {
+                const selectedAddon = day.selectedAddOns.find(a => a.addOnId === addon.id);
+                const quantity = selectedAddon ? selectedAddon.quantity : 0;
+                const addonName = window.isArabic ? (addon.nameAr || addon.name) : addon.name;
+                const currency = window.isArabic ? 'ر.ع' : 'OMR';
+
+                html += `
+                    <div class="col-sm-6 col-lg-4 mb-2">
+                        <div class="addon-card">
+                            <div class="addon-content">
+                                ${addon.imageUrl ? `<img src="${addon.imageUrl}" alt="${addonName}" class="addon-image">` : ''}
+                                <div class="addon-info">
+                                    <div class="addon-name">${addonName}</div>
+                                    <div class="addon-price">${addon.price.toFixed(2)} ${currency}</div>
+                                </div>
+                                <div class="addon-qty-control">
+                                    <button type="button" class="addon-qty-btn" onclick="adjustAddonQuantity(${dayIndex}, ${addon.id}, -1)">
+                                        <i class="bi bi-dash"></i>
+                                    </button>
+                                    <input type="number" class="addon-qty-input" value="${quantity}" min="0" max="10"
+                                           id="addon${dayIndex}_${addon.id}" onchange="setAddonQuantity(${dayIndex}, ${addon.id}, this.value)">
+                                    <button type="button" class="addon-qty-btn" onclick="adjustAddonQuantity(${dayIndex}, ${addon.id}, 1)">
+                                        <i class="bi bi-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+            return html;
+        }
+
+        function selectMeal(dayIndex, type, mealId) {
+
+            const day = pendingSelections[dayIndex];
+            if (type === 'breakfast') {
+                day.selectedBreakfastId = mealId;
+            } else {
+                day.selectedDinnerId = mealId;
+
+                // Show/hide add-ons based on dinner selection
+                const addOnContainer = document.getElementById(`addOnContainer${dayIndex}`);
+                const addOnWarning = document.getElementById(`addOnWarning${dayIndex}`);
+
+                if (mealId) {
+                    // Dinner selected - show add-ons
+                    addOnContainer.classList.remove('addons-section-hidden');
+                    addOnWarning.classList.add('d-none');
+                } else {
+                    // No dinner selected - hide add-ons and clear selections
+                    addOnContainer.classList.add('addons-section-hidden');
+                    addOnWarning.classList.remove('d-none');
+
+                    // Clear any selected add-ons for this day
+                    day.selectedAddOns = [];
+
+                    // Reset add-on inputs
+                    const addOnInputs = document.querySelectorAll(`[id^="addon${dayIndex}_"]`);
+                    addOnInputs.forEach(input => input.value = 0);
+                }
+            }
+
+            // Find and check the correct radio button using data attribute
+            const accordionItem = document.querySelector(`#modalMealDays .accordion-item:nth-child(${dayIndex + 1})`);
+            const radioButtons = accordionItem.querySelectorAll(`input[name="${type}${dayIndex}"]`);
+
+            radioButtons.forEach(radio => {
+                const mealIdAttr = radio.getAttribute('data-meal-id');
+                if ((mealId === null && mealIdAttr === 'null') ||
+                    (mealId !== null && mealIdAttr === String(mealId))) {
+                    radio.checked = true;
+                } else {
+                    radio.checked = false;
+                }
+            });
+
+            updateDayUI(dayIndex);
+        }
+
+        // Adjust add-on quantity
+        function adjustAddonQuantity(dayIndex, addonId, change) {
+            const input = document.getElementById(`addon${dayIndex}_${addonId}`);
+            const currentValue = parseInt(input.value) || 0;
+            const newValue = Math.max(0, Math.min(10, currentValue + change));
+            input.value = newValue;
+            setAddonQuantity(dayIndex, addonId, newValue);
+        }
+
+        // Set add-on quantity
+        function setAddonQuantity(dayIndex, addonId, quantity) {
+            const day = pendingSelections[dayIndex];
+            const qty = Math.max(0, parseInt(quantity) || 0);
+
+            // Remove existing add-on
+            day.selectedAddOns = day.selectedAddOns.filter(a => a.addOnId !== addonId);
+
+            // Add new add-on if quantity > 0
+            if (qty > 0) {
+                const addon = mealSelectionData.availableAddOns.find(a => a.id === addonId);
+                if (addon) {
+                    day.selectedAddOns.push({
+                        addOnId: addon.id,
+                        name: addon.name,
+                        nameAr: addon.nameAr,
+                        price: addon.price,
+                        quantity: qty,
+                    });
+                }
+            }
+
+            updateDayUI(dayIndex);
+        }
+
+        // Update day UI after selection changes (operates on pendingSelections — not committed yet)
+        function updateDayUI(dayIndex) {
+            const day = pendingSelections[dayIndex];
+
+            // Update selection highlighting
+            document.querySelectorAll(`#modalMealDays .accordion-item:nth-child(${dayIndex + 1}) .meal-modal-card`).forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            // Highlight selected meals
+            document.querySelectorAll(`#modalMealDays .accordion-item:nth-child(${dayIndex + 1}) .meal-modal-card`).forEach(card => {
+                const radio = card.querySelector('input[type="radio"]');
+                if (radio && radio.checked) {
+                    card.classList.add('selected');
+                }
+            });
+
+            // Update day summary (inside modal only)
+            document.getElementById(`daySummary${dayIndex}`).innerHTML = createDaySummary(day);
+
+            // Update badge (inside modal only)
+            const badge = document.getElementById(`dayBadge${dayIndex}`);
+            const count = getSelectionCount(day);
+            if (count > 0) {
+                badge.textContent = `${count} selected`;
+                badge.classList.remove('d-none');
+            } else {
+                badge.classList.add('d-none');
+            }
+            // Note: main form summary is NOT updated here — only on Save
+        }
+
+        // Get selection count for a day
+        function getSelectionCount(day) {
+            let count = 0;
+            if (day.selectedBreakfastId) count++;
+            if (day.selectedDinnerId) count++;
+            count += day.selectedAddOns.length;
+            return count;
+        }
+
+        // Create day summary HTML
+        function createDaySummary(day) {
+            const currency = window.isArabic ? 'ر.ع' : 'OMR';
+            let html = '';
+            let totalPrice = 0;
+
+            // Breakfast
+            if (day.selectedBreakfastId) {
+                const breakfast = mealSelectionData.availableBreakfasts.find(m => m.id === day.selectedBreakfastId);
+                if (breakfast) {
+                    const breakfastName = window.isArabic ? (breakfast.nameAr || breakfast.name) : breakfast.name;
+                    const breakfastLabel = window.isArabic ? 'الإفطار:' : 'Breakfast:';
+                    html += `
+                        <div class="meal-summary-item">
+                            <span><strong>${breakfastLabel}</strong> ${breakfastName}</span>
+                            <span class="meal-price-badge">${breakfast.price.toFixed(2)} ${currency}</span>
+                        </div>
+                    `;
+                    totalPrice += breakfast.price;
+                }
+            }
+
+            // Dinner
+            if (day.selectedDinnerId) {
+                const dinner = mealSelectionData.availableDinners.find(m => m.id === day.selectedDinnerId);
+                if (dinner) {
+                    const dinnerName = window.isArabic ? (dinner.nameAr || dinner.name) : dinner.name;
+                    const dinnerLabel = window.isArabic ? 'العشاء:' : 'Dinner:';
+                    html += `
+                        <div class="meal-summary-item">
+                            <span><strong>${dinnerLabel}</strong> ${dinnerName}</span>
+                            <span class="meal-price-badge">${dinner.price.toFixed(2)} ${currency}</span>
+                        </div>
+                    `;
+                    totalPrice += dinner.price;
+                }
+            }
+
+            // Add-ons
+            day.selectedAddOns.forEach(addon => {
+                const subtotal = addon.price * addon.quantity;
+                const addonName = window.isArabic ? addon.nameAr : addon.name;
+                const addonLabel = window.isArabic ? 'إضافة:' : 'Add-on:';
+                html += `
+                    <div class="meal-summary-item">
+                        <span><strong>${addonLabel}</strong> ${addonName} (x${addon.quantity})</span>
+                        <span class="meal-price-badge">${subtotal.toFixed(2)} ${currency}</span>
+                    </div>
+                `;
+                totalPrice += subtotal;
+            });
+
+            if (html) {
+                const dayTotalLabel = window.isArabic ? 'إجمالي اليوم:' : 'Day Total:';
+                html += `
+                    <div class="meal-summary-item border-top pt-2 mt-2">
+                        <span><strong>${dayTotalLabel}</strong></span>
+                        <span class="meal-price-badge bg-success">${totalPrice.toFixed(2)} ${currency}</span>
+                    </div>
+                `;
+            } else {
+                const noMealsText = window.isArabic ? 'لم يتم اختيار وجبات لهذا اليوم' : 'No meals selected for this day';
+                html = `<p class="text-muted mb-0">${noMealsText}</p>`;
+            }
+
+            return html;
+        }
+
+        // Save meal selections and close modal
+        function saveMealSelections() {
+            // Commit pending selections to live data
+            mealSelectionData.dailySelections = cloneDailySelections(pendingSelections);
+            pendingSelections = null;
+
+            // Update hidden form fields
+            updateHiddenFormFields();
+
+            // Update main form display
+            updateMainFormSummary();
+
+            // Update total price calculation
+            updateTotalPrice();
+
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('mealSelectionModal'));
+            modal.hide();
+
+            // Show success message
+            showMealSelectionSuccess();
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize meal selection data
+            initializeMealSelectionData();
+
+            // Force update UI for edit mode
+            const isEdit = document.getElementById('isEdit')?.value === 'true';
+            if (isEdit && mealSelectionData.dailySelections.length > 0) {
+                updateMainFormSummary();
+                updateTotalPrice();
+            }
+
+            // Check if this is edit mode and update UI accordingly
+            if (window.mealSelectionModelData && window.mealSelectionModelData.dailySelections) {
+                updateMainFormSummary();
+                updateTotalPrice();
+            }
+
+            // Attach save button event
+            document.getElementById('saveMealSelections')?.addEventListener('click', saveMealSelections);
+
+            // Update UI when dates change
+            const checkInInput = document.getElementById('Booking_CheckInDate');
+            const checkOutInput = document.getElementById('Booking_CheckOutDate');
+
+            if (checkInInput) {
+                checkInInput.addEventListener('change', function () {
+                    syncMealSelectionsWithDates();
+                });
+            }
+
+            if (checkOutInput) {
+                checkOutInput.addEventListener('change', function () {
+                    syncMealSelectionsWithDates();
+                });
+            }
+
+            document.getElementById('bookingForm').addEventListener('submit', function(e) {
+                // Update hidden fields before submission
+                if (mealSelectionData && mealSelectionData.dailySelections.length > 0) {
+                    updateHiddenFormFields();
+                }
+            });
+
+            // ── Sidebar & mobile bar sync ──
+            const syncPairs = [
+                ['chaletPrice',         'sidebarChaletPrice'],
+                ['mealsTotal',          'sidebarMealsTotal'],
+                ['securityDepositAmount','sidebarDeposit'],
+                ['totalPrice',          'sidebarTotalPrice'],
+                ['totalPrice',          'mobileTotalDisplay'],
+                ['discountAmount',      'sidebarDiscountAmt'],
+            ];
+            syncPairs.forEach(([srcId, destId]) => {
+                const src  = document.getElementById(srcId);
+                const dest = document.getElementById(destId);
+                if (!src || !dest) return;
+                const observer = new MutationObserver(() => {
+                    dest.textContent = src.textContent;
+                    // Sync discount row visibility in sidebar
+                    if (srcId === 'discountAmount') {
+                        const row = document.getElementById('sidebarDiscountRow');
+                        if (row) row.style.display = src.classList.contains('d-none') ? 'none' : '';
+                    }
+                });
+                observer.observe(src, { childList: true, characterData: true, subtree: true });
+            });
+        });
+
+        // New function to sync meal selections when dates change outside modal
+        function syncMealSelectionsWithDates() {
+            const checkInDate = document.getElementById('Booking_CheckInDate').value;
+            const checkOutDate = document.getElementById('Booking_CheckOutDate').value;
+
+            // Only sync if both dates are selected and meal data is initialized
+            if (checkInDate && checkOutDate && mealSelectionData.dailySelections.length > 0) {
+                updateMealSelectionDates(checkInDate, checkOutDate);
+                console.log('Meal selections synced with new booking dates');
+            }
+        }
+
+        // end
+
+        function adjustPlateCount(index, delta) {
+            const input = document.querySelector(`input[name="DinnerOptions[${index}].PlateCount"]`);
+            const currentValue = parseInt(input.value) || 0;
+            const newValue = Math.max(0, Math.min(5, currentValue + delta));
+            input.value = newValue;
+
+            // Add micro-interaction
+            const card = input.closest('.option-card');
+            card.style.transform = 'scale(0.98)';
+            setTimeout(() => {
+                card.style.transform = '';
+            }, 150);
+
+            validatePlateCount(input);
+            updateTotalPrice();
+        }
+
+        function toggleDinnerOptions() {
+            const container = document.getElementById('dinnerOptionsContainer');
+            const checkbox = document.getElementById('IncludeDinner');
+
+            if (checkbox.checked) {
+                container.style.display =  'block';
+                container.classList.add('active');
+            } else {
+                container.classList.remove('active');
+                setTimeout(() => {
+                    if (!checkbox.checked) {
+                        container.style.display = 'none';
+                    }
+                }, 400);
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const checkbox = document.getElementById('IncludeDinner');
+            if (checkbox && checkbox.checked) {
+                toggleDinnerOptions();
+            }
+        });
+
+    </script>
+
+    <script>
+        // Pass  info to validation.js file
+        window.currentCulture = '@currentCulture';
+        window.isArabic = @(currentCulture.StartsWith("ar") ? "true" : "false");
+
+        window.dayNames = {
+            en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+            ar: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
+        };
+
+        // Pass localized strings for use in validation.js
+        window.localizedStrings = {
+            breakfast: '@Localizer["Breakfast"]',
+            dinner: '@Localizer["Dinner"]',
+            addOn: '@Localizer["Add-on"]',
+            dayTotal: '@Localizer["Day Total"]',
+            totalMealPrice: '@Localizer["Total Meal Price"]',
+            noMealsSelected: '@Localizer["No meals selected for this day"]',
+            breakfastOptions: '@Localizer["Breakfast Options"]',
+            dinnerOptions: '@Localizer["Dinner Options"]',
+            addOnsOptional: '@Localizer["Add-ons (Optional)"]',
+            selectDinnerFirst: '@Localizer["Please select a dinner option first to enable add-ons."]',
+            daySummary: '@Localizer["Day Summary"]',
+            selected: '@Localizer["selected"]',
+            noBreakfast: '@Localizer["No Breakfast"]',
+            noDinner: '@Localizer["No Dinner"]',
+            skipBreakfast: '@Localizer["Skip breakfast for this day"]',
+            skipDinner: '@Localizer["Skip dinner for this day"]',
+            restaurant: '@Localizer["Restaurant"]',
+            homeCook: '@Localizer["Home Cook"]',
+            persons: '@Localizer["persons"]',
+            currency: '@Localizer["OMR"]',
+            mealSelectionsSuccess: '@Localizer["Meal selections saved successfully!"]',
+            mealRemoved: '@Localizer["removed successfully"]'
+        };
+    </script>
+
+    <!-- Evening Slot mode support for guest booking form -->
+    <script>
+        // ── State ──────────────────────────────────────────────────────────────
+        let guestEveningConfig = null;
+
+        // Pre-populate from server-rendered chalet data if available
+        @if (Model.Chalet?.Id > 0 && Model.Chalet.SupportsEveningSlot)
+        {
+            <text>
+        guestEveningConfig = {
+            supportsFullDay:     @(Model.Chalet.SupportsFullDay ? "true" : "false"),
+            supportsEveningSlot: true,
+            eveningSlotStart:    '@(Model.Chalet.EveningSlotStart?.ToString("HH:mm") ?? "")',
+            eveningSlotEnd:      '@(Model.Chalet.EveningSlotEnd?.ToString("HH:mm") ?? "")',
+            weekdayPrice:        @((Model.Chalet.EveningSlotWeekdayPrice ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            weekendPrice:        @((Model.Chalet.EveningSlotWeekendPrice ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            securityDeposit:     @((Model.Chalet.EveningSlotSecurityDeposit ?? Model.Chalet.SecurityDepositAmount).ToString(System.Globalization.CultureInfo.InvariantCulture))
+        };
+            </text>
+        }
+
+        // ── Fetch chalet modes when chalet is selected from dropdown ──────────
+        function fetchAndApplyBookingModes(chaletId) {
+            if (!chaletId) {
+                document.getElementById('bookingModeSection').style.display = 'none';
+                guestEveningConfig = null;
+                return;
+            }
+            $.ajax({
+                url: '/Booking/GetChaletModes',
+                data: { chaletId: chaletId },
+                success: function (data) {
+                    if (!data.success) return;
+                    guestEveningConfig = data;
+
+                    const modeSection = document.getElementById('bookingModeSection');
+                    const fullDayOpt  = document.getElementById('modeFullDayOption');
+                    const eveningOpt  = document.getElementById('modeEveningOption');
+                    const timeLabel   = document.getElementById('eveningSlotTimeLabel');
+
+                    if (fullDayOpt) fullDayOpt.style.display = data.supportsFullDay ? '' : 'none';
+                    eveningOpt.style.display = data.supportsEveningSlot ? '' : 'none';
+                    if (data.supportsEveningSlot && data.eveningSlotStart && data.eveningSlotEnd)
+                        timeLabel.textContent = to12h(data.eveningSlotStart) + ' \u2013 ' + to12h(data.eveningSlotEnd);
+
+                    modeSection.style.display = (data.supportsFullDay || data.supportsEveningSlot) ? '' : 'none';
+
+                    // Auto-select if only one mode
+                    if (!data.supportsFullDay && data.supportsEveningSlot) {
+                        document.getElementById('modeEvening').checked = true;
+                        onBookingModeChange(1);
+                    } else {
+                        document.getElementById('modeFullDay').checked = true;
+                        onBookingModeChange(0);
+                    }
+
+                    if (data.supportsEveningSlot) updateUnavailableEveningDates(chaletId);
+                }
+            });
+        }
+
+        function updateUnavailableEveningDates(chaletId) {
+            if (!chaletId || !window._eveningFp) return;
+            $.ajax({
+                url: '/Booking/GetUnavailableEveningDates',
+                data: { chaletId: chaletId },
+                success: function (dates) {
+                    window._eveningFp.set('disable', dates);
+                }
+            });
+        }
+
+        function to12h(time24) {
+            if (!time24) return time24;
+            const [h, m] = time24.split(':').map(Number);
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            const h12 = h % 12 || 12;
+            return h12 + ':' + String(m).padStart(2, '0') + ' ' + ampm;
+        }
+
+        // ── Toggle between FullDay and EveningSlot UI ──────────────────────────
+        function onBookingModeChange(mode) {
+            const modeValue = parseInt(mode);
+            document.getElementById('Booking_BookingMode').value = modeValue;
+
+            const fullDayDates   = document.getElementById('fullDayDates');
+            const eveningDates   = document.getElementById('eveningSlotDates');
+
+            if (modeValue === 1) {
+                fullDayDates.style.display = 'none';
+                eveningDates.style.display = '';
+                document.getElementById('Booking_CheckInDate').value  = '';
+                document.getElementById('Booking_CheckOutDate').value = '';
+                updateEveningSlotGuestInfo();
+                updateTotalPrice();
+            } else {
+                fullDayDates.style.display = '';
+                eveningDates.style.display = 'none';
+                // Clear any evening datetime values so full-day pickers don't show stale times
+                const ciEl = document.getElementById('Booking_CheckInDate');
+                const coEl = document.getElementById('Booking_CheckOutDate');
+                ciEl.value = '';
+                coEl.value = '';
+                if (ciEl._flatpickr) ciEl._flatpickr.clear();
+                if (coEl._flatpickr) coEl._flatpickr.clear();
+                updateTotalPrice();
+            }
+        }
+
+        function updateEveningSlotGuestInfo() {
+            if (!guestEveningConfig) return;
+            const start = guestEveningConfig.eveningSlotStart;
+            const end   = guestEveningConfig.eveningSlotEnd;
+            if (!start || !end) return;
+            const dateVal = document.getElementById('eveningSlotDate').value;
+            const infoEl  = document.getElementById('eveningSlotInfoText');
+            if (!dateVal) {
+                infoEl.innerHTML = window.isArabic
+                    ? '<i class="bi bi-calendar2-check me-1 opacity-50"></i>اختر تاريخاً للتحقق من التوفر'
+                    : '<i class="bi bi-calendar2-check me-1 opacity-50"></i>Select a date to check availability';
+                document.getElementById('eveningSlotInfo').className = 'evening-slot-status w-100';
+                return;
+            }
+            // Check availability via AJAX
+            const chaletId = document.getElementById('Booking_ChaletId')?.value
+                          || '@(Model.Chalet?.Id > 0 ? Model.Chalet.Id.ToString() : "0")';
+            $.ajax({
+                url: '/Booking/GetEveningSlotAvailability',
+                data: { chaletId: chaletId, date: dateVal },
+                success: function (data) {
+                    const slotEl = document.getElementById('eveningSlotInfo');
+                    if (data.available) {
+                        infoEl.innerHTML = window.isArabic
+                            ? '<i class="bi bi-check-circle-fill me-1"></i>متاح &nbsp;&bull;&nbsp; ' + to12h(start) + ' \u2013 ' + to12h(end)
+                            : '<i class="bi bi-check-circle-fill me-1"></i>Available &nbsp;&bull;&nbsp; ' + to12h(start) + ' \u2013 ' + to12h(end);
+                        slotEl.className = 'evening-slot-status evening-slot-available w-100';
+                        document.getElementById('Booking_CheckInDate').value  = dateVal + 'T' + start + ':00';
+                        document.getElementById('Booking_CheckOutDate').value = dateVal + 'T' + end   + ':00';
+                    } else {
+                        infoEl.innerHTML = window.isArabic
+                            ? '<i class="bi bi-x-circle-fill me-1"></i>غير متاح في هذا التاريخ'
+                            : '<i class="bi bi-x-circle-fill me-1"></i>Not available on this date';
+                        slotEl.className = 'evening-slot-status evening-slot-unavailable w-100';
+                        document.getElementById('Booking_CheckInDate').value  = '';
+                        document.getElementById('Booking_CheckOutDate').value = '';
+                    }
+                }
+            });
+        }
+
+        function onEveningDateChange(dateStr) {
+            if (!guestEveningConfig || !dateStr) {
+                document.getElementById('Booking_CheckInDate').value  = '';
+                document.getElementById('Booking_CheckOutDate').value = '';
+                return;
+            }
+            document.getElementById('Booking_CheckInDate').value  = dateStr + 'T' + guestEveningConfig.eveningSlotStart + ':00';
+            document.getElementById('Booking_CheckOutDate').value = dateStr + 'T' + guestEveningConfig.eveningSlotEnd   + ':00';
+            updateEveningSlotGuestInfo();
+            updateTotalPrice();
+        }
+
+        // ── Evening slot price summary ─────────────────────────────────────────
+        function updateTotalPriceEvening() {
+            if (!guestEveningConfig) return;
+
+            // Determine price based on selected date day-of-week
+            const dateVal = document.getElementById('eveningSlotDate')?.value;
+            let chaletPrice = 0;
+            if (dateVal) {
+                const dow = new Date(dateVal).getDay();
+                const isWeekend = dow === 4 || dow === 5;
+                chaletPrice = parseFloat(isWeekend ? guestEveningConfig.weekendPrice : guestEveningConfig.weekdayPrice) || 0;
+            } else {
+                chaletPrice = parseFloat(guestEveningConfig.weekdayPrice) || 0;
+            }
+
+            document.getElementById('chaletPrice').textContent = formatPrice(chaletPrice);
+
+            // Apply coupon discount against chalet price
+            let discountValue = 0;
+            if (currentAppliedCoupon && chaletPrice > 0) {
+                const couponVal = parseFloat(currentAppliedCoupon.value) || 0;
+                if (currentAppliedCoupon.type === 'FixedAmount') {
+                    discountValue = Math.min(couponVal, chaletPrice);
+                } else if (currentAppliedCoupon.type === 'Percentage') {
+                    discountValue = (couponVal / 100) * chaletPrice;
+                }
+                document.getElementById('discountLabel').classList.remove('d-none');
+                document.getElementById('discountAmount').classList.remove('d-none');
+                document.getElementById('discountAmount').textContent = `- ${formatPrice(discountValue)}`;
+            } else {
+                document.getElementById('discountLabel').classList.add('d-none');
+                document.getElementById('discountAmount').classList.add('d-none');
+                document.getElementById('discountAmount').textContent = '';
+            }
+
+            const newMealTotal = getSelectedMealsTotal();
+            document.getElementById('mealsTotal').textContent = formatPrice(newMealTotal);
+
+            // Update security deposit from evening config (also update stored .value for server-side calcs)
+            const secDeposit = parseFloat(guestEveningConfig.securityDeposit) || 0;
+            const depositEl = document.getElementById('securityDepositAmount');
+            depositEl.value = secDeposit;
+            depositEl.textContent = formatPrice(secDeposit);
+
+            const totalPrice = Math.max(0, chaletPrice - discountValue) + newMealTotal + secDeposit;
+            document.getElementById('totalPrice').textContent = formatPrice(totalPrice);
+
+            updateCouponUI();
+        }
+
+        // ── Override updateTotalPrice to route by current booking mode ─────────
+        (function () {
+            const _orig = window.updateTotalPrice;
+            window.updateTotalPrice = function () {
+                const mode = parseInt(document.getElementById('Booking_BookingMode')?.value) || 0;
+                if (mode === 1) updateTotalPriceEvening();
+                else if (_orig) _orig.call(this);
+            };
+        }());
+
+        // ── Hook into updateChaletPricing (only when chalet is not pre-selected) ─
+        @if (!(Model.Chalet?.Id > 0))
+        {
+            <text>
+        (function () {
+            const _orig = window.updateChaletPricing;
+            window.updateChaletPricing = function (selectElement) {
+                if (_orig) _orig.call(this, selectElement);
+                fetchAndApplyBookingModes(selectElement.value);
+            };
+        }());
+            </text>
+        }
+
+        // ── Init evening date picker ───────────────────────────────────────────
+        window._eveningFp = null;
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof flatpickr !== 'undefined') {
+                window._eveningFp = flatpickr('#eveningSlotDate', {
+                    enableTime: false,
+                    dateFormat: 'Y-m-d',
+                    minDate: 'today',
+                    onChange: function (selectedDates, dateStr) {
+                        onEveningDateChange(dateStr);
+                    }
+                });
+            }
+
+            // If chalet supports only evening slot on page load, auto-switch
+            if (guestEveningConfig && !guestEveningConfig.supportsFullDay && guestEveningConfig.supportsEveningSlot) {
+                document.getElementById('modeEvening').checked = true;
+                onBookingModeChange(1);
+            }
+
+            @if ((bool)(ViewBag.IsEdit ?? false) && Model.Booking.BookingMode == BookingMode.EveningSlot)
+            {
+                <text>
+            // Restore evening mode when editing an existing EveningSlot booking
+            if (guestEveningConfig) {
+                document.getElementById('modeEvening').checked = true;
+                document.getElementById('Booking_BookingMode').value = 1;
+                document.getElementById('fullDayDates').style.display = 'none';
+                document.getElementById('eveningSlotDates').style.display = '';
+                // Pre-populate date picker without triggering onChange (dates already bound by model)
+                if (_eveningFp) {
+                    _eveningFp.setDate('@Model.Booking.CheckInDate.ToString("yyyy-MM-dd")', false);
+                }
+                updateEveningSlotGuestInfo();
+            }
+                </text>
+            }
+        });
+    </script>
+}

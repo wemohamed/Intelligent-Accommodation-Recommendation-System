@@ -1,0 +1,68 @@
+@model IEnumerable<SocialMedia>
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+@{
+    ViewData["Title"] = Localizer["Social Media List"];
+}
+
+<!-- Page Header -->
+<div class="admin-page-header">
+    <div class="admin-page-header-left">
+        <h2 class="admin-page-title">@Localizer["Social Media List"]</h2>
+        <p class="admin-page-subtitle">@Localizer["Manage social media links displayed on the public site"]</p>
+    </div>
+    <div class="admin-page-header-actions">
+        <a asp-controller="SocialMedia" asp-action="Upsert" class="btn btn-primary d-flex align-items-center gap-2">
+            <i class="bi bi-plus-circle"></i> @Localizer["Create new Social Media"]
+        </a>
+    </div>
+</div>
+
+<!-- Table Card -->
+<div class="card border-0">
+    <div class="card-header d-flex align-items-center">
+        <h6>
+            <i class="bi bi-share me-2" style="color:var(--admin-primary);"></i>
+            @Localizer["Social Platforms"]
+        </h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>@Localizer["Platform"]</th>
+                        <th>@Localizer["Link"]</th>
+                        <th>@Localizer["Icon Preview"]</th>
+                        <th>@Localizer["Actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Id</td>
+                            <td><span class="fw-semibold">@item.Platform</span></td>
+                            <td><a href="@item.Url" target="_blank" class="text-muted" style="font-size:.85rem;">@item.Url</a></td>
+                            <td><i class="@item.IconClass" style="font-size:1.1rem;"></i></td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="/Admin/SocialMedia/Upsert?id=@item.Id" class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a onclick="Delete('/Admin/SocialMedia/Delete?id=@item.Id')" class="btn btn-outline-danger btn-sm">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/js/socialMedia.js"></script>
+}

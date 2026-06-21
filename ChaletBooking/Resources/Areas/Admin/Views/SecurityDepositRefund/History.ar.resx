@@ -1,0 +1,237 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root xmlns:ns1="urn:schemas-microsoft-com:xml-msdata" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  
+  <xs:schema id="root">
+    <xs:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xs:element name="root" ns1:IsDataSet="true">
+      <xs:complexType>
+        <xs:choice maxOccurs="unbounded">
+          <xs:element name="metadata">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" />
+              </xs:sequence>
+              <xs:attribute name="name" use="required" type="xsd:string" />
+              <xs:attribute name="type" type="xsd:string" />
+              <xs:attribute name="mimetype" type="xsd:string" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="assembly">
+            <xs:complexType>
+              <xs:attribute name="alias" type="xsd:string" />
+              <xs:attribute name="name" type="xsd:string" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="data">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+                <xs:element name="comment" type="xsd:string" minOccurs="0" ns1:Ordinal="2" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" ns1:Ordinal="1" />
+              <xs:attribute name="type" type="xsd:string" ns1:Ordinal="3" />
+              <xs:attribute name="mimetype" type="xsd:string" ns1:Ordinal="4" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="resheader">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" />
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Amount" xml:space="preserve">
+    <value>المبلغ</value>
+  </data>
+  <data name="Booking ID" xml:space="preserve">
+    <value>رقم الحجز</value>
+  </data>
+  <data name="Chalet" xml:space="preserve">
+    <value>الشاليه</value>
+  </data>
+  <data name="End Date" xml:space="preserve">
+    <value>تاريخ الخروج</value>
+  </data>
+  <data name="Filter" xml:space="preserve">
+    <value>تصفية النتائج</value>
+  </data>
+  <data name="Guest" xml:space="preserve">
+    <value>الضيف</value>
+  </data>
+  <data name="items" xml:space="preserve">
+    <value>عناصر</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>التالي</value>
+  </data>
+  <data name="No refund history found with the current filters" xml:space="preserve">
+    <value>لا يوجد سجلات مشابهة للإختيارات المحددة</value>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>ملاحظات</value>
+  </data>
+  <data name="of" xml:space="preserve">
+    <value>من</value>
+  </data>
+  <data name="Pending Refunds" xml:space="preserve">
+    <value>المبالغ المعلقة</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>السابق</value>
+  </data>
+  <data name="Processed By" xml:space="preserve">
+    <value>تم الإسترجاع بواسطة</value>
+  </data>
+  <data name="Processed Date" xml:space="preserve">
+    <value>تاريخ الإسترجاع</value>
+  </data>
+  <data name="Receipt" xml:space="preserve">
+    <value>الايصال</value>
+  </data>
+  <data name="Refunded" xml:space="preserve">
+    <value>تم الإسترجاع</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>بحث</value>
+  </data>
+  <data name="Search by chalet, guest, or processor" xml:space="preserve">
+    <value>ابحث باسم الشاليه, الضيف, او اسم المستخدم</value>
+  </data>
+  <data name="Security Deposit Refund History" xml:space="preserve">
+    <value>سجلات إسترداد مبالغ التأمين</value>
+  </data>
+  <data name="Showing" xml:space="preserve">
+    <value>عرض</value>
+  </data>
+  <data name="Start Date" xml:space="preserve">
+    <value>تاريخ الدخول</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="to" xml:space="preserve">
+    <value>إلى</value>
+  </data>
+  <data name="View Image" xml:space="preserve">
+    <value>عرض الصورة</value>
+  </data>
+  <data name="View PDF" xml:space="preserve">
+    <value>عرض الملف</value>
+  </data>
+  <data name="Withheld" xml:space="preserve">
+    <value>تم التحفظ</value>
+  </data>
+<data name="Failed Attempts" xml_space="preserve">
+    <value>محاولات فاشلة</value>
+  </data>
+  <data name="Date" xml_space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="Total Withheld" xml_space="preserve">
+    <value>إجمالي المحجوز</value>
+  </data>
+  <data name="Refunded Amount" xml_space="preserve">
+    <value>المبلغ المسترد</value>
+  </data>
+  <data name="View" xml_space="preserve">
+    <value>عرض</value>
+  </data>
+  <data name="View PDF Receipt" xml_space="preserve">
+    <value>عرض إيصال PDF</value>
+  </data>
+  <data name="Deposit" xml_space="preserve">
+    <value>تأمين</value>
+  </data>
+  <data name="No refund history found" xml_space="preserve">
+    <value>لم يتم العثور على سجل استرداد</value>
+  </data>
+  <data name="Refund Details" xml_space="preserve">
+    <value>تفاصيل الاسترداد</value>
+  </data>
+  <data name="SIPG Response" xml_space="preserve">
+    <value>رد SIPG</value>
+  </data>
+  <data name="Loading" xml_space="preserve">
+    <value>جاري التحميل</value>
+  </data>
+  <data name="Error loading details. Please try again." xml_space="preserve">
+    <value>خطأ في تحميل التفاصيل. يرجى المحاولة مرة أخرى.</value>
+  </data>
+  <data name="Try adjusting your filters" xml_space="preserve">
+    <value>حاول تعديل التصفية</value>
+  </data>
+  <data name="Close" xml_space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="Deposit Amount" xml_space="preserve">
+    <value>مبلغ التأمين</value>
+  </data>
+  <data name="All Statuses" xml_space="preserve">
+    <value>جميع الحالات</value>
+  </data>
+  <data name="Clear" xml_space="preserve">
+    <value>مسح</value>
+  </data>
+  <data name="Details" xml_space="preserve">
+    <value>التفاصيل</value>
+  </data>
+  <data name="Filters" xml_space="preserve">
+    <value>تصفية</value>
+  </data>
+  <data name="Guest name, phone, booking ID" xml_space="preserve">
+    <value>اسم الضيف، الهاتف، رقم الحجز</value>
+  </data>
+  <data name="ID" xml_space="preserve">
+    <value>المعرف</value>
+  </data>
+  <data name="Total Refunded" xml_space="preserve">
+    <value>إجمالي المسترد</value>
+  </data>
+  <data name="Basic Information" xml_space="preserve">
+    <value>معلومات أساسية</value>
+  </data>
+  <data name="SIPG Status" xml_space="preserve">
+    <value>حالة SIPG</value>
+  </data>
+  <data name="Partially Refunded" xml_space="preserve">
+    <value>مسترد جزئياً</value>
+  </data>
+  <data name="Failed" xml_space="preserve">
+    <value>فاشل</value>
+  </data>
+  <data name="Error Code" xml_space="preserve">
+    <value>رمز الخطأ</value>
+  </data>
+  <data name="View Receipt Image" xml_space="preserve">
+    <value>عرض صورة الإيصال</value>
+  </data>
+  <data name="Apply Filters" xml_space="preserve">
+    <value>تطبيق التصفية</value>
+  </data>
+  <data name="SIPG Refund Reference" xml_space="preserve">
+    <value>مرجع استرداد SIPG</value>
+  </data>
+  <data name="Payment Gateway Details" xml_space="preserve">
+    <value>تفاصيل بوابة الدفع</value>
+  </data>
+  
+</root>

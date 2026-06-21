@@ -1,0 +1,136 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+  <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+  <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+  <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+  <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Date" xml_space="preserve">
+  <value>Date</value>
+  </data>
+  <data name="Item" xml_space="preserve">
+  <value>Item</value>
+  </data>
+  <data name="Cash" xml_space="preserve">
+  <value>Cash</value>
+  </data>
+  <data name="Add-Ons" xml_space="preserve">
+  <value>Add-Ons</value>
+  </data>
+  <data name="Process Meal Payment" xml_space="preserve">
+  <value>Process Meal Payment</value>
+  </data>
+  <data name="Total" xml_space="preserve">
+  <value>Total</value>
+  </data>
+  <data name="Payment Information" xml_space="preserve">
+  <value>Payment Information</value>
+  </data>
+  <data name="Meal Expense" xml_space="preserve">
+  <value>Meal Expense</value>
+  </data>
+  <data name="Grand Total:" xml_space="preserve">
+  <value>Grand Total:</value>
+  </data>
+  <data name="Process Payment" xml_space="preserve">
+  <value>Process Payment</value>
+  </data>
+  <data name="Select Payment Method" xml_space="preserve">
+  <value>Select Payment Method</value>
+  </data>
+  <data name="Payment Summary" xml_space="preserve">
+  <value>Payment Summary</value>
+  </data>
+  <data name="Payment Method" xml_space="preserve">
+  <value>Payment Method</value>
+  </data>
+  <data name="Chalet" xml_space="preserve">
+  <value>Chalet</value>
+  </data>
+  <data name="Receipt Preview" xml_space="preserve">
+  <value>Receipt Preview</value>
+  </data>
+  <data name="Category" xml_space="preserve">
+  <value>Category</value>
+  </data>
+  <data name="Items" xml_space="preserve">
+  <value>Items</value>
+  </data>
+  <data name="Qty" xml_space="preserve">
+  <value>Qty</value>
+  </data>
+  <data name="Source" xml_space="preserve">
+  <value>Source</value>
+  </data>
+  <data name="Add-On Expense" xml_space="preserve">
+  <value>Add-On Expense</value>
+  </data>
+  <data name="Optional. Accepted formats: JPG, PNG, WEBP. Max size: 5MB" xml_space="preserve">
+  <value>Optional. Accepted formats: JPG, PNG, WEBP. Max size: 5MB</value>
+  </data>
+  <data name="Cancel" xml_space="preserve">
+  <value>Cancel</value>
+  </data>
+  <data name="Payment Date" xml_space="preserve">
+  <value>Payment Date</value>
+  </data>
+  <data name="Amount" xml_space="preserve">
+  <value>Amount</value>
+  </data>
+  <data name="Upload a receipt image to see preview" xml_space="preserve">
+  <value>Upload a receipt image to see preview</value>
+  </data>
+  <data name="Unit Price" xml_space="preserve">
+  <value>Unit Price</value>
+  </data>
+  <data name="Check" xml_space="preserve">
+  <value>Check</value>
+  </data>
+  <data name="Optional notes about this payment..." xml_space="preserve">
+  <value>Optional notes about this payment...</value>
+  </data>
+  <data name="Total Payment Amount" xml_space="preserve">
+  <value>Total Payment Amount</value>
+  </data>
+  <data name="Meals" xml_space="preserve">
+  <value>Meals</value>
+  </data>
+  <data name="Bank Transfer" xml_space="preserve">
+  <value>Bank Transfer</value>
+  </data>
+  <data name="Card" xml_space="preserve">
+  <value>Card</value>
+  </data>
+  <data name="Receipt Image" xml_space="preserve">
+  <value>Receipt Image</value>
+  </data>
+  <data name="Selected Items for Payment" xml_space="preserve">
+  <value>Selected Items for Payment</value>
+  </data>
+  <data name="Payment Notes" xml_space="preserve">
+  <value>Payment Notes</value>
+  </data>
+  <data name="Guest" xml_space="preserve">
+  <value>Guest</value>
+  </data>
+  <data name="Breakfast" xml:space="preserve">
+    <value>Breakfast</value>
+  </data>
+  <data name="Dinner" xml:space="preserve">
+    <value>Dinner</value>
+  </data>
+  <data name="Add-On" xml:space="preserve">
+    <value>Add-On</value>
+  </data>
+  <data name="Restaurant" xml:space="preserve">
+    <value>Restaurant</value>
+  </data>
+
+</root>

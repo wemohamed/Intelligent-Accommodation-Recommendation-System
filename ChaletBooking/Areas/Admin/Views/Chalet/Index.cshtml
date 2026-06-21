@@ -1,0 +1,59 @@
+@model List<Chalet>
+
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = @Localizer["ChaletList"];
+}
+
+<!-- Page Header -->
+<div class="admin-page-header">
+    <div class="admin-page-header-left">
+        <h2 class="admin-page-title">@Localizer["ChaletList"]</h2>
+        <p class="admin-page-subtitle">@Localizer["Manage all chalets and pricing"]</p>
+    </div>
+    <div class="admin-page-header-actions">
+        <a asp-controller="PriceAdjustment" asp-action="Index" class="btn btn-outline-primary d-flex align-items-center gap-2">
+            <i class="bi bi-currency-exchange"></i>
+            @Localizer["Pricing Adjustments"]
+        </a>
+        @if (User.IsInRole(SD.Role_Administrator))
+        {
+            <a asp-controller="Chalet" asp-action="Upsert" class="btn btn-success d-flex align-items-center gap-2">
+                <i class="bi bi-plus-circle"></i>
+                @Localizer["CreateNewChalet"]
+            </a>
+        }
+    </div>
+</div>
+
+<!-- Table Card -->
+<div class="card border-0">
+    <div class="card-header d-flex align-items-center">
+        <h6>
+            <i class="bi bi-house-door me-2" style="color:var(--admin-primary);"></i>
+            @Localizer["Chalet List"]
+        </h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table id="tblData" class="table mb-0 w-100"
+                   data-is-admin="@User.IsInRole(SD.Role_Administrator)">
+                <thead>
+                    <tr>
+                        <th>@Localizer["Name"]</th>
+                        <th>@Localizer["NameInArabic"]</th>
+                        <th>@Localizer["PriceInWeekdays"]</th>
+                        <th>@Localizer["Area"]</th>
+                        <th>@Localizer["Capacity"]</th>
+                        <th></th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/js/Chalet.js"></script>
+}

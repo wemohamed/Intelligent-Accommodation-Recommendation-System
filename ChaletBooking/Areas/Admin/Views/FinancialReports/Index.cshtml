@@ -1,0 +1,428 @@
+﻿@model FinancialReportsVM
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+@using System.Globalization
+
+@{
+    ViewData["Title"] = @Localizer["Financial Reports"];
+    var currentCulture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}
+
+<script>
+    var currentCulture = '@currentCulture';
+</script>
+
+<!-- Page Header -->
+<div class="admin-page-header">
+    <div class="admin-page-header-left">
+        <h2 class="admin-page-title">
+            <i class="bi bi-bar-chart-line me-2" style="color:var(--admin-primary);"></i>
+            @Localizer["Financial Reports Dashboard"]
+        </h2>
+        <p class="admin-page-subtitle">@Localizer["Revenue, expenses, and profit analytics"]</p>
+    </div>
+</div>
+
+<div class="card border-0">
+    <div class="card-body p-4">
+            <!-- Filter Section -->
+            <div class="row g-3 align-items-end mb-4">
+                <div class="col-md-3">
+                    <label for="startDate" class="form-label">@Localizer["From Date"]</label>
+                    <input type="date" id="startDate" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label for="endDate" class="form-label">@Localizer["To Date"]</label>
+                    <input type="date" id="endDate" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label for="filterChalet" class="form-label">@Localizer["Filter by Chalet"]</label>
+                    <select id="filterChalet" class="form-select">
+                        <option value="">@Localizer["All Chalets"]</option>
+                        @foreach (var chalet in Model.ChaletList)
+                        {
+                            <option value="@chalet.Value">@chalet.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="button" id="applyFilters" class="btn btn-primary flex-grow-1">
+                        <i class="bi bi-funnel-fill me-1"></i> @Localizer["Filter"]
+                    </button>
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="bi bi-download me-1"></i> @Localizer["Export"]
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item export-btn" data-format="pdf" href="#">
+                                <i class="bi bi-file-earmark-pdf me-2 text-danger"></i> @Localizer["Export PDF"]
+                            </a></li>
+                            <li><a class="dropdown-item export-btn" data-format="xlsx" href="#">
+                                <i class="bi bi-file-earmark-spreadsheet me-2 text-success"></i> @Localizer["Export Excel"]
+                            </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <hr />
+
+            <!-- Summary Cards -->
+            <div class="row mb-4">
+                <!-- Total Revenue Card -->
+                <div class="col-md-3 mb-3">
+                    <div class="card h-100 shadow-sm" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <div class="card-body text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-uppercase mb-1 opacity-75">@Localizer["Total Revenue"]</h6>
+                                    <h3 class="mb-0 fw-bold" id="totalRevenue">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                    </h3>
+                                    <small class="opacity-75" id="totalBookings">-- @Localizer["Bookings"]</small>
+                                </div>
+                                <div>
+                                    <i class="bi bi-cash-stack fs-1 opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total Expenses Card -->
+                <div class="col-md-3 mb-3">
+                    <div class="card h-100 shadow-sm" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <div class="card-body text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-uppercase mb-1 opacity-75">@Localizer["Total Expenses"]</h6>
+                                    <h3 class="mb-0 fw-bold" id="totalExpenses">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                    </h3>
+                                    <small class="opacity-75" id="totalExpenseItems">-- @Localizer["Items"]</small>
+                                </div>
+                                <div>
+                                    <i class="bi bi-wallet2 fs-1 opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Net Profit Card -->
+                <div class="col-md-3 mb-3">
+                    <div class="card h-100 shadow-sm" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <div class="card-body text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-uppercase mb-1 opacity-75">@Localizer["Net Profit"]</h6>
+                                    <h3 class="mb-0 fw-bold" id="netProfit">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                    </h3>
+                                    <small class="opacity-75" id="profitMargin">--% @Localizer["Margin"]</small>
+                                </div>
+                                <div>
+                                    <i class="bi bi-graph-up-arrow fs-1 opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Average Booking Value Card -->
+                <div class="col-md-3 mb-3">
+                    <div class="card h-100 shadow-sm" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                        <div class="card-body text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-uppercase mb-1 opacity-75">@Localizer["Avg. Booking"]</h6>
+                                    <h3 class="mb-0 fw-bold" id="averageBooking">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                    </h3>
+                                    <small class="opacity-75">@Localizer["Per Booking"]</small>
+                                </div>
+                                <div>
+                                    <i class="bi bi-calculator fs-1 opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Period Display -->
+            <div class="alert alert-info mb-4" id="periodInfo">
+                <i class="bi bi-calendar-range me-2"></i>
+                <strong>@Localizer["Reporting Period"]:</strong>
+                <span id="periodDisplay">--</span>
+            </div>
+
+            <!-- Tabs for Different Views -->
+            <ul class="nav nav-tabs mb-4" id="reportTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button">
+                        <i class="bi bi-grid-3x3-gap me-1"></i>
+                        @Localizer["Overview"]
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="revenue-tab" data-bs-toggle="tab" data-bs-target="#revenue" type="button">
+                        <i class="bi bi-cash-coin me-1"></i>
+                        @Localizer["Revenue Details"]
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="expenses-tab" data-bs-toggle="tab" data-bs-target="#expenses" type="button">
+                        <i class="bi bi-receipt me-1"></i>
+                        @Localizer["Expense Details"]
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="trends-tab" data-bs-toggle="tab" data-bs-target="#trends" type="button">
+                        <i class="bi bi-graph-up me-1"></i>
+                        @Localizer["Trends"]
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Tab Content -->
+            <div class="tab-content" id="reportTabsContent">
+                <!-- Overview Tab -->
+                <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                    <div class="row">
+                        <!-- Revenue by Chalet -->
+                        <div class="col-md-6 mb-4">
+                            <div class="card shadow-sm h-100">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0">
+                                        <i class="bi bi-building me-2"></i>
+                                        @Localizer["Revenue by Chalet"]
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover" id="revenueByChaletTable">
+                                            <thead>
+                                                <tr>
+                                                    <th>@Localizer["Chalet"]</th>
+                                                    <th class="text-end">@Localizer["Revenue"]</th>
+                                                    <th class="text-end">@Localizer["Bookings"]</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="revenueByChaletBody">
+                                                <tr>
+                                                    <td colspan="3" class="text-center text-muted">
+                                                        <i class="fas fa-spinner fa-spin me-2"></i>
+                                                        @Localizer["Loading..."]
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Expenses by Category -->
+                        <div class="col-md-6 mb-4">
+                            <div class="card shadow-sm h-100">
+                                <div class="card-header bg-danger text-white">
+                                    <h5 class="mb-0">
+                                        <i class="bi bi-tags me-2"></i>
+                                        @Localizer["Expenses by Category"]
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover" id="expensesByCategoryTable">
+                                            <thead>
+                                                <tr>
+                                                    <th>@Localizer["Category"]</th>
+                                                    <th class="text-end">@Localizer["Amount"]</th>
+                                                    <th class="text-end">@Localizer["Items"]</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="expensesByCategoryBody">
+                                                <tr>
+                                                    <td colspan="3" class="text-center text-muted">
+                                                        <i class="fas fa-spinner fa-spin me-2"></i>
+                                                        @Localizer["Loading..."]
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Expenses by Chalet -->
+                        <div class="col-md-12 mb-4">
+                            <div class="card shadow-sm">
+                                <div class="card-header bg-warning text-dark">
+                                    <h5 class="mb-0">
+                                        <i class="bi bi-building me-2"></i>
+                                        @Localizer["Expenses by Chalet"]
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="alert alert-info">
+                                        <i class="bi bi-info-circle me-2"></i>
+                                        <strong>@Localizer["General Expenses"]:</strong>
+                                        <span id="generalExpensesAmount">OMR 0.00</span>
+                                        (<span id="generalExpensesItems">0</span> @Localizer["items"])
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="table table-hover" id="expensesByChaletTable">
+                                            <thead>
+                                                <tr>
+                                                    <th>@Localizer["Chalet"]</th>
+                                                    <th class="text-end">@Localizer["Amount"]</th>
+                                                    <th class="text-end">@Localizer["Items"]</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="expensesByChaletBody">
+                                                <tr>
+                                                    <td colspan="3" class="text-center text-muted">
+                                                        <i class="fas fa-spinner fa-spin me-2"></i>
+                                                        @Localizer["Loading..."]
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Revenue Details Tab -->
+                <div class="tab-pane fade" id="revenue" role="tabpanel">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">
+                                <i class="bi bi-journal-check me-2"></i>
+                                @Localizer["Detailed Revenue Breakdown"]
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover" id="revenueDetailsTable">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>@Localizer["ID"]</th>
+                                            <th>@Localizer["Chalet"]</th>
+                                            <th>@Localizer["Guest"]</th>
+                                            <th>@Localizer["Check In"]</th>
+                                            <th>@Localizer["Check Out"]</th>
+                                            <th>@Localizer["Nights"]</th>
+                                            <th class="text-end">@Localizer["Total"]</th>
+                                            <th class="text-end">@Localizer["Deposit"]</th>
+                                            <th class="text-end">@Localizer["Net Revenue"]</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="revenueDetailsBody">
+                                    </tbody>
+                                    <tfoot class="table-secondary fw-bold">
+                                        <tr>
+                                            <td colspan="8" class="text-end">@Localizer["Total Revenue"]:</td>
+                                            <td class="text-end" id="revenueDetailsTotal">OMR 0.00</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Expense Details Tab -->
+                <div class="tab-pane fade" id="expenses" role="tabpanel">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-danger text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-receipt-cutoff me-2"></i>
+                                    @Localizer["Detailed Expense Breakdown"]
+                                </h5>
+                                <div>
+                                    <select id="filterCategory" class="form-select form-select-sm">
+                                        <option value="">@Localizer["All Categories"]</option>
+                                        @foreach (var category in Model.ExpenseCategoryList)
+                                        {
+                                            <option value="@category.Value">@category.Text</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover" id="expenseDetailsTable">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>@Localizer["Date"]</th>
+                                            <th class="text-end">@Localizer["Amount"]</th>
+                                            <th>@Localizer["Category"]</th>
+                                            <th>@Localizer["Chalet"]</th>
+                                            <th>@Localizer["Description"]</th>
+                                            <th>@Localizer["Payment"]</th>
+                                            <th>@Localizer["Added By"]</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="expenseDetailsBody">
+                                    </tbody>
+                                    <tfoot class="table-secondary fw-bold">
+                                        <tr>
+                                            <td class="text-end">@Localizer["Total Expenses"]:</td>
+                                            <td class="text-end" id="expenseDetailsTotal">OMR 0.00</td>
+                                            <td colspan="5"></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trends Tab -->
+                <div class="tab-pane fade" id="trends" role="tabpanel">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">
+                                <i class="bi bi-graph-up-arrow me-2"></i>
+                                @Localizer["6-Month Financial Trends"]
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="trendsChart" height="80"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="~/js/FinancialReports.js"></script>
+    <script>
+        var exportUrls = {
+            pdf: '@Url.Action("ExportPdf", "FinancialReports", new { area = "Admin" })',
+            xlsx: '@Url.Action("ExportExcel", "FinancialReports", new { area = "Admin" })'
+        };
+        document.querySelectorAll('.export-btn').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                var format = this.getAttribute('data-format');
+                var params = new URLSearchParams();
+                var startDate = document.getElementById('startDate').value;
+                var endDate = document.getElementById('endDate').value;
+                var chaletId = document.getElementById('filterChalet').value;
+                if (startDate) params.set('startDate', startDate);
+                if (endDate) params.set('endDate', endDate);
+                if (chaletId) params.set('chaletId', chaletId);
+                window.location.href = exportUrls[format] + '?' + params.toString();
+            });
+        });
+    </script>
+}

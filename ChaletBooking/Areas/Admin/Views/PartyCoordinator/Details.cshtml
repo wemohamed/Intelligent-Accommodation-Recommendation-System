@@ -1,0 +1,66 @@
+﻿@model PartyCoordinator
+
+@using System.Globalization
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = @Localizer["Party Coordinator Details"];
+    var isArabic = CultureInfo.CurrentCulture.TwoLetterISOLanguageName == "ar";
+}
+
+<div class="card shadow border-0 my-4" dir="@((isArabic? "rtl" : "ltr"))">
+    <div class="card-header bg-secondary bg-gradient ml-0 py-3">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="text-white py-2">@Localizer["Party Coordinator Details"]</h2>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-4">
+        <div class="row">
+            <div class="col-12">
+                <p><strong>@Localizer["Name"]:</strong> @Model.Name</p>
+                <p><strong>@Localizer["Name in Arabic"]:</strong> @Model.NameAr</p>
+                <p><strong>@Localizer["Title"]:</strong> @Model.Title</p>
+                <p><strong>@Localizer["Title in Arabic"]:</strong> @Model.TitleAr</p>
+                <p><strong>@Localizer["Phone"]:</strong> @Model.Phone</p>
+                @if (Model.Phone2 != null && Model.Phone2.Any())
+                {
+                    <p><strong>@Localizer["Phone"] 2:</strong> @Model.Phone2</p>
+                }
+                else
+                {
+                    <p><strong>@Localizer["Phone"] 2:</strong> @Localizer["N/A"]</p>
+                }
+                <p><strong>@Localizer["Description"]:</strong> @Model.Description</p>
+                <p><strong>@Localizer["Description in Arabic"]:</strong> @Model.DescriptionAr</p>
+                <p><strong>@Localizer["Services"]:</strong> @String.Join(", ", Model.Services ?? new List<string>())</p>
+                <p><strong>@Localizer["Services in Arabic"]:</strong> @String.Join(", ", Model.ServicesAr ?? new List<string>())</p>
+
+                <div>
+                    <strong>@Localizer["Images"]:</strong>
+                    @if (Model.ImageUrls != null && Model.ImageUrls.Any())
+                    {
+                        <div class="mt-2">
+                            @foreach (var url in Model.ImageUrls)
+                            {
+                                <img src="@url" alt="@Localizer["Coordinator Image"]" style="max-width: 200px; margin-right: 10px;" />
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p>@Localizer["No images available."]</p>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="row pt-2">
+            <div class="col-6 col-md-3">
+                <a asp-action="Upsert" class="btn btn-primary form-control">
+                    <i class="bi bi-pencil-square"></i> @Localizer["Edit"]
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

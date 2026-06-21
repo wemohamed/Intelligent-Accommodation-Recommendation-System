@@ -1,0 +1,100 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+  <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+  <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+  <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+  <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Update Meal Type" xml_space="preserve">
+    <value>تحديث نوع الوجبة</value>
+  </data>
+  <data name="Update" xml_space="preserve">
+    <value>تحديث</value>
+  </data>
+  <data name="Meal Category" xml_space="preserve">
+    <value>فئة الوجبة</value>
+  </data>
+  <data name="Select Category" xml_space="preserve">
+    <value>اختر الفئة</value>
+  </data>
+  <data name="Description in Arabic" xml_space="preserve">
+    <value>الوصف بالعربي</value>
+  </data>
+  <data name="Dinner" xml_space="preserve">
+    <value>عشاء</value>
+  </data>
+  <data name="Cost Per Unit" xml_space="preserve">
+    <value>التكلفة لكل وحدة</value>
+  </data>
+  <data name="Description" xml_space="preserve">
+    <value>الوصف</value>
+  </data>
+  <data name="Chalet" xml_space="preserve">
+    <value>شاليه</value>
+  </data>
+  <data name="Price" xml_space="preserve">
+    <value>السعر</value>
+  </data>
+  <data name="Name in Arabic" xml_space="preserve">
+    <value>الاسم بالعربي</value>
+  </data>
+  <data name="Create" xml_space="preserve">
+    <value>إنشاء</value>
+  </data>
+  <data name="Source" xml_space="preserve">
+    <value>المصدر</value>
+  </data>
+  <data name="Select Source" xml_space="preserve">
+    <value>اختر المصدر</value>
+  </data>
+  <data name="Meal Image" xml_space="preserve">
+    <value>صورة الوجبة</value>
+  </data>
+  <data name="Back to List" xml_space="preserve">
+    <value>العودة للقائمة</value>
+  </data>
+  <data name="Name" xml_space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Meal Type" xml_space="preserve">
+    <value>نوع الوجبة</value>
+  </data>
+  <data name="Dinner Type" xml_space="preserve">
+    <value>نوع العشاء</value>
+  </data>
+  <data name="Cooked" xml_space="preserve">
+    <value>مطهو</value>
+  </data>
+  <data name="Is Active" xml_space="preserve">
+    <value>نشط</value>
+  </data>
+  <data name="Create Meal Type" xml_space="preserve">
+    <value>إنشاء نوع وجبة</value>
+  </data>
+  <data name="Restaurant" xml_space="preserve">
+    <value>مطعم</value>
+  </data>
+  <data name="Select Type" xml_space="preserve">
+    <value>اختر النوع</value>
+  </data>
+  <data name="Breakfast" xml_space="preserve">
+    <value>إفطار</value>
+  </data>
+  <data name="Select Size" xml_space="preserve">
+    <value>اختر الحجم</value>
+  </data>
+  <data name="Serving Size" xml_space="preserve">
+    <value>حجم الوجبة</value>
+  </data>
+  <data name="Uncooked" xml_space="preserve">
+    <value>غير مطهو</value>
+  </data>
+  
+</root>

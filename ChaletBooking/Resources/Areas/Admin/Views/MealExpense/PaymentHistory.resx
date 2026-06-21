@@ -1,0 +1,88 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+  <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+  <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+  <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+  <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Loading..." xml_space="preserve">
+  <value>Loading...</value>
+  </data>
+  <data name="View and search past meal expense payments" xml_space="preserve">
+  <value>View and search past meal expense payments</value>
+  </data>
+  <data name="All Chalets" xml_space="preserve">
+  <value>All Chalets</value>
+  </data>
+  <data name="Start Date" xml_space="preserve">
+  <value>Start Date</value>
+  </data>
+  <data name="Close" xml_space="preserve">
+  <value>Close</value>
+  </data>
+  <data name="Payment Method" xml_space="preserve">
+  <value>Payment Method</value>
+  </data>
+  <data name="Created Date" xml_space="preserve">
+  <value>Created Date</value>
+  </data>
+  <data name="Chalet" xml_space="preserve">
+  <value>Chalet</value>
+  </data>
+  <data name="Receipt" xml_space="preserve">
+  <value>Receipt</value>
+  </data>
+  <data name="No payment history found" xml_space="preserve">
+  <value>No payment history found</value>
+  </data>
+  <data name="Source" xml_space="preserve">
+  <value>Source</value>
+  </data>
+  <data name="Loading payment history..." xml_space="preserve">
+  <value>Loading payment history...</value>
+  </data>
+  <data name="End Date" xml_space="preserve">
+  <value>End Date</value>
+  </data>
+  <data name="Actions" xml_space="preserve">
+  <value>Actions</value>
+  </data>
+  <data name="Payment Date" xml_space="preserve">
+  <value>Payment Date</value>
+  </data>
+  <data name="Try adjusting your filter criteria" xml_space="preserve">
+  <value>Try adjusting your filter criteria</value>
+  </data>
+  <data name="Payment History" xml_space="preserve">
+  <value>Payment History</value>
+  </data>
+  <data name="Back to Tracking" xml_space="preserve">
+  <value>Back to Tracking</value>
+  </data>
+  <data name="Search" xml_space="preserve">
+  <value>Search</value>
+  </data>
+  <data name="Payment Amount" xml_space="preserve">
+  <value>Payment Amount</value>
+  </data>
+  <data name="Meal Payment History" xml_space="preserve">
+  <value>Meal Payment History</value>
+  </data>
+  <data name="Receipt Image" xml_space="preserve">
+  <value>Receipt Image</value>
+  </data>
+  <data name="Payment Details" xml_space="preserve">
+  <value>Payment Details</value>
+  </data>
+  <data name="Added By" xml_space="preserve">
+  <value>Added By</value>
+  </data>
+  
+</root>

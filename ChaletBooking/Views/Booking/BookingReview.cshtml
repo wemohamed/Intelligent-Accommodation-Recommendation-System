@@ -1,0 +1,506 @@
+@model BookingVM
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+@using System.Globalization
+@using System.Collections.Generic
+@using ChaletBooking.Core.Utilities
+@inject ChaletBooking.Web.Services.Interface.ISiteConfigurationService SiteConfigService
+
+@{
+    ViewData["Title"] = Localizer["Review Your Booking"];
+    var isArabic = CultureInfo.CurrentCulture.TwoLetterISOLanguageName == "ar";
+    var htmlDir = isArabic ? "rtl" : "ltr";
+    var htmlLang = CultureInfo.CurrentCulture.Name;
+    var siteConfig = await SiteConfigService.GetConfigurationAsync();
+    var availableMethods = ViewBag.AvailablePaymentMethods as List<PaymentMethod> ?? new List<PaymentMethod> { PaymentMethod.OnlineGateway };
+    var manualInstructions = ViewBag.ManualPaymentInstructions as string;
+    bool singleMethod = availableMethods.Count == 1;
+    var defaultMethod = availableMethods.First();
+}
+
+<div class="review-page-wrapper" dir="@htmlDir" lang="@htmlLang">
+    <div class="container">
+
+        <!-- ── Step Progress ── -->
+        <div class="book-progress mb-4">
+            <div class="book-progress-step is-done">
+                <div class="book-progress-dot"><i class="bi bi-check2"></i></div>
+                <span class="book-progress-label">@Localizer["Book"]</span>
+            </div>
+            <div class="book-progress-step is-active">
+                <div class="book-progress-dot">2</div>
+                <span class="book-progress-label">@Localizer["Review"]</span>
+            </div>
+            <div class="book-progress-step">
+                <div class="book-progress-dot">3</div>
+                <span class="book-progress-label">@Localizer["Confirm"]</span>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="review-card">
+
+                    <!-- ── Card Header ── -->
+                    <div class="review-card-header">
+                        <h2>@Localizer["Review Your Booking"]</h2>
+                        <p>@Localizer["Please verify your details before proceeding to payment"]</p>
+                    </div>
+
+                    <div class="review-card-body">
+
+                        <!-- ── Chalet & Dates ── -->
+                        <div class="review-section">
+                            <div class="review-section-title"><i class="bi bi-house me-1"></i>@Localizer["Chalet & Dates"]</div>
+
+                            <div class="review-info-item mb-3">
+                                <span class="review-info-label">@Localizer["Chalet"]</span>
+                                <span class="review-info-value">
+                                    @if (!string.IsNullOrEmpty(Model.PreselectedChaletName))
+                                    {
+                                        @Model.PreselectedChaletName
+                                    }
+                                    else if (Model.Chalet != null)
+                                    {
+                                        @(isArabic ? Model.Chalet.NameAr : Model.Chalet.Name)
+                                    }
+                                    else
+                                    {
+                                        @Localizer["Not Selected"]
+                                    }
+                                </span>
+                            </div>
+
+                            <div class="review-info-item mb-3">
+                                <span class="review-info-label">@Localizer["Booking Type"]</span>
+                                <span class="review-info-value">
+                                    @if (Model.Booking.BookingMode == BookingMode.EveningSlot)
+                                    {
+                                        <span class="badge bg-primary">@Localizer["Evening Slot"]</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">@Localizer["Full Day"]</span>
+                                    }
+                                </span>
+                            </div>
+
+                            @if (Model.Booking.BookingMode == BookingMode.EveningSlot)
+                            {
+                                <div class="review-date-chips">
+                                    <div class="review-date-chip" style="min-width:200px;">
+                                        <div class="review-date-chip-label">
+                                            <i class="bi bi-moon-fill me-1"></i>@Localizer["Evening Slot"]
+                                        </div>
+                                        <div class="review-date-chip-value">@Model.Booking.CheckInDate.ToString("d MMM yyyy")</div>
+                                        <div class="review-date-chip-day">@Model.Booking.CheckInDate.ToString("dddd")</div>
+                                    </div>
+                                    <div class="review-date-chip" style="min-width:160px;">
+                                        <div class="review-date-chip-label">
+                                            <i class="bi bi-clock me-1"></i>@Localizer["Evening Time:"]
+                                        </div>
+                                        <div class="review-date-chip-value" dir="ltr">
+                                            @Model.Booking.CheckInDate.ToString("hh:mm tt") &ndash; @Model.Booking.CheckOutDate.ToString("hh:mm tt")
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="review-date-chips">
+                                    <div class="review-date-chip">
+                                        <div class="review-date-chip-label">
+                                            <i class="bi bi-box-arrow-in-right me-1"></i>@Localizer["Check-in"]
+                                        </div>
+                                        <div class="review-date-chip-value">@Model.Booking.CheckInDate.ToString("d MMM yyyy")</div>
+                                        <div class="review-date-chip-day">@Model.Booking.CheckInDate.ToString("dddd")</div>
+                                    </div>
+                                    <div class="review-date-chip">
+                                        <div class="review-date-chip-label">
+                                            <i class="bi bi-box-arrow-right me-1"></i>@Localizer["Check-out"]
+                                        </div>
+                                        <div class="review-date-chip-value">@Model.Booking.CheckOutDate.ToString("d MMM yyyy")</div>
+                                        <div class="review-date-chip-day">@Model.Booking.CheckOutDate.ToString("dddd")</div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- ── Guest Information ── -->
+                        <div class="review-section">
+                            <div class="review-section-title"><i class="bi bi-person me-1"></i>@Localizer["Guest Information"]</div>
+                            <div class="review-info-grid">
+                                <div class="review-info-item">
+                                    <span class="review-info-label">@Localizer["Name:"]</span>
+                                    <span class="review-info-value">@Model.Booking.GuestName</span>
+                                </div>
+                                <div class="review-info-item">
+                                    <span class="review-info-label">@Localizer["Phone Number:"]</span>
+                                    <span class="review-info-value" dir="ltr">@Model.Booking.GuestPhone</span>
+                                </div>
+                                <div class="review-info-item">
+                                    <span class="review-info-label">@Localizer["Email:"]</span>
+                                    <span class="review-info-value">
+                                        @if (Model.Booking.GuestEmail != null)
+                                        { @Model.Booking.GuestEmail }
+                                        else
+                                        { <span class="text-muted fst-italic">@Localizer["No Email"]</span> }
+                                    </span>
+                                </div>
+                                <div class="review-info-item">
+                                    <span class="review-info-label">@Localizer["Number of Guests:"]</span>
+                                    <span class="review-info-value">@Model.Booking.NumberOfGuests</span>
+                                </div>
+                                @if (Model.Booking.BankName != null && Model.Booking.BankAccountNumber != null)
+                                {
+                                    <div class="review-info-item">
+                                        <span class="review-info-label">@Localizer["Bank Name"]</span>
+                                        <span class="review-info-value">@Model.Booking.BankName</span>
+                                    </div>
+                                    <div class="review-info-item">
+                                        <span class="review-info-label">@Localizer["Account Number"]</span>
+                                        <span class="review-info-value">@Model.Booking.BankAccountNumber</span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- ── Additional Information ── -->
+                        <div class="review-section">
+                            <div class="review-section-title"><i class="bi bi-card-text me-1"></i>@Localizer["Additional Information"]</div>
+                            <div class="review-info-grid">
+                                <div class="review-info-item">
+                                    <span class="review-info-label">@Localizer["ID Number:"]</span>
+                                    <span class="review-info-value">@Model.Booking.IdNumber</span>
+                                </div>
+                                <div class="review-info-item">
+                                    <span class="review-info-label">@Localizer["ID Image:"]</span>
+                                    <span class="review-info-value">
+                                        @if (Model.Booking.IdImageUrl == null)
+                                        {
+                                            <span class="text-muted fst-italic">@Localizer["Not Uploaded"]</span>
+                                        }
+                                        else
+                                        {
+                                            <img src="@Model.Booking.IdImageUrl" alt="ID Image" class="img-thumbnail" style="max-width:160px;border-radius:8px;margin-top:0.35rem;" />
+                                        }
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ── Meals Summary ── -->
+                        @if (Model.MealSelection != null && Model.MealSelection.UseNewMealSystem && Model.MealSelection.DailySelections.Any())
+                        {
+                            <div class="review-section">
+                                <div class="review-section-title"><i class="bi bi-egg-fried me-1"></i>@Localizer["Meals Summary"]</div>
+                                @foreach (var dailySelection in Model.MealSelection.DailySelections.OrderBy(d => d.Date))
+                                {
+                                    <div class="review-meal-day">
+                                        <div class="review-meal-day-header">
+                                            <i class="bi bi-calendar-day"></i>
+                                            @dailySelection.Date.ToString("d MMM yyyy — dddd")
+                                        </div>
+                                        <div class="review-meal-row">
+                                            <span>@Localizer["Breakfast"]</span>
+                                            @if (dailySelection.SelectedBreakfastId.HasValue)
+                                            {
+                                                var bf = Model.MealSelection.AvailableBreakfasts?.FirstOrDefault(b => b.Id == dailySelection.SelectedBreakfastId.Value);
+                                                @if (bf != null)
+                                                {
+                                                    <span style="color:var(--color-navy);font-weight:600;">
+                                                        @(isArabic ? bf.NameAr : bf.Name)
+                                                        <span style="color:var(--color-brown);font-size:0.76rem;"> (@Localizer["OMR"] @bf.Price.ToString("F2", CultureInfo.InvariantCulture))</span>
+                                                    </span>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted fst-italic">@Localizer["Not selected"]</span>
+                                            }
+                                        </div>
+                                        <div class="review-meal-row">
+                                            <span>@Localizer["Dinner"]</span>
+                                            @if (dailySelection.SelectedDinnerId.HasValue)
+                                            {
+                                                var dn = Model.MealSelection.AvailableDinners?.FirstOrDefault(d => d.Id == dailySelection.SelectedDinnerId.Value);
+                                                @if (dn != null)
+                                                {
+                                                    <span style="color:var(--color-navy);font-weight:600;">
+                                                        @(isArabic ? dn.NameAr : dn.Name)
+                                                        <span style="color:var(--color-brown);font-size:0.76rem;"> (@Localizer["OMR"] @dn.Price.ToString("F2", CultureInfo.InvariantCulture))</span>
+                                                    </span>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted fst-italic">@Localizer["Not selected"]</span>
+                                            }
+                                        </div>
+                                        @if (dailySelection.SelectedAddOns != null && dailySelection.SelectedAddOns.Any(a => a.Quantity > 0))
+                                        {
+                                            @foreach (var addOn in dailySelection.SelectedAddOns.Where(a => a.Quantity > 0))
+                                            {
+                                                <div class="review-meal-row">
+                                                    <span class="text-muted">+ @(isArabic ? addOn.NameAr : addOn.Name) &times;@addOn.Quantity</span>
+                                                    <span style="color:var(--color-brown);font-size:0.76rem;">@Localizer["OMR"] @((addOn.Price * addOn.Quantity).ToString("F2", CultureInfo.InvariantCulture))</span>
+                                                </div>
+                                            }
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else if (Model.MealSelection == null || !Model.MealSelection.UseNewMealSystem)
+                        {
+                            <!-- Legacy: show empty meals section placeholder -->
+                        }
+
+                        <!-- ── Price Summary ── -->
+                        <div class="review-section">
+                            <div class="review-section-title"><i class="bi bi-receipt me-1"></i>@Localizer["Price Summary"]</div>
+
+                            @if (!string.IsNullOrEmpty(Model.CouponCode) && Model.AppliedCoupon != null)
+                            {
+                                <input type="hidden" id="appliedCouponCode" value="@Model.CouponCode" />
+                                <div class="review-coupon-badge">
+                                    <i class="bi bi-tag-fill"></i>
+                                    @if (Model.AppliedCoupon.Type == CouponType.Percentage)
+                                    {
+                                        <text>@Model.CouponCode &mdash; @Model.AppliedCoupon.Value% @Localizer["discount applied"]</text>
+                                    }
+                                    else
+                                    {
+                                        <text>@Model.CouponCode &mdash; @Localizer["OMR"] @Model.AppliedCoupon.Value.ToString("F2") @Localizer["discount applied"]</text>
+                                    }
+                                </div>
+                            }
+
+                            <div class="review-price-breakdown">
+                                <div class="review-price-line">
+                                    <span class="review-price-line-label">@Localizer["Chalet Price:"]</span>
+                                    <span class="review-price-line-value">@Model.Booking.ChaletBasePrice.ToString("F3", CultureInfo.InvariantCulture) <span class="review-price-line-currency">@Localizer["OMR"]</span></span>
+                                </div>
+                                @if (Model.Booking.MealsTotal > 0)
+                                {
+                                    <div class="review-price-line">
+                                        <span class="review-price-line-label">@Localizer["Meals Total:"]</span>
+                                        <span class="review-price-line-value">@Model.Booking.MealsTotal.ToString("F3", CultureInfo.InvariantCulture) <span class="review-price-line-currency">@Localizer["OMR"]</span></span>
+                                    </div>
+                                }
+                                @if (Model.Booking.CouponDiscount > 0)
+                                {
+                                    <div class="review-price-line review-price-line-discount">
+                                        <span class="review-price-line-label"><i class="bi bi-tag me-1"></i>@Localizer["Discount:"]</span>
+                                        <span class="review-price-line-value">&minus;@Model.Booking.CouponDiscount.ToString("F3", CultureInfo.InvariantCulture) <span class="review-price-line-currency">@Localizer["OMR"]</span></span>
+                                    </div>
+                                }
+                                @if (Model.Booking.SecurityDepositAmount > 0)
+                                {
+                                    <div class="review-price-line">
+                                        <span class="review-price-line-label">@Localizer["Security Deposit (Refundable):"]</span>
+                                        <span class="review-price-line-value">@Model.Booking.SecurityDepositAmount.ToString("F3", CultureInfo.InvariantCulture) <span class="review-price-line-currency">@Localizer["OMR"]</span></span>
+                                    </div>
+                                }
+                                <div class="review-price-line review-price-line-total">
+                                    <span class="review-price-line-label">@Localizer["Total Price"]</span>
+                                    <span class="review-price-line-value">
+                                        <span class="review-price-block-amount">@Model.Booking.TotalPrice.ToString("F3", CultureInfo.InvariantCulture)</span>
+                                        <span class="review-price-block-currency">@Localizer["OMR"]</span>
+                                    </span>
+                                </div>
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(siteConfig.PaymentLogosImageUrl))
+                            {
+                                <div class="mt-3">
+                                    <img src="@siteConfig.PaymentLogosImageUrl" alt="Payment Methods" style="height:50px;width:auto;max-width:100%;display:block;" />
+                                </div>
+                            }
+                        </div>
+
+                    </div><!-- /.review-card-body -->
+
+                    <!-- ── Payment Method Selection ── -->
+                    @if (!singleMethod)
+                    {
+                        <div class="review-payment-methods mb-3">
+                            <p class="review-payment-methods-label">@Localizer["Select Payment Method"]</p>
+                            <div class="payment-method-cards">
+                                @foreach (var method in availableMethods)
+                                {
+                                    string methodId = method.ToString();
+                                    string icon = method switch {
+                                        PaymentMethod.CashOnArrival  => "bi-cash-stack",
+                                        PaymentMethod.ManualTransfer => "bi-bank",
+                                        _                            => "bi-shield-lock-fill"
+                                    };
+                                    string label = method switch {
+                                        PaymentMethod.CashOnArrival  => Localizer["Cash on Arrival"].Value,
+                                        PaymentMethod.ManualTransfer => Localizer["Manual Transfer"].Value,
+                                        _                            => Localizer["Online Payment"].Value
+                                    };
+                                    string desc = method switch {
+                                        PaymentMethod.CashOnArrival  => Localizer["Pay when you arrive at the chalet"].Value,
+                                        PaymentMethod.ManualTransfer => Localizer["Bank or wallet transfer — upload your receipt"].Value,
+                                        _                            => Localizer["Pay securely online with card"].Value
+                                    };
+                                    <div class="payment-method-card-select" data-method="@methodId" onclick="selectPaymentMethod(this)">
+                                        <div class="payment-method-card-select-icon">
+                                            <i class="bi @icon"></i>
+                                        </div>
+                                        <div class="payment-method-card-select-body">
+                                            <div class="payment-method-card-select-title">@label</div>
+                                            <div class="payment-method-card-select-desc">@desc</div>
+                                        </div>
+                                        <div class="payment-method-card-select-check">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            @if (availableMethods.Contains(PaymentMethod.ManualTransfer) && !string.IsNullOrEmpty(manualInstructions))
+                            {
+                                <div id="manualInstructionsPreview" class="review-manual-preview d-none">
+                                    <div class="review-manual-preview-title">
+                                        <i class="bi bi-info-circle me-1"></i> @Localizer["Payment Instructions Preview"]
+                                    </div>
+                                    <div class="review-manual-preview-body">@Html.Raw(manualInstructions)</div>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    @* ── Initial Payment Amount Choice ── *@
+                    @if ((bool)(ViewBag.IsInitialPaymentEnabled ?? false))
+                    {
+                        decimal initialAmt    = (decimal)(ViewBag.InitialPaymentAmount ?? 0m);
+                        decimal remainingAmt  = (decimal)(ViewBag.RemainingOnArrival   ?? 0m);
+                        <div id="paymentAmountChoice" class="review-payment-methods mb-3" style="display:none;">
+                            <p class="review-payment-methods-label">@Localizer["Choose Payment Amount"]</p>
+                            <div class="payment-method-cards">
+                                <div class="payment-method-card-select selected" data-partial="false" onclick="selectPaymentAmount(this)">
+                                    <div class="payment-method-card-select-icon"><i class="bi bi-wallet2"></i></div>
+                                    <div class="payment-method-card-select-body">
+                                        <div class="payment-method-card-select-title">@Localizer["Pay Full Amount"]</div>
+                                        <div class="payment-method-card-select-desc">@Model.Booking.TotalPrice.ToString("F3", CultureInfo.InvariantCulture) @Localizer["OMR"]</div>
+                                    </div>
+                                    <div class="payment-method-card-select-check"><i class="bi bi-check-circle-fill"></i></div>
+                                </div>
+                                <div class="payment-method-card-select" data-partial="true" onclick="selectPaymentAmount(this)">
+                                    <div class="payment-method-card-select-icon"><i class="bi bi-cash-coin"></i></div>
+                                    <div class="payment-method-card-select-body">
+                                        <div class="payment-method-card-select-title">@Localizer["Pay Initial Amount"]</div>
+                                        <div class="payment-method-card-select-desc">@initialAmt.ToString("F3", CultureInfo.InvariantCulture) @Localizer["OMR"]</div>
+                                        <div class="payment-method-card-select-desc" style="font-size:0.8rem;opacity:0.8;">@Localizer["Remaining"] @remainingAmt.ToString("F3", CultureInfo.InvariantCulture) @Localizer["OMR"] @Localizer["on arrival"]</div>
+                                    </div>
+                                    <div class="payment-method-card-select-check"><i class="bi bi-check-circle-fill"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- ── Footer Actions ── -->
+                    <div class="review-footer">
+                        <a asp-area="" asp-controller="Booking" asp-action="CreateBooking"
+                           asp-route-bookingId="@Model.Booking.Id"
+                           class="btn-book-secondary flex-shrink-0">
+                            <i class="bi bi-arrow-@(isArabic ? "right" : "left")"></i>
+                            @Localizer["Edit Booking"]
+                        </a>
+
+                        <form asp-area="" asp-controller="Booking" asp-action="ProcessPayment" method="post"
+                              onsubmit="return handlePaymentSubmit(this)" class="flex-grow-1">
+                            <input type="hidden" name="id" value="@Model.Booking.Id" />
+                            <input type="hidden" name="token" value="@Model.Booking.ReviewToken" />
+                            <input type="hidden" name="payInitialOnly" id="hiddenPayInitialOnly" value="false" />
+                            <input type="hidden" name="paymentMethod" id="hiddenPaymentMethod"
+                                   value="@defaultMethod.ToString()" />
+                            @Html.AntiForgeryToken()
+                            <button id="payBtn" type="submit"
+                                    class="btn-lux-filled d-flex align-items-center justify-content-center gap-2 w-100"
+                                    @(!singleMethod ? "disabled" : "")>
+                                <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true" id="spinner"></span>
+                                <span id="payBtnText">
+                                    <i class="bi bi-@(defaultMethod == PaymentMethod.CashOnArrival ? "check-circle" : defaultMethod == PaymentMethod.ManualTransfer ? "bank" : "credit-card") me-1" id="payBtnIcon"></i>
+                                    <span id="payBtnLabel">@(defaultMethod switch {
+                                        PaymentMethod.CashOnArrival  => Localizer["Confirm Booking"].Value,
+                                        PaymentMethod.ManualTransfer => Localizer["View Payment Instructions"].Value,
+                                        _                            => Localizer["Continue to Payment"].Value
+                                    })</span>
+                                </span>
+                            </button>
+                        </form>
+                    </div>
+
+                </div><!-- /.review-card -->
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("_BookingRecovery")
+
+<style>
+    [dir="rtl"] { font-size: 18px; line-height: 1.8; }
+    [dir="rtl"] h1 { font-size: 2.5rem; line-height: 1.4; }
+</style>
+
+@section Scripts {
+    <script>
+        const btnLabels = {
+            'OnlineGateway':  { label: @Json.Serialize(Localizer["Continue to Payment"].Value), icon: 'credit-card' },
+            'CashOnArrival':  { label: @Json.Serialize(Localizer["Confirm Booking"].Value),       icon: 'check-circle' },
+            'ManualTransfer': { label: @Json.Serialize(Localizer["View Payment Instructions"].Value), icon: 'bank' }
+        };
+
+        function selectPaymentMethod(card) {
+            document.querySelectorAll('.payment-method-card-select[data-method]').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            const method = card.dataset.method;
+            document.getElementById('hiddenPaymentMethod').value = method;
+
+            const lbl = btnLabels[method] || btnLabels['OnlineGateway'];
+            document.getElementById('payBtnLabel').textContent = lbl.label;
+            document.getElementById('payBtnIcon').className = `bi bi-${lbl.icon} me-1`;
+            document.getElementById('payBtn').disabled = false;
+
+            // Show/hide manual instructions preview
+            const preview = document.getElementById('manualInstructionsPreview');
+            if (preview) preview.classList.toggle('d-none', method !== 'ManualTransfer');
+
+            // Show/hide partial payment amount choice (only for Online and Manual Transfer)
+            const amountChoice = document.getElementById('paymentAmountChoice');
+            if (amountChoice) {
+                const showChoice = (method === 'OnlineGateway' || method === 'ManualTransfer');
+                amountChoice.style.display = showChoice ? '' : 'none';
+                if (!showChoice) {
+                    // Reset to full payment when Cash on Arrival is selected
+                    const fullCard = amountChoice.querySelector('[data-partial="false"]');
+                    if (fullCard) selectPaymentAmount(fullCard);
+                }
+            }
+        }
+
+        function selectPaymentAmount(card) {
+            document.querySelectorAll('.payment-method-card-select[data-partial]').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            const hiddenField = document.getElementById('hiddenPayInitialOnly');
+            if (hiddenField) hiddenField.value = card.dataset.partial;
+        }
+
+        function handlePaymentSubmit(form) {
+            const method = document.getElementById('hiddenPaymentMethod')?.value;
+            if (!method) {
+                alert(@Json.Serialize(Localizer["Please select a payment method."].Value));
+                return false;
+            }
+            const button = form.querySelector("#payBtn");
+            const spinner = form.querySelector("#spinner");
+            button.disabled = true;
+            spinner.classList.remove("d-none");
+            document.getElementById('payBtnLabel').textContent = @Json.Serialize(Localizer["Please wait..."].Value);
+            return true;
+        }
+    </script>
+}

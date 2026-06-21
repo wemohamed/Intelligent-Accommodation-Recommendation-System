@@ -1,0 +1,53 @@
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = Localizer["Guest Reviews"].Value;
+}
+
+<!-- Page Header -->
+<div class="admin-page-header">
+    <div class="admin-page-header-left">
+        <h2 class="admin-page-title">@Localizer["Guest Reviews"]</h2>
+        <p class="admin-page-subtitle">@Localizer["Moderate and manage guest reviews for all chalets"]</p>
+    </div>
+    <div class="admin-page-header-actions d-flex gap-2 align-items-center flex-wrap">
+        <select id="filterStatus" class="form-select form-select-sm" style="width:auto;">
+            <option value="">@Localizer["All Statuses"]</option>
+            <option value="Pending">@Localizer["Pending"]</option>
+            <option value="Approved">@Localizer["Approved"]</option>
+            <option value="Rejected">@Localizer["Rejected"]</option>
+        </select>
+    </div>
+</div>
+
+<!-- Reviews Table -->
+<div class="card border-0">
+    <div class="card-header d-flex align-items-center">
+        <h6>
+            <i class="bi bi-star me-2" style="color:var(--admin-primary);"></i>
+            @Localizer["All Reviews"]
+        </h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table id="tblData" class="table mb-0 w-100">
+                <thead>
+                    <tr>
+                        <th>@Localizer["Chalet"]</th>
+                        <th>@Localizer["Guest"]</th>
+                        <th>@Localizer["Rating"]</th>
+                        <th>@Localizer["Review"]</th>
+                        <th>@Localizer["Sentiment"]</th>
+                        <th>@Localizer["Status"]</th>
+                        <th>@Localizer["Date"]</th>
+                        <th></th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/js/Review.js"></script>
+}

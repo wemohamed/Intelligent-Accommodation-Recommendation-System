@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd \"D:\\\\projects\\\\ChaletsBooking\" && dotnet ef database update --project ChaletBooking.Infrastructure --startup-project ChaletBooking)",
+      "Bash(find:*)",
+      "Bash(grep -E \"\\\\.\\(cs|cshtml\\)$\")",
+      "Bash(xargs grep:*)",
+      "Bash(grep -rn \"Phone\" \"d:\\\\projects\\\\ChaletsBooking\\\\ChaletBooking\\\\Areas\\\\Admin\\\\Views\"\" --include=\"*.cshtml \")"
+    ]
+  }
+}

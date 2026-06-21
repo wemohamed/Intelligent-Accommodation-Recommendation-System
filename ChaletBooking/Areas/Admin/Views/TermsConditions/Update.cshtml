@@ -1,0 +1,103 @@
+@model TermsConditions
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+@{
+    ViewData["Title"] = Localizer["Update Terms & Privacy"];
+}
+
+<!-- Page Header -->
+<div class="admin-page-header">
+    <div class="admin-page-header-left">
+        <h2 class="admin-page-title">@Localizer["Update Legal Documents"]</h2>
+        <p class="admin-page-subtitle">@Localizer["Update Terms & Conditions and Privacy Policy content"]</p>
+    </div>
+</div>
+
+<div class="card border-0">
+    <div class="card-header d-flex align-items-center">
+        <h6>
+            <i class="bi bi-pencil-square me-2" style="color:var(--admin-primary);"></i>
+            @Localizer["Edit Documents"]
+        </h6>
+    </div>
+    <div class="card-body p-4">
+        <form method="post">
+            <input hidden asp-for="Id" />
+            
+            <div class="row g-4">
+                <!-- Terms & Conditions -->
+                <div class="col-12">
+                    <h5 class="mb-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-file-earmark-text text-primary"></i>
+                        @Localizer["Terms & Conditions"]
+                    </h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Content" class="form-label">@Localizer["English Version"]</label>
+                            <textarea asp-for="Content" class="form-control"></textarea>
+                            <span asp-validation-for="Content" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ContentAr" class="form-label">@Localizer["Arabic Version"]</label>
+                            <textarea asp-for="ContentAr" class="form-control"></textarea>
+                            <span asp-validation-for="ContentAr" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 my-4">
+                    <hr class="text-muted opacity-25" />
+                </div>
+
+                <!-- Privacy Policy -->
+                <div class="col-12">
+                    <h5 class="mb-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-shield-check text-primary"></i>
+                        @Localizer["Privacy Policy"]
+                    </h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Privacy" class="form-label">@Localizer["English Version"]</label>
+                            <textarea asp-for="Privacy" class="form-control"></textarea>
+                            <span asp-validation-for="Privacy" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PrivacyAr" class="form-label">@Localizer["Arabic Version"]</label>
+                            <textarea asp-for="PrivacyAr" class="form-control"></textarea>
+                            <span asp-validation-for="PrivacyAr" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 mt-5">
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-primary px-5 py-2">
+                            <i class="bi bi-check-circle me-1"></i> @Localizer["Update Documents"]
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary px-4 py-2">
+                            <i class="bi bi-x-circle me-1"></i> @Localizer["Cancel"]
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
+    <script>
+        tinymce.init({
+            selector: 'textarea',
+            height: 400,
+            plugins: [
+                'anchor', 'autolink', 'charmap', 'codesample', 'link', 'lists', 'searchreplace', 'table', 'visualblocks', 'wordcount',
+            ],
+            toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | align lineheight | numlist bullist indent outdent | removeformat',
+            content_style: 'body { font-family:Inter,sans-serif; font-size:14px }',
+            skin: 'oxide',
+            promotion: false,
+            branding: false
+        });
+    </script>
+    <partial name="_ValidationScriptsPartial" />
+}

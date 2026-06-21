@@ -1,0 +1,666 @@
+@model ChaletBooking.Core.Entities.SiteConfiguration
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = @Localizer["Site Configuration"];
+}
+
+<style>
+    .sc-accordion .accordion-button {
+        font-weight: 600;
+        font-size: 0.95rem;
+        background: #f8fafc;
+        color: #1e293b;
+    }
+    .sc-accordion .accordion-button:not(.collapsed) {
+        background: #f0f4ff;
+        color: var(--admin-primary);
+        box-shadow: none;
+    }
+    .sc-accordion .accordion-button::after {
+        filter: none;
+    }
+    .sc-accordion .accordion-button:not(.collapsed)::after {
+        filter: invert(34%) sepia(70%) saturate(700%) hue-rotate(210deg);
+    }
+    .sc-accordion .accordion-item {
+        border: 1px solid #e2e8f0;
+        border-radius: 10px !important;
+        overflow: hidden;
+        margin-bottom: 0.75rem;
+    }
+    .sc-accordion .accordion-body {
+        padding: 1.5rem;
+        background: #fff;
+    }
+    .sc-section-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+        background: var(--admin-primary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 0.85rem;
+        margin-inline-end: 0.75rem;
+        flex-shrink: 0;
+    }
+    .sc-section-subtitle {
+        font-size: 0.78rem;
+        font-weight: 400;
+        color: #94a3b8;
+        margin-inline-start: 0.5rem;
+    }
+    .sc-section-subtitle::before {
+        content: '·';
+        margin-inline-end: 0.5rem;
+        color: #cbd5e1;
+    }
+</style>
+
+<div class="card shadow border-0 my-4">
+    <div class="card-header bg-secondary bg-gradient ml-0 py-3">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="text-white py-2">@Localizer["Site Configuration"]</h2>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-4">
+
+<form method="post" enctype="multipart/form-data">
+    <input asp-for="Id" type="hidden" />
+    <input asp-for="LogoUrl" type="hidden" />
+    <input asp-for="IconUrl" type="hidden" />
+    <input asp-for="HeroVideoUrl" type="hidden" />
+    <input asp-for="HeroFallbackImageUrl" type="hidden" />
+    <input asp-for="AboutImageUrl1" type="hidden" />
+    <input asp-for="AboutImageUrl2" type="hidden" />
+    <input asp-for="AboutImageUrl3" type="hidden" />
+    <input asp-for="PaymentLogosImageUrl" type="hidden" />
+
+    <div asp-validation-summary="All" class="mb-3"></div>
+
+    <div class="accordion sc-accordion" id="siteConfigAccordion">
+
+        @* ── 1. General Settings ────────────────────────────────  *@
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="headGeneral">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#colGeneral" aria-expanded="true" aria-controls="colGeneral">
+                    <span class="sc-section-icon"><i class="bi bi-gear-fill"></i></span>
+                    @Localizer["General Settings"]
+                    <span class="sc-section-subtitle">@Localizer["Site name, logo, favicon, brand colors"]</span>
+                </button>
+            </h2>
+            <div id="colGeneral" class="accordion-collapse collapse show" aria-labelledby="headGeneral">
+                <div class="accordion-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="SiteName" class="form-label ms-2">@Localizer["Site Name"]</label>
+                                <input asp-for="SiteName" class="form-control" />
+                                <span asp-validation-for="SiteName" class="text-danger"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="SiteNameAr" class="form-label ms-2">@Localizer["Site Name (Arabic)"]</label>
+                                <input asp-for="SiteNameAr" class="form-control" dir="rtl" />
+                                <span asp-validation-for="SiteNameAr" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label ms-2">@Localizer["Logo"]</label>
+                                <input type="file" name="logoFile" class="form-control" accept="image/*" />
+                                @if (!string.IsNullOrEmpty(Model.LogoUrl))
+                                {
+                                    <img src="@Model.LogoUrl" width="100" class="mt-2 border rounded" />
+                                }
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label ms-2">@Localizer["Favicon / Icon"]</label>
+                                <input type="file" name="iconFile" class="form-control" accept="image/*" />
+                                @if (!string.IsNullOrEmpty(Model.IconUrl))
+                                {
+                                    <img src="@Model.IconUrl" width="32" class="mt-2 border rounded" />
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <hr class="my-3" />
+                    <h6 class="text-muted mb-1">@Localizer["Theme Colors"]</h6>
+                    <small class="text-muted d-block mb-3">@Localizer["Primary: structural backgrounds (navbar, footer). Accent: text & headings on white. Secondary: buttons & icons."]</small>
+                    <div class="row">
+                        <div class="col-4 col-md-2 mb-3">
+                            <label asp-for="PrimaryColor" class="form-label ms-2">@Localizer["Primary Color"]</label>
+                            <input asp-for="PrimaryColor" type="color" class="form-control form-control-color w-100" />
+                        </div>
+                        <div class="col-4 col-md-2 mb-3">
+                            <label asp-for="AccentColor" class="form-label ms-2">@Localizer["Accent Color"]</label>
+                            <input asp-for="AccentColor" type="color" class="form-control form-control-color w-100" />
+                        </div>
+                        <div class="col-4 col-md-2 mb-3">
+                            <label asp-for="SecondaryColor" class="form-label ms-2">@Localizer["Secondary Color"]</label>
+                            <input asp-for="SecondaryColor" type="color" class="form-control form-control-color w-100" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* ── 2. Hero & Homepage Media ───────────────────────────  *@
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="headHero">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#colHero" aria-expanded="false" aria-controls="colHero">
+                    <span class="sc-section-icon"><i class="bi bi-image-fill"></i></span>
+                    @Localizer["Hero & Homepage Media"]
+                    <span class="sc-section-subtitle">@Localizer["Hero text, video, fallback image, about carousel"]</span>
+                </button>
+            </h2>
+            <div id="colHero" class="accordion-collapse collapse" aria-labelledby="headHero">
+                <div class="accordion-body">
+                    <h6 class="text-muted mb-3">@Localizer["Hero Section"]</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="HeroTitle" class="form-label ms-2">@Localizer["Hero Title"]</label>
+                                <input asp-for="HeroTitle" class="form-control" />
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="HeroTitleAr" class="form-label ms-2">@Localizer["Hero Title (Arabic)"]</label>
+                                <input asp-for="HeroTitleAr" class="form-control" dir="rtl" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="HeroDescription" class="form-label ms-2">@Localizer["Hero Description"]</label>
+                                <textarea asp-for="HeroDescription" class="form-control" rows="3"></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="HeroDescriptionAr" class="form-label ms-2">@Localizer["Hero Description (Arabic)"]</label>
+                                <textarea asp-for="HeroDescriptionAr" class="form-control" rows="3" dir="rtl"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <hr class="my-3" />
+                    <h6 class="text-muted mb-3">@Localizer["Hero Section Media"]</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label ms-2">@Localizer["Hero Fallback Image"]</label>
+                                <input type="file" name="heroFallbackImageFile" class="form-control" accept="image/*" />
+                                @if (!string.IsNullOrEmpty(Model.HeroFallbackImageUrl))
+                                {
+                                    <img src="@Model.HeroFallbackImageUrl" width="100" class="mt-2 border rounded" />
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <hr class="my-3" />
+                    <h6 class="text-muted mb-3">@Localizer["About Section Carousel Images"]</h6>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label ms-2">@Localizer["Image 1"]</label>
+                                <input type="file" name="aboutImage1File" class="form-control" accept="image/*" />
+                                @if (!string.IsNullOrEmpty(Model.AboutImageUrl1))
+                                {
+                                    <img src="@Model.AboutImageUrl1" width="100" class="mt-2 border rounded" />
+                                }
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label ms-2">@Localizer["Image 2"]</label>
+                                <input type="file" name="aboutImage2File" class="form-control" accept="image/*" />
+                                @if (!string.IsNullOrEmpty(Model.AboutImageUrl2))
+                                {
+                                    <img src="@Model.AboutImageUrl2" width="100" class="mt-2 border rounded" />
+                                }
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label ms-2">@Localizer["Image 3"]</label>
+                                <input type="file" name="aboutImage3File" class="form-control" accept="image/*" />
+                                @if (!string.IsNullOrEmpty(Model.AboutImageUrl3))
+                                {
+                                    <img src="@Model.AboutImageUrl3" width="100" class="mt-2 border rounded" />
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* ── 3. Contact & Location ─────────────────────────────  *@
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="headContact">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#colContact" aria-expanded="false" aria-controls="colContact">
+                    <span class="sc-section-icon"><i class="bi bi-telephone-fill"></i></span>
+                    @Localizer["Contact & Location"]
+                    <span class="sc-section-subtitle">@Localizer["Phone numbers, address, Google Maps, footer"]</span>
+                </button>
+            </h2>
+            <div id="colContact" class="accordion-collapse collapse" aria-labelledby="headContact">
+                <div class="accordion-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-3">@Localizer["Contact Information"]</h6>
+                            <div class="mb-3">
+                                <label asp-for="ContactEmail" class="form-label ms-2">@Localizer["Contact Email"]</label>
+                                <input asp-for="ContactEmail" class="form-control" />
+                                <span asp-validation-for="ContactEmail" class="text-danger"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="ContactPhone" class="form-label ms-2">@Localizer["Contact Phone"]</label>
+                                <input asp-for="ContactPhone" class="form-control" />
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="WhatsAppNumber" class="form-label ms-2">@Localizer["WhatsApp Number"]</label>
+                                <input asp-for="WhatsAppNumber" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-3">@Localizer["Location & Maps"]</h6>
+                            <div class="mb-3">
+                                <label asp-for="LocationName" class="form-label ms-2">@Localizer["Location Name"]</label>
+                                <input asp-for="LocationName" class="form-control" placeholder="e.g. Barka, Oman" />
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="LocationNameAr" class="form-label ms-2">@Localizer["Location Name (Arabic)"]</label>
+                                <input asp-for="LocationNameAr" class="form-control" dir="rtl" placeholder="مثال: بركاء، عمان" />
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="GoogleMapsUrl" class="form-label ms-2">@Localizer["Google Maps URL"]</label>
+                                <input asp-for="GoogleMapsUrl" class="form-control" placeholder="https://maps.app.goo.gl/..." />
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="GoogleMapsEmbedUrl" class="form-label ms-2">@Localizer["Google Maps Embed URL"]</label>
+                                <input asp-for="GoogleMapsEmbedUrl" class="form-control" placeholder="https://www.google.com/maps/embed?pb=..." />
+                                <small class="text-muted">@Localizer["Paste the iframe src URL from Google Maps embed code"]</small>
+                            </div>
+                            <hr class="my-3" />
+                            <h6 class="text-muted mb-3">@Localizer["Footer"]</h6>
+                            <div class="mb-3">
+                                <label asp-for="FooterDescription" class="form-label ms-2">@Localizer["Footer Description"]</label>
+                                <textarea asp-for="FooterDescription" class="form-control" rows="2"></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="FooterDescriptionAr" class="form-label ms-2">@Localizer["Footer Description (Arabic)"]</label>
+                                <textarea asp-for="FooterDescriptionAr" class="form-control" rows="2" dir="rtl"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* ── 4. Integrations & APIs ────────────────────────────  *@
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="headIntegrations">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#colIntegrations" aria-expanded="false" aria-controls="colIntegrations">
+                    <span class="sc-section-icon"><i class="bi bi-plug-fill"></i></span>
+                    @Localizer["Integrations & APIs"]
+                    <span class="sc-section-subtitle">@Localizer["WhatsApp API, Formspree, social links, SEO"]</span>
+                </button>
+            </h2>
+            <div id="colIntegrations" class="accordion-collapse collapse" aria-labelledby="headIntegrations">
+                <div class="accordion-body">
+                    <h6 class="text-muted mb-3">@Localizer["WhatsApp Message Config"]</h6>
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label asp-for="WhatsAppProxyUrl" class="form-label ms-2">@Localizer["WhatsApp Proxy URL"]</label>
+                            <input asp-for="WhatsAppProxyUrl" class="form-control" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="WhatsAppDeviceId" class="form-label ms-2">@Localizer["WhatsApp Device ID"]</label>
+                            <input asp-for="WhatsAppDeviceId" class="form-control" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="WhatsAppDeviceToken" class="form-label ms-2">@Localizer["WhatsApp Device Token"]</label>
+                            <input asp-for="WhatsAppDeviceToken" class="form-control" />
+                        </div>
+                    </div>
+                    <hr class="my-3" />
+                    <h6 class="text-muted mb-3">@Localizer["Other Integrations"]</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="FormspreeEndpoint" class="form-label ms-2">@Localizer["Formspree Endpoint"]</label>
+                            <input asp-for="FormspreeEndpoint" class="form-control" placeholder="https://formspree.io/f/..." />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="GoogleSiteVerification" class="form-label ms-2">@Localizer["Google Site Verification"]</label>
+                            <input asp-for="GoogleSiteVerification" class="form-control" placeholder="Verification meta tag content" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* ── 5. Operational Settings ───────────────────────────  *@
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="headOperational">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#colOperational" aria-expanded="false" aria-controls="colOperational">
+                    <span class="sc-section-icon"><i class="bi bi-sliders"></i></span>
+                    @Localizer["Operational Settings"]
+                    <span class="sc-section-subtitle">@Localizer["WiFi, late checkout, payment logos"]</span>
+                </button>
+            </h2>
+            <div id="colOperational" class="accordion-collapse collapse" aria-labelledby="headOperational">
+                <div class="accordion-body">
+                    <h6 class="text-muted mb-3">@Localizer["Misc Branding & Integrations"]</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label ms-2">@Localizer["Payment Logos Image"]</label>
+                            <input type="file" name="paymentLogosImageFile" class="form-control" accept="image/*" />
+                            @if (!string.IsNullOrEmpty(Model.PaymentLogosImageUrl))
+                            {
+                                <img src="@Model.PaymentLogosImageUrl" height="50" class="mt-2 border rounded" />
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* ── 6. Feature Toggles ────────────────────────────────  *@
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="headFeatures">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#colFeatures" aria-expanded="false" aria-controls="colFeatures">
+                    <span class="sc-section-icon"><i class="bi bi-toggles"></i></span>
+                    @Localizer["Feature Toggles"]
+                    <span class="sc-section-subtitle">@Localizer["Enable or disable system features"]</span>
+                </button>
+            </h2>
+            <div id="colFeatures" class="accordion-collapse collapse" aria-labelledby="headFeatures">
+                <div class="accordion-body">
+                    <p class="text-muted mb-4">@Localizer["Enable or disable system features. Changes take effect immediately."]</p>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-check form-switch mb-4 ms-2">
+                                <input asp-for="IsWhatsAppEnabled" class="form-check-input" type="checkbox" />
+                                <label asp-for="IsWhatsAppEnabled" class="form-check-label fw-semibold">
+                                    <i class="bi bi-whatsapp me-1" style="color: #25D366;"></i> @Localizer["WhatsApp Messages"]
+                                </label>
+                                <small class="text-muted d-block">@Localizer["Booking confirmations, chef notifications, admin alerts"]</small>
+                            </div>
+                            <div class="form-check form-switch mb-4 ms-2">
+                                <input asp-for="IsSmsEnabled" class="form-check-input" type="checkbox" />
+                                <label asp-for="IsSmsEnabled" class="form-check-label fw-semibold">
+                                    <i class="bi bi-phone me-1" style="color: var(--admin-primary);"></i> @Localizer["SMS Messages"]
+                                </label>
+                                <small class="text-muted d-block">@Localizer["Gate access SMS commands via SMSALA"]</small>
+                            </div>
+                            <div class="form-check form-switch mb-4 ms-2">
+                                <input asp-for="IsCalendarFilterEnabled" class="form-check-input" type="checkbox" />
+                                <label asp-for="IsCalendarFilterEnabled" class="form-check-label fw-semibold">
+                                    <i class="bi bi-funnel me-1" style="color: var(--admin-primary);"></i> @Localizer["Calendar Chalet Filter"]
+                                </label>
+                                <small class="text-muted d-block">@Localizer["Show chalet selector above calendar for single-chalet availability view"]</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check form-switch mb-4 ms-2">
+                                <input asp-for="IsIcalExportEnabled" class="form-check-input" type="checkbox" />
+                                <label asp-for="IsIcalExportEnabled" class="form-check-label fw-semibold">
+                                    <i class="bi bi-calendar-event me-1" style="color: var(--admin-primary);"></i> @Localizer["iCal Export"]
+                                </label>
+                                <small class="text-muted d-block">@Localizer["External platforms (Booking.com, Airbnb) can read calendar feeds"]</small>
+                            </div>
+                            <div class="form-check form-switch mb-4 ms-2">
+                                <input asp-for="IsIcalImportEnabled" class="form-check-input" type="checkbox" />
+                                <label asp-for="IsIcalImportEnabled" class="form-check-label fw-semibold">
+                                    <i class="bi bi-arrow-repeat me-1" style="color: var(--admin-primary);"></i> @Localizer["iCal Import / Sync"]
+                                </label>
+                                <small class="text-muted d-block">@Localizer["Automatically import bookings from Booking.com and Airbnb"]</small>
+                            </div>
+                            <div class="form-check form-switch mb-4 ms-2">
+                                <input asp-for="IsChaletDirectoryEnabled" class="form-check-input" type="checkbox" />
+                                <label asp-for="IsChaletDirectoryEnabled" class="form-check-label fw-semibold">
+                                    <i class="bi bi-grid me-1" style="color: var(--admin-primary);"></i> @Localizer["Chalet Directory Page"]
+                                </label>
+                                <small class="text-muted d-block">@Localizer["Show View All links and a dedicated directory page for browsing all chalets"]</small>
+                            </div>
+                            <div class="form-check form-switch mb-4 ms-2">
+                                <input asp-for="IsBookingLookupEnabled" class="form-check-input" type="checkbox" />
+                                <label asp-for="IsBookingLookupEnabled" class="form-check-label fw-semibold">
+                                    <i class="bi bi-search me-1" style="color: var(--admin-primary);"></i> @Localizer["Booking Lookup"]
+                                </label>
+                                <small class="text-muted d-block">@Localizer["Show the 'Find Your Booking' panel on booking pages so guests can look up their booking by phone number"]</small>
+                            </div>
+                            <div class="form-check form-switch mb-4 ms-2">
+                                <input asp-for="IsReviewsEnabled" class="form-check-input" type="checkbox" />
+                                <label asp-for="IsReviewsEnabled" class="form-check-label fw-semibold">
+                                    <i class="bi bi-star me-1" style="color: var(--admin-primary);"></i> @Localizer["Guest Reviews"]
+                                </label>
+                                <small class="text-muted d-block">@Localizer["Enable the guest reviews section on chalet detail pages. Guests can submit reviews that require admin approval before being visible."]</small>
+                            </div>
+                            <div class="form-check form-switch mb-4 ms-2">
+                                <input asp-for="IsSentimentAnalysisEnabled" class="form-check-input" type="checkbox" />
+                                <label asp-for="IsSentimentAnalysisEnabled" class="form-check-label fw-semibold">
+                                    <i class="bi bi-robot me-1" style="color: var(--admin-primary);"></i> @Localizer["Sentiment Analysis"]
+                                </label>
+                                <small class="text-muted d-block">@Localizer["Show AI-powered sentiment analysis and summary on the reviews section. Requires Guest Reviews to be enabled."]</small>
+                            </div>
+                            <div class="form-check form-switch mb-4 ms-2">
+                                <input asp-for="IsPaymentBypassEnabled" class="form-check-input" type="checkbox" />
+                                <label asp-for="IsPaymentBypassEnabled" class="form-check-label fw-semibold">
+                                    <i class="bi bi-credit-card-2-off me-1" style="color: #dc2626;"></i> @Localizer["Bypass Payment Gateway (Dev/Testing)"]
+                                </label>
+                                <small class="text-muted d-block">@Localizer["Confirm bookings instantly without any payment processing. For development and testing only — overrides all payment methods."]</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* ── 7. Payment Methods ─────────────────────────────────  *@
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="headPayment">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#colPayment" aria-expanded="false" aria-controls="colPayment">
+                    <span class="sc-section-icon"><i class="bi bi-credit-card"></i></span>
+                    @Localizer["Payment Methods"]
+                    <span class="sc-section-subtitle">@Localizer["Configure available payment options for guests"]</span>
+                </button>
+            </h2>
+            <div id="colPayment" class="accordion-collapse collapse" aria-labelledby="headPayment">
+                <div class="accordion-body">
+                    <p class="text-muted mb-3">@Localizer["Enable at least one payment method. Guests will see only the enabled options when booking."]</p>
+                    <div id="paymentMethodWarning" class="alert alert-danger d-none mb-3" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        @Localizer["At least one payment method must be enabled."]
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="payment-method-toggle-card" id="cardOnline">
+                                <div class="d-flex align-items-start gap-3">
+                                    <div class="payment-toggle-icon online">
+                                        <i class="bi bi-shield-lock-fill"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="form-check form-switch">
+                                            <input asp-for="IsOnlinePaymentEnabled" class="form-check-input payment-method-toggle" type="checkbox" id="IsOnlinePaymentEnabled" />
+                                            <label class="form-check-label fw-semibold" for="IsOnlinePaymentEnabled">
+                                                @Localizer["Online Payment"]
+                                            </label>
+                                        </div>
+                                        <small class="text-muted">@Localizer["Credit/debit card via SIPG payment gateway"]</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="payment-method-toggle-card" id="cardCash">
+                                <div class="d-flex align-items-start gap-3">
+                                    <div class="payment-toggle-icon cash">
+                                        <i class="bi bi-cash-stack"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="form-check form-switch">
+                                            <input asp-for="IsCashOnArrivalEnabled" class="form-check-input payment-method-toggle" type="checkbox" id="IsCashOnArrivalEnabled" />
+                                            <label class="form-check-label fw-semibold" for="IsCashOnArrivalEnabled">
+                                                @Localizer["Cash on Arrival"]
+                                            </label>
+                                        </div>
+                                        <small class="text-muted">@Localizer["Guest pays the full amount upon arrival at the chalet"]</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="payment-method-toggle-card" id="cardTransfer">
+                                <div class="d-flex align-items-start gap-3">
+                                    <div class="payment-toggle-icon transfer">
+                                        <i class="bi bi-bank"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="form-check form-switch">
+                                            <input asp-for="IsManualTransferEnabled" class="form-check-input payment-method-toggle" type="checkbox" id="IsManualTransferEnabled" />
+                                            <label class="form-check-label fw-semibold" for="IsManualTransferEnabled">
+                                                @Localizer["Manual Transfer"]
+                                            </label>
+                                        </div>
+                                        <small class="text-muted">@Localizer["Bank or wallet transfer — guest uploads payment receipt for admin verification"]</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Manual Transfer Instructions *@
+                    <div id="manualTransferInstructions" style="display: @(Model.IsManualTransferEnabled ? "block" : "none")">
+                        <hr class="my-3" />
+                        <h6 class="fw-semibold mb-3">
+                            <i class="bi bi-journal-text me-1" style="color:var(--admin-primary);"></i>
+                            @Localizer["Payment Instructions for Guests"]
+                        </h6>
+                        <p class="text-muted small mb-3">@Localizer["These instructions are shown to guests who choose Manual Transfer. Include bank account details, wallet info, or any payment references."]</p>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="ManualPaymentInstructions" class="form-label fw-semibold small">
+                                    <i class="bi bi-translate me-1"></i> @Localizer["Instructions (English)"]
+                                </label>
+                                <textarea asp-for="ManualPaymentInstructions" class="form-control" rows="6"
+                                          placeholder="e.g. Bank: XYZ Bank&#10;Account: 1234567890&#10;Name: Company Name&#10;&#10;Or transfer via STC Pay: 0501234567"></textarea>
+                                <small class="text-muted">@Localizer["Supports plain text or simple HTML"]</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ManualPaymentInstructionsAr" class="form-label fw-semibold small">
+                                    <i class="bi bi-translate me-1"></i> @Localizer["Instructions (Arabic)"]
+                                </label>
+                                <textarea asp-for="ManualPaymentInstructionsAr" class="form-control" rows="6"
+                                          dir="rtl" placeholder="مثال: البنك: بنك XYZ&#10;رقم الحساب: ١٢٣٤٥٦٧٨٩٠&#10;الاسم: اسم الشركة"></textarea>
+                                <small class="text-muted">@Localizer["Supports plain text or simple HTML"]</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Initial / Partial Payment *@
+                    <hr class="my-4" />
+                    <h6 class="fw-semibold mb-2">
+                        <i class="bi bi-cash-coin me-1" style="color:var(--admin-primary);"></i>
+                        @Localizer["Initial Payment (Partial Payment)"]
+                    </h6>
+                    <p class="text-muted small mb-3">@Localizer["Allow guests to pay a portion upfront and the rest on arrival. Only applies to Online Payment and Manual Transfer."]</p>
+
+                    <div class="form-check form-switch mb-3 ms-2">
+                        <input asp-for="IsInitialPaymentEnabled" class="form-check-input" type="checkbox" id="IsInitialPaymentEnabled" />
+                        <label asp-for="IsInitialPaymentEnabled" class="form-check-label fw-semibold" for="IsInitialPaymentEnabled">
+                            @Localizer["Enable Initial Payment Option"]
+                        </label>
+                    </div>
+
+                    <div id="initialPaymentSettings" style="display: @(Model.IsInitialPaymentEnabled ? "block" : "none")">
+                        <div class="row g-3 ms-2">
+                            <div class="col-md-4">
+                                <label asp-for="InitialPaymentType" class="form-label fw-semibold small">@Localizer["Initial Payment Type"]</label>
+                                <select asp-for="InitialPaymentType" class="form-select" id="InitialPaymentType">
+                                    <option value="0">@Localizer["Percentage of Total"]</option>
+                                    <option value="1">@Localizer["Fixed Amount (OMR)"]</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="InitialPaymentValue" class="form-label fw-semibold small">@Localizer["Value"]</label>
+                                <input asp-for="InitialPaymentValue" class="form-control" type="number" step="0.001" min="0" />
+                                <small class="text-muted" id="initialPaymentHint">
+                                    @(Model.InitialPaymentType == 0 ? Localizer["e.g. 50 for 50%"].Value : Localizer["e.g. 50 for 50 OMR"].Value)
+                                </small>
+                            </div>
+                        </div>
+                        <div class="form-check form-switch mt-3 ms-2">
+                            <input asp-for="InitialPaymentIncludesSecurityDeposit" class="form-check-input" type="checkbox" id="InitialPaymentIncludesSecurityDeposit" />
+                            <label asp-for="InitialPaymentIncludesSecurityDeposit" class="form-check-label fw-semibold" for="InitialPaymentIncludesSecurityDeposit">
+                                @Localizer["Ensure security deposit is always covered"]
+                            </label>
+                            <small class="text-muted d-block">@Localizer["If enabled, the initial payment will never be less than the security deposit amount"]</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>@* /accordion  *@
+
+    <div class="mt-4 d-flex gap-2 flex-wrap">
+        <button type="submit" class="btn btn-primary shadow" style="min-width:200px">
+            <i class="bi bi-check-circle me-1"></i> @Localizer["Update Configuration"]
+        </button>
+        <a asp-action="Index" asp-controller="Dashboard" class="btn btn-secondary border shadow" style="min-width:200px">
+            @Localizer["Back to Dashboard"]
+        </a>
+    </div>
+</form>
+
+    </div>
+</div>
+
+@section Scripts{
+    @{
+        <partial name="_ValidationScriptsPartial" />
+    }
+    <script>
+        // Payment Methods: show/hide manual transfer instructions
+        document.getElementById('IsManualTransferEnabled').addEventListener('change', function () {
+            document.getElementById('manualTransferInstructions').style.display = this.checked ? 'block' : 'none';
+        });
+
+        // Payment Methods: at-least-one validation
+        const paymentToggles = document.querySelectorAll('.payment-method-toggle');
+        const paymentWarning = document.getElementById('paymentMethodWarning');
+
+        function checkPaymentMethodsValid() {
+            const anyEnabled = Array.from(paymentToggles).some(t => t.checked);
+            paymentWarning.classList.toggle('d-none', anyEnabled);
+            return anyEnabled;
+        }
+
+        paymentToggles.forEach(t => t.addEventListener('change', checkPaymentMethodsValid));
+
+        // Prevent form submit if all payment methods are disabled
+        document.querySelector('form').addEventListener('submit', function (e) {
+            if (!checkPaymentMethodsValid()) {
+                e.preventDefault();
+                document.getElementById('colPayment').classList.add('show');
+                paymentWarning.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+
+        // Initial Payment: show/hide settings panel
+        document.getElementById('IsInitialPaymentEnabled').addEventListener('change', function () {
+            document.getElementById('initialPaymentSettings').style.display = this.checked ? 'block' : 'none';
+        });
+
+        // Initial Payment: update hint text based on type selection
+        const initialPaymentHints = {
+            '0': '@Localizer["e.g. 50 for 50%"]',
+            '1': '@Localizer["e.g. 50 for 50 OMR"]'
+        };
+        document.getElementById('InitialPaymentType').addEventListener('change', function () {
+            document.getElementById('initialPaymentHint').textContent = initialPaymentHints[this.value] || '';
+        });
+    </script>
+}

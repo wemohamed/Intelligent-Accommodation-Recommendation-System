@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -n \"class Repository<\\\\|class UnitOfWork\" /d/projects/ChaletsBooking/ChaletBooking.Infrastructure/Repository/*.cs)",
+      "Bash(dotnet build:*)",
+      "Bash(dotnet ef:*)",
+      "Read(//c/Users/abc/.claude/plugins/cache/ui-ux-pro-max-skill/ui-ux-pro-max/2.0.1/src/ui-ux-pro-max/**)",
+      "Bash(python scripts/search.py \"luxury resort chalet booking nature property listing directory\" --design-system -p \"ChaletBooking Directory\" -f markdown)",
+      "Bash(python scripts/search.py \"property listing search filter sort card grid\" --domain ux -n 10)",
+      "Bash(grep -r \"hourly\\\\|half-day\\\\|halfday\\\\|half day\\\\|hourly rate\" /d/projects/ChaletsBooking --include=*.cs --include=*.cshtml -i)",
+      "Bash(\"C:\\\\Users\\\\abc\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python311\\\\python.exe\" scripts/search.py \"luxury hospitality chalet booking reservation elegant premium\" --design-system -p \"ChaletsBooking\" -f markdown)",
+      "Bash(C:/Users/abc/AppData/Local/Programs/Python/Python311/python.exe d:/projects/ChaletsBooking/add_missing_translations.py)"
+    ]
+  }
+}

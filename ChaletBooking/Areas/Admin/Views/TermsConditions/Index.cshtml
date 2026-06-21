@@ -1,0 +1,91 @@
+@model IEnumerable<TermsConditions>
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+@{
+    ViewData["Title"] = Localizer["Terms & Conditions & Privacy Policy"];
+}
+
+<!-- Page Header -->
+<div class="admin-page-header">
+    <div class="admin-page-header-left">
+        <h2 class="admin-page-title">@Localizer["Legal Documents"]</h2>
+        <p class="admin-page-subtitle">@Localizer["Manage Terms & Conditions and Privacy Policy"]</p>
+    </div>
+    @foreach (var item in Model)
+    {
+        <div class="admin-page-header-actions">
+            <a asp-action="Update" asp-route-id="@item.Id" class="btn btn-primary d-flex align-items-center gap-2">
+                <i class="bi bi-pencil-square"></i>
+                @Localizer["Edit All Documents"]
+            </a>
+        </div>
+    }
+</div>
+
+@foreach (var item in Model)
+{
+    <div class="row g-4 mb-5">
+        <!-- Terms & Conditions Section -->
+        <div class="col-12">
+            <div class="card border-0">
+                <div class="card-header d-flex align-items-center">
+                    <h6>
+                        <i class="bi bi-file-earmark-text me-2" style="color:var(--admin-primary);"></i>
+                        @Localizer["Terms & Conditions"]
+                    </h6>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-4">
+                        <div class="col-md-6 border-end">
+                            <div class="d-flex align-items-center gap-1 mb-3">
+                                <span class="badge bg-dark-subtle text-dark">@Localizer["Arabic"]</span>
+                            </div>
+                            <div class="legal-content-preview border rounded p-3 bg-light-subtle" style="font-size: 0.9rem; line-height: 1.6;">
+                                @Html.Raw(item.ContentAr)
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center gap-1 mb-3">
+                                <span class="badge bg-primary-subtle text-dark">@Localizer["English"]</span>
+                            </div>
+                            <div class="legal-content-preview border rounded p-3 bg-light-subtle" style="font-size: 0.9rem; line-height: 1.6;">
+                                @Html.Raw(item.Content)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Privacy Policy Section -->
+        <div class="col-12">
+            <div class="card border-0">
+                <div class="card-header d-flex align-items-center">
+                    <h6>
+                        <i class="bi bi-shield-check me-2" style="color:var(--admin-primary);"></i>
+                        @Localizer["Privacy Policy"]
+                    </h6>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-4">
+                        <div class="col-md-6 border-end">
+                            <div class="d-flex align-items-center gap-1 mb-3">
+                                <span class="badge bg-dark-subtle text-dark">@Localizer["Arabic"]</span>
+                            </div>
+                            <div class="legal-content-preview border rounded p-3 bg-light-subtle" style="font-size: 0.9rem; line-height: 1.6;">
+                                @Html.Raw(item.PrivacyAr)
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center gap-1 mb-3">
+                                <span class="badge bg-primary-subtle text-dark">@Localizer["English"]</span>
+                            </div>
+                            <div class="legal-content-preview border rounded p-3 bg-light-subtle" style="font-size: 0.9rem; line-height: 1.6;">
+                                @Html.Raw(item.Privacy)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,94 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+  <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+  <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+  <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+  <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Inactive" xml_space="preserve">
+    <value>غير نشط</value>
+  </data>
+  <data name="All" xml_space="preserve">
+    <value>الكل</value>
+  </data>
+  <data name="It will be hidden from the list but you can restore it later." xml_space="preserve">
+    <value>سيتم إخفاؤه من القائمة ولكن يمكنك استعادته لاحقاً.</value>
+  </data>
+  <data name="Dinner" xml_space="preserve">
+    <value>عشاء</value>
+  </data>
+  <data name="Active" xml_space="preserve">
+    <value>نشط</value>
+  </data>
+  <data name="Meal Types" xml_space="preserve">
+    <value>أنواع الوجبات</value>
+  </data>
+  <data name="Chalet" xml_space="preserve">
+    <value>شاليه</value>
+  </data>
+  <data name="Price" xml_space="preserve">
+    <value>السعر</value>
+  </data>
+  <data name="Category" xml_space="preserve">
+    <value>الفئة</value>
+  </data>
+  <data name="Create New Meal Type" xml_space="preserve">
+    <value>إنشاء نوع وجبة جديد</value>
+  </data>
+  <data name="OMR" xml_space="preserve">
+    <value>ر.ع</value>
+  </data>
+  <data name="Source" xml_space="preserve">
+    <value>المصدر</value>
+  </data>
+  <data name="Image" xml_space="preserve">
+    <value>صورة</value>
+  </data>
+  <data name="Manage different types of meals and their pricing/source" xml_space="preserve">
+    <value>إدارة أنواع الوجبات المختلفة وأسعارها ومصادرها</value>
+  </data>
+  <data name="Actions" xml_space="preserve">
+    <value>إجراءات</value>
+  </data>
+  <data name="Yes, archive it!" xml_space="preserve">
+    <value>نعم، أرشفه!</value>
+  </data>
+  <data name="Archive this meal?" xml_space="preserve">
+    <value>أرشفة هذه الوجبة؟</value>
+  </data>
+  <data name="Status" xml_space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Type" xml_space="preserve">
+    <value>النوع</value>
+  </data>
+  <data name="Name" xml_space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Meal Types Management" xml_space="preserve">
+    <value>إدارة أنواع الوجبات</value>
+  </data>
+  <data name="Restaurant" xml_space="preserve">
+    <value>مطعم</value>
+  </data>
+  <data name="Deleted Meals" xml_space="preserve">
+    <value>الوجبات المحذوفة</value>
+  </data>
+  <data name="Breakfast" xml_space="preserve">
+    <value>إفطار</value>
+  </data>
+  <data name="Meal Type List" xml_space="preserve">
+    <value>قائمة أنواع الوجبات</value>
+  </data>
+  <data name="Serving Size" xml_space="preserve">
+    <value>حجم الوجبة</value>
+  </data>
+  
+</root>

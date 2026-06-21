@@ -1,0 +1,211 @@
+@model ChaletBooking.Web.ViewModels.HomeIndexVM
+@using System.Globalization
+@using ChaletBooking.Web.Services.Interface
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = Localizer["Our Chalets"];
+    var currentCulture = CultureInfo.CurrentCulture.Name;
+    var isAr = currentCulture.StartsWith("ar");
+    var isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    var dirAttr = isRtl ? "rtl" : "ltr";
+}
+
+@functions {
+    static string StarIcon(double avg, int pos) =>
+        avg >= pos ? "bi-star-fill" :
+        avg >= pos - 0.5 ? "bi-star-half" :
+        "bi-star";
+}
+
+<link rel="stylesheet" href="~/css/chalets-directory.css" asp-append-version="true" />
+
+@* ── Hero Banner ──────────────────────────────────────────────── *@
+<section class="dir-hero" dir="@dirAttr">
+    <h1 class="dir-hero__title">@Localizer["Our Chalets"]</h1>
+    <p class="dir-hero__subtitle">@Localizer["Discover Your Perfect Retreat"]</p>
+    <div class="dir-hero__underline"></div>
+</section>
+
+@* ── Top Picks Section (Blended) ───────────────────────────────── *@
+@if (Model.Recommended.Any())
+{
+    <section class="dir-top-picks" dir="@dirAttr">
+        <div class="dir-top-picks__inner">
+            <div class="dir-top-picks__header">
+                <div class="dir-top-picks__title-group">
+                    <h2>@Localizer["TopPicks_Title"]</h2>
+                    <p>@Localizer["TopPicks_Subtitle"]</p>
+                </div>
+            </div>
+
+            <div class="dir-top-picks__grid">
+                @foreach (var rec in Model.Recommended)
+                {
+                    var chalet   = rec.Chalet;
+                    var snapshot = rec.Rating;
+                    var name     = isAr ? chalet.NameAr : chalet.Name;
+                    var desc     = isAr ? chalet.ShortDescriptionAr : chalet.ShortDescription;
+                    var imgUrl   = chalet.AdditionalImageUrls?.FirstOrDefault() ?? chalet.MainImageUrl ?? "";
+
+                    <article class="dir-pick-card">
+                        <div class="dir-pick-card__image">
+                            @if (!string.IsNullOrEmpty(imgUrl))
+                            {
+                                <img src="@imgUrl" alt="@name" loading="lazy" />
+                            }
+                            
+                            @* Gold Top Pick Badge *@
+                            <div class="dir-pick-card__top-badge">
+                                <i class="bi bi-star-fill"></i> @Localizer["TopPicks_Label"]
+                            </div>
+
+                            @* Rating Badge *@
+                            @if (snapshot.TotalReviews > 0)
+                            {
+                                <div class="dir-pick-card__rating-badge">
+                                    <i class="bi bi-star-fill"></i> @snapshot.AverageRating.ToString("0.0")
+                                    <span class="dir-pick-card__rating-count">(@snapshot.TotalReviews)</span>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="dir-pick-card__body">
+                            <h3 class="dir-pick-card__name">@name</h3>
+                            <div class="dir-pick-card__price">
+                                @Localizer["From"] @chalet.WeekdayPrice.ToString("N1") @Localizer["OMR"]
+                                <span>/ @Localizer["night"]</span>
+                            </div>
+                            
+                            @if (!string.IsNullOrEmpty(desc))
+                            {
+                                <p class="dir-pick-card__desc">@desc</p>
+                            }
+
+                            <div class="dir-pick-card__actions">
+                                <a href="/Home/Details?chaletId=@chalet.Id" class="btn-dir-outline">
+                                    @Localizer["View Details"]
+                                </a>
+                                <a asp-area="" asp-controller="Booking" asp-action="CreateBooking"
+                                   asp-route-chaletId="@chalet.Id" class="btn-dir-filled">
+                                    @Localizer["Book Now"]
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@* ── Search & Sort Toolbar ────────────────────────────────────── *@
+<div class="dir-toolbar" dir="@dirAttr">
+    <div class="dir-toolbar__inner">
+        <div class="dir-search-wrapper">
+            <i class="bi bi-search"></i>
+            <input type="text"
+                   id="dir-search"
+                   class="dir-search"
+                   placeholder="@Localizer["Search chalets..."]"
+                   autocomplete="off" />
+        </div>
+        <select id="dir-sort" class="dir-sort">
+            <option value="default">@Localizer["Sort By"]</option>
+            <option value="price-asc">@Localizer["Price: Low to High"]</option>
+            <option value="price-desc">@Localizer["Price: High to Low"]</option>
+            <option value="name-asc">@Localizer["Name: A to Z"]</option>
+            <option value="capacity-desc">@Localizer["Capacity: Most Guests"]</option>
+            <option value="newest">@Localizer["Newest"]</option>
+        </select>
+        <span class="dir-count" id="dir-count">@Model.AllChalets.Count() / @Model.AllChalets.Count()</span>
+    </div>
+</div>
+
+@* ── Chalets Grid ─────────────────────────────────────────────── *@
+<div class="dir-container" dir="@dirAttr">
+    <div class="dir-grid" id="dir-grid">
+        @{ var index = 0; }
+        @foreach (var chalet in Model.AllChalets)
+        {
+            var chaletName = isAr ? chalet.NameAr : chalet.Name;
+            var chaletDesc = isAr ? chalet.ShortDescriptionAr : chalet.ShortDescription;
+            var chaletCap = isAr ? chalet.CapacityAr : chalet.Capacity;
+            var imageUrl = chalet.AdditionalImageUrls?.FirstOrDefault() ?? chalet.MainImageUrl ?? "";
+            Model.Ratings.TryGetValue(chalet.Id, out var snapshot);
+
+            <article class="dir-card"
+                     style="--delay: @(index * 0.06)s"
+                     data-name="@chalet.Name"
+                     data-name-ar="@chalet.NameAr"
+                     data-price="@chalet.WeekdayPrice"
+                     data-capacity="@chalet.NumberOfGuests"
+                     data-id="@chalet.Id">
+
+                <div class="dir-card__image">
+                    @if (!string.IsNullOrEmpty(imageUrl))
+                    {
+                        <img src="@imageUrl" alt="@chaletName" loading="lazy" />
+                    }
+                    <div class="dir-card__badge">
+                        <i class="bi bi-people-fill"></i> @chaletCap
+                    </div>
+                </div>
+
+                <div class="dir-card__body">
+                    <h3 class="dir-card__name">@chaletName</h3>
+                    <div class="dir-card__price">
+                        @Localizer["From"] @chalet.WeekdayPrice.ToString("N1") @Localizer["OMR"]
+                        <span>/ @Localizer["night"]</span>
+                    </div>
+                    @if (snapshot != null && snapshot.TotalReviews > 0)
+                    {
+                        <div class="dir-rating-row dir-rating-row--sm">
+                            @for (int s = 1; s <= 5; s++)
+                            {
+                                <i class="bi @StarIcon(snapshot.AverageRating, s) dir-rating-star"></i>
+                            }
+                            <span class="dir-rating-score">@snapshot.AverageRating.ToString("0.0")</span>
+                            <span class="dir-rating-count">(@snapshot.TotalReviews)</span>
+                        </div>
+                    }
+                    else if (snapshot != null && snapshot.TotalReviews == 0)
+                    {
+                        <span class="dir-new-pill">@Localizer["NoReviews_Pill"]</span>
+                    }
+                    @if (!string.IsNullOrEmpty(chaletDesc))
+                    {
+                        <p class="dir-card__desc">@chaletDesc</p>
+                    }
+                    <div class="dir-card__actions">
+                        <a href="/Home/Details?chaletId=@chalet.Id" class="btn-dir-outline">
+                            @Localizer["View Details"]
+                        </a>
+                        <a asp-area="" asp-controller="Booking" asp-action="CreateBooking"
+                           asp-route-chaletId="@chalet.Id" class="btn-dir-filled">
+                            @Localizer["Book Now"]
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            index++;
+        }
+    </div>
+
+    @* ── No Results State ─────────────────────────────────────── *@
+    <div class="dir-no-results" id="dir-no-results">
+        <div class="dir-no-results__icon">
+            <i class="bi bi-search"></i>
+        </div>
+        <h4 class="dir-no-results__title">@Localizer["No chalets match your search"]</h4>
+        <p class="dir-no-results__text">@Localizer["Try different keywords or"]</p>
+        <button type="button" class="dir-no-results__clear" id="dir-clear-search">
+            @Localizer["Clear Search"]
+        </button>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/chalets-directory.js" asp-append-version="true"></script>
+}

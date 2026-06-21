@@ -1,0 +1,226 @@
+@model ChaletBooking.Web.ViewModels.ExpenseVM
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+@using System.Globalization
+@{
+    ViewData["Title"] = @Localizer["Expenses"];
+    var currentCulture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}
+
+<script>var currentCulture = '@currentCulture';</script>
+
+<!-- Page Header -->
+<div class="admin-page-header">
+    <div class="admin-page-header-left">
+        <h2 class="admin-page-title">@Localizer["Expenses Management"]</h2>
+        <p class="admin-page-subtitle">@Localizer["Track and manage all operational expenses"]</p>
+    </div>
+    <div class="admin-page-header-actions">
+        <a asp-controller="Expense" asp-action="Upsert"
+           class="btn btn-success d-flex align-items-center gap-2">
+            <i class="bi bi-plus-circle"></i>
+            @Localizer["Add New Expense"]
+        </a>
+        <a asp-controller="ExpenseCategory" asp-action="Index"
+           class="btn btn-primary d-flex align-items-center gap-2">
+            <i class="bi bi-folder-plus"></i>
+            @Localizer["Add New Expense Category"]
+        </a>
+        <button class="btn btn-outline-primary d-flex align-items-center gap-2" onclick="window.print()">
+            <i class="bi bi-printer"></i>
+            @Localizer["Print Page"]
+        </button>
+    </div>
+</div>
+
+<!-- Summary Stat Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card h-100">
+            <div class="stat-card-icon indigo">
+                <i class="bi bi-cash-stack"></i>
+            </div>
+            <div class="stat-card-content">
+                <div class="stat-card-label">@Localizer["Total Expenses"]</div>
+                <div class="stat-card-value" id="totalExpenses" style="font-size:1.2rem;">0.00</div>
+                <div class="stat-card-sub">@Localizer["All time"]</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card h-100">
+            <div class="stat-card-icon emerald">
+                <i class="bi bi-calendar-date"></i>
+            </div>
+            <div class="stat-card-content">
+                <div class="stat-card-label">@Localizer["This Month"] (@(DateTime.Now.ToString("MMMM")))</div>
+                <div class="stat-card-value" id="thisMonthExpenses" style="font-size:1.2rem;">0.00</div>
+                <div class="stat-card-sub">@Localizer["Current month"]</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card h-100">
+            <div class="stat-card-icon cyan">
+                <i class="bi bi-list-check"></i>
+            </div>
+            <div class="stat-card-content">
+                <div class="stat-card-label">@Localizer["Total Expense Items"]</div>
+                <div class="stat-card-value" id="expensesCount">0</div>
+                <div class="stat-card-sub">@Localizer["Records"]</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card h-100">
+            <div class="stat-card-icon amber">
+                <i class="bi bi-building"></i>
+            </div>
+            <div class="stat-card-content">
+                <div class="stat-card-label">@Localizer["General Expense Items"]</div>
+                <div class="stat-card-value" id="generalExpensesAmount">0</div>
+                <div class="stat-card-sub">@Localizer["Not linked to chalets"]</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="filter-bar mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-2">
+            <label class="form-label">@Localizer["Category"]</label>
+            <select id="filterCategory" class="form-select">
+                <option value="">@Localizer["All Categories"]</option>
+                @foreach (var category in Model.CategoryList)
+                {
+                    <option value="@category.Value">@category.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">@Localizer["Chalet"]</label>
+            <select id="filterChalet" class="form-select">
+                <option value="">@Localizer["All Chalets"]</option>
+                @foreach (var chalet in Model.ChaletList)
+                {
+                    <option value="@chalet.Value">@chalet.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">@Localizer["From Date"]</label>
+            <input type="date" id="startDate" class="form-control">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">@Localizer["To Date"]</label>
+            <input type="date" id="endDate" class="form-control">
+        </div>
+        <div class="col-md-2">
+            <button id="applyDateFilter" class="btn btn-primary w-100">
+                <i class="bi bi-funnel me-1"></i> @Localizer["Apply Filter"]
+            </button>
+        </div>
+        <div class="col-md-2">
+            <div class="btn-group w-100">
+                <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="bi bi-download me-1"></i> @Localizer["Export"]
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item expense-export-btn" data-format="pdf" href="#">
+                        <i class="bi bi-file-earmark-pdf me-2 text-danger"></i> @Localizer["Export PDF"]
+                    </a></li>
+                    <li><a class="dropdown-item expense-export-btn" data-format="xlsx" href="#">
+                        <i class="bi bi-file-earmark-spreadsheet me-2 text-success"></i> @Localizer["Export Excel"]
+                    </a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Table Card -->
+<div class="card border-0">
+    <div class="card-header d-flex align-items-center">
+        <h6>
+            <i class="bi bi-receipt me-2" style="color:var(--admin-primary);"></i>
+            @Localizer["Expense List"]
+        </h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table id="tblData" class="table mb-0 w-100"
+                   data-is-admin="@User.IsInRole(SD.Role_Administrator)">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>@Localizer["Date"]</th>
+                        <th>@Localizer["Amount"]</th>
+                        <th>@Localizer["Category"]</th>
+                        <th>@Localizer["Description"]</th>
+                        <th>@Localizer["Payment"]</th>
+                        <th>@Localizer["Added By"]</th>
+                        <th>@Localizer["Chalet"]</th>
+                        <th>@Localizer["Receipt"]</th>
+                        <th>@Localizer["Actions"]</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+                <tfoot>
+                    <tr>
+                        <th></th>
+                        <th>@Localizer["Total"]:</th>
+                        <th id="tableTotalAmount"></th>
+                        <th colspan="7"></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Receipt Modal -->
+<div class="modal fade" id="receiptModal" tabindex="-1" aria-labelledby="receiptModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 rounded-3 shadow-lg">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-semibold" id="receiptModalLabel">
+                    <i class="bi bi-image me-2 text-primary"></i>@Localizer["Receipt Image"]
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center pt-2">
+                <img id="receiptImage" src="" alt="@Localizer["Receipt"]"
+                     style="max-width:100%; max-height:80vh; border-radius:8px;" />
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@Localizer["Close"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/js/Expense.js" defer></script>
+    <script>
+        var expenseExportUrls = {
+            pdf: '@Url.Action("ExportPdf", "Expense", new { area = "Admin" })',
+            xlsx: '@Url.Action("ExportExcel", "Expense", new { area = "Admin" })'
+        };
+        document.querySelectorAll('.expense-export-btn').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                var format = this.getAttribute('data-format');
+                var params = new URLSearchParams();
+                var categoryId = document.getElementById('filterCategory').value;
+                var chaletId = document.getElementById('filterChalet').value;
+                var startDate = document.getElementById('startDate').value;
+                var endDate = document.getElementById('endDate').value;
+                if (categoryId) params.set('categoryId', categoryId);
+                if (chaletId) params.set('chaletId', chaletId);
+                if (startDate) params.set('startDate', startDate);
+                if (endDate) params.set('endDate', endDate);
+                window.location.href = expenseExportUrls[format] + '?' + params.toString();
+            });
+        });
+    </script>
+}
